@@ -1,0 +1,249 @@
+{
+ "_note": "Short '2026-12-03 1800 redline' (vault: Frontlines Posting Plan Nov 23 - Dec 6). 20.0 s.",
+ "fps": 60,
+ "size": [
+  1080,
+  1920
+ ],
+ "audio": "art_src/trailer_music/frontlines_war_select.wav",
+ "audio_in": 22.0,
+ "audio_fade_out": 0.8,
+ "footage": "build/trailer/footage",
+ "font": "assets/fonts/VT323-Scaled.ttf",
+ "out": "build/clips/week-2026-11-30/2026-12-03 1800 redline.mp4",
+ "shots": [
+  {
+   "name": "shipyard_pair@7.3",
+   "src": "shipyard_pair",
+   "in": 7.3,
+   "dur": 5.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.2,
+     "x": 0.38,
+     "y": 0.5
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "overlays": [
+    {
+     "text": "Redirect Spike soaks the hits",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 4.7
+    }
+   ],
+   "at": 0.0,
+   "text": {
+    "text": "Break the\nshield first",
+    "at": 0.0,
+    "dur": 18.4,
+    "y": 0.14,
+    "style": "outline",
+    "size": 195,
+    "band": 0.55
+   }
+  },
+  {
+   "name": "redline@{'event': 'destroyed', 'n': 1, 'before': 3.0}",
+   "src": "redline",
+   "in": {
+    "event": "destroyed",
+    "n": 1,
+    "before": 3.0
+   },
+   "dur": 7.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.44,
+     "y": 0.5
+    },
+    {
+     "t": 2.9,
+     "zoom": 1.5,
+     "x": 0.4247,
+     "y": 0.493
+    },
+    {
+     "t": 4.4,
+     "zoom": 1.5,
+     "x": 0.4247,
+     "y": 0.493
+    },
+    {
+     "t": 7.0,
+     "zoom": 1.1,
+     "x": 0.44,
+     "y": 0.5
+    }
+   ],
+   "speed": [
+    [
+     0,
+     1.0
+    ],
+    [
+     2.9,
+     0.3
+    ],
+    [
+     4.4,
+     1.0
+    ]
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "overlays": [
+    {
+     "text": "Redline breaks it first",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 2.6
+    }
+   ],
+   "at": 5.0
+  },
+  {
+   "name": "shipyard_pair@26.2",
+   "src": "shipyard_pair",
+   "in": 26.2,
+   "dur": 3.2,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.2,
+     "x": 0.38,
+     "y": 0.5
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "trans": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "Now the gun is open",
+     "at": 0.2,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.0
+    }
+   ],
+   "at": 12.0
+  },
+  {
+   "name": "shipyard_pair@60.4",
+   "src": "shipyard_pair",
+   "in": 60.4,
+   "dur": 3.2,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.2,
+     "x": 0.38,
+     "y": 0.5
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "overlays": [
+    {
+     "text": "Scatter Shot: 20",
+     "at": 0.2,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.0
+    }
+   ],
+   "at": 15.2
+  },
+  {
+   "name": "end card",
+   "dur": 1.6,
+   "trans": {
+    "type": "flash",
+    "dur": 0.2
+   },
+   "src": "image:art_src/steam_capsules/library_hero_3840x1240.png",
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.5
+    }
+   ],
+   "overlays": [
+    {
+     "image": "art_src/steam_capsules/library_logo_1280x720.png",
+     "at": 0.0,
+     "dur": 1.6,
+     "width": 0.94,
+     "y": 0.42,
+     "slam": true,
+     "fade_out": 0
+    },
+    {
+     "text": "Coming to Steam",
+     "at": 0.4,
+     "dur": 1.2000000000000002,
+     "y": 0.6,
+     "size": 110,
+     "style": "panel"
+    }
+   ],
+   "at": 18.4
+  }
+ ]
+}

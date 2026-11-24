@@ -1,0 +1,6 @@
+{"out": "build/clips/week-2026-11-23/2026-11-24 1800 orr-race.mp4",
+ "hook": "I made a retro racing\ngame and it's free", "font": "../trismeg-launcher/assets/fonts/InterTight.ttf", "hook_size": 92,
+ "footer": "OUTER RIM RACERS\nfree on the Trismeg Launcher", "footer_size": 54,
+ "segments": [{"src": "build/shorts_footage/orr_rime.mkv", "from": 3.33, "to": 9.33, "pixel": true},
+              {"src": "build/shorts_footage/orr_rime.mkv", "from": 15.0, "to": 27.0, "pixel": true},
+              {"src": "build/shorts_footage/orr_rime.mkv", "from": 28.0, "to": 33.0, "pixel": true}]}

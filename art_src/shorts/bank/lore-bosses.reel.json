@@ -1,0 +1,40 @@
+{
+ "out": "build/clips/bank/lore-bosses.mp4",
+ "hook": "Every boss was\none of us",
+ "music": "art_src/trailer_music/frontlines_dark.wav",
+ "music_in": 0.0,
+ "music_gain_db": -14,
+ "cards": [
+  {
+   "dur": 5.0,
+   "image": "assets/warroom/memorial_wall.png",
+   "line": "Every boss was a pilot"
+  },
+  {
+   "dur": 5.4,
+   "bg": "assets/backgrounds/shipyard_boss_alt.png",
+   "sprite": "assets/enemies/anchor.png",
+   "name": "ANCHOR",
+   "line": "Collimator Vasquez"
+  },
+  {
+   "dur": 5.4,
+   "bg": "assets/backgrounds/mining_grounds_boss.png",
+   "sprite": "assets/enemies/bedrock.png",
+   "name": "BEDROCK",
+   "line": "Collimator Hammond"
+  },
+  {
+   "dur": 5.4,
+   "bg": "assets/backgrounds/data_archives_boss.png",
+   "sprite": "assets/enemies/cipher.png",
+   "name": "CIPHER",
+   "line": "Collimator Chen"
+  },
+  {
+   "dur": 6.6,
+   "image": "assets/warroom/memorial_wall.png",
+   "line": "Copied again and again"
+  }
+ ]
+}

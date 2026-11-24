@@ -1,0 +1,71 @@
+{
+ "out": "build/clips/bank/enemies-mining.mp4",
+ "hook": "Meet the Mining\nGrounds' new enemies",
+ "music": "art_src/trailer_music/frontlines_dark.wav",
+ "music_in": 0.0,
+ "music_gain_db": -14,
+ "cards": [
+  {
+   "dur": 3.6,
+   "image": "assets/backgrounds/mining_grounds_regular.png",
+   "line": "The Mining Grounds"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/crusher.png",
+   "name": "CRUSHER",
+   "line": "Chews your weakest part"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/powder_monkey.png",
+   "name": "POWDER MONKEY",
+   "line": "Charges that ignore shields"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/leacher.png",
+   "name": "LEACHER",
+   "line": "Soaks you in acid"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/shaftsinker.png",
+   "name": "SHAFTSINKER",
+   "line": "One enormous blow a turn"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/dust_devil_anim.png",
+   "name": "DUST DEVIL",
+   "line": "Built for the dust",
+   "frames": 8
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/fuse.png",
+   "name": "FUSE",
+   "line": "Sets a charge for next turn"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/mining_grounds_regular.png",
+   "sprite": "assets/enemies/mole.png",
+   "name": "MOLE",
+   "line": "Finishes off damaged weapons"
+  },
+  {
+   "dur": 3.4,
+   "bg": "assets/backgrounds/mining_grounds_boss.png",
+   "sprite": "assets/enemies/bedrock.png",
+   "name": "BEDROCK",
+   "line": "Waiting at the bottom"
+  }
+ ]
+}

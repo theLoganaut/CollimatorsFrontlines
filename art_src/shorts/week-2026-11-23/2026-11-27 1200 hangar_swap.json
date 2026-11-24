@@ -1,0 +1,174 @@
+{
+ "_note": "Short '2026-11-27 1200 hangar_swap' (vault: Frontlines Posting Plan Nov 23 - Dec 6). 21.4 s.",
+ "fps": 60,
+ "size": [
+  1080,
+  1920
+ ],
+ "audio": "art_src/trailer_music/frontlines_war_select.wav",
+ "audio_in": 10.0,
+ "audio_fade_out": 0.8,
+ "footage": "build/trailer/footage",
+ "font": "assets/fonts/VT323-Scaled.ttf",
+ "out": "build/clips/week-2026-11-23/2026-11-27 1200 hangar_swap.mp4",
+ "shots": [
+  {
+   "name": "refit@0.5",
+   "src": "refit",
+   "in": 0.5,
+   "dur": 9.2,
+   "overlays": [
+    {
+     "text": "Swap in a part",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 4.5
+    },
+    {
+     "text": "New part, new cards",
+     "at": 5.0,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 4.199999999999999
+    }
+   ],
+   "cursor": true,
+   "follow": {
+    "events": [
+     "mouse",
+     "pick",
+     "drop"
+    ],
+    "zoom": 1.35,
+    "lag": 0.15
+   },
+   "at": 0.0,
+   "text": {
+    "text": "Swap one part,\nchange the\nwhole deck",
+    "at": 0.0,
+    "dur": 19.799999999999997,
+    "y": 0.14,
+    "style": "outline",
+    "size": 195,
+    "band": 0.55
+   }
+  },
+  {
+   "name": "anchor@5.0",
+   "src": "anchor",
+   "in": 5.0,
+   "dur": 5.6,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.1,
+     "x": 0.47,
+     "y": 0.6
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "trans": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "Chew, then Maul",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 5.3
+    }
+   ],
+   "at": 9.2
+  },
+  {
+   "name": "shipyard_pair@9.0",
+   "src": "shipyard_pair",
+   "in": 9.0,
+   "dur": 5.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.1,
+     "x": 0.4,
+     "y": 0.55
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "overlays": [
+    {
+     "text": "Spike 'Em",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 4.7
+    }
+   ],
+   "at": 14.8
+  },
+  {
+   "name": "end card",
+   "dur": 1.6,
+   "trans": {
+    "type": "flash",
+    "dur": 0.2
+   },
+   "src": "image:art_src/steam_capsules/library_hero_3840x1240.png",
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.5
+    }
+   ],
+   "overlays": [
+    {
+     "image": "art_src/steam_capsules/library_logo_1280x720.png",
+     "at": 0.0,
+     "dur": 1.6,
+     "width": 0.94,
+     "y": 0.42,
+     "slam": true,
+     "fade_out": 0
+    },
+    {
+     "text": "Coming to Steam",
+     "at": 0.4,
+     "dur": 1.2000000000000002,
+     "y": 0.6,
+     "size": 110,
+     "style": "panel"
+    }
+   ],
+   "at": 19.8
+  }
+ ]
+}

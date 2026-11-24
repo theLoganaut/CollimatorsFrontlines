@@ -1,0 +1,70 @@
+{
+ "out": "build/clips/bank/enemies-shipyard.mp4",
+ "hook": "Meet the Shipyard's\nnew enemies",
+ "music": "art_src/trailer_music/frontlines_dark.wav",
+ "music_in": 0.0,
+ "music_gain_db": -14,
+ "cards": [
+  {
+   "dur": 3.6,
+   "image": "assets/backgrounds/shipyard_regular.png",
+   "line": "The Shipyard: the first front"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/gaffhook.png",
+   "name": "GAFFHOOK",
+   "line": "Harpoons one of your weapons"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/kettle.png",
+   "name": "KETTLE",
+   "line": "Slugs Heat onto you"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/weldwright.png",
+   "name": "WELDWRIGHT",
+   "line": "Jams your best weapon"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/stevedore.png",
+   "name": "STEVEDORE",
+   "line": "Pins a part, then crushes it"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/deck_gunner.png",
+   "name": "DECK GUNNER",
+   "line": "Jams what you attack with"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/hull_ripper.png",
+   "name": "HULL RIPPER",
+   "line": "Strips your shields"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/enemies/frogman.png",
+   "name": "FROGMAN",
+   "line": "Small, cheap, annoying"
+  },
+  {
+   "dur": 3.4,
+   "bg": "assets/backgrounds/shipyard_boss_alt.png",
+   "sprite": "assets/enemies/anchor.png",
+   "name": "ANCHOR",
+   "line": "Waiting at the end"
+  }
+ ]
+}

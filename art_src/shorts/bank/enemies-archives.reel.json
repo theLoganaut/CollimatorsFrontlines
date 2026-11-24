@@ -1,0 +1,70 @@
+{
+ "out": "build/clips/bank/enemies-archives.mp4",
+ "hook": "Meet the Data\nArchives' new enemies",
+ "music": "art_src/trailer_music/frontlines_dark.wav",
+ "music_in": 0.0,
+ "music_gain_db": -14,
+ "cards": [
+  {
+   "dur": 3.6,
+   "image": "assets/backgrounds/data_archives_regular.png",
+   "line": "The Data Archives"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/firewall.png",
+   "name": "FIREWALL",
+   "line": "Hit it, and you get shocked"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/mimic.png",
+   "name": "MIMIC",
+   "line": "Steals your protocol"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/coldline.png",
+   "name": "COLDLINE",
+   "line": "Freezes one of your weapons"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/cable_rat.png",
+   "name": "CABLE RAT",
+   "line": "Builds Shock, then dumps it"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/watchdog.png",
+   "name": "WATCHDOG",
+   "line": "Already locked on"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/redactor.png",
+   "name": "REDACTOR",
+   "line": "Wipes your protocol"
+  },
+  {
+   "dur": 3.8,
+   "bg": "assets/backgrounds/data_archives_regular.png",
+   "sprite": "assets/enemies/ghostnode.png",
+   "name": "GHOSTNODE",
+   "line": "Makes you miss"
+  },
+  {
+   "dur": 3.4,
+   "bg": "assets/backgrounds/data_archives_boss.png",
+   "sprite": "assets/enemies/cipher.png",
+   "name": "CIPHER",
+   "line": "Waiting in the stacks"
+  }
+ ]
+}

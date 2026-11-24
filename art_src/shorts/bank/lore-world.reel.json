@@ -1,0 +1,41 @@
+{
+ "out": "build/clips/bank/lore-world.mp4",
+ "hook": "The world of\nCollimators: Frontlines",
+ "music": "art_src/trailer_music/frontlines_dark.wav",
+ "music_in": 0.0,
+ "music_gain_db": -14,
+ "cards": [
+  {
+   "dur": 5.2,
+   "image": "assets/events/radio_silence.png",
+   "line": "Wars are fought with mechs"
+  },
+  {
+   "dur": 5.8,
+   "image": "assets/events/corrupted_signal.png",
+   "line": "Then Oros took Celene"
+  },
+  {
+   "dur": 4.4,
+   "image": "assets/events/listening_post.png",
+   "line": "The United Nations of Arlo"
+  },
+  {
+   "dur": 5.6,
+   "image": "assets/warroom/room.png",
+   "line": "The Collimator Program"
+  },
+  {
+   "dur": 4.6,
+   "bg": "assets/backgrounds/shipyard_regular.png",
+   "sprite": "assets/mechs/bastion_front.png",
+   "name": "COLLIMATORS",
+   "line": "You are one of them"
+  },
+  {
+   "dur": 4.0,
+   "image": "assets/events/derelict_frame.png",
+   "line": "Oros doesn't waste pilots"
+  }
+ ]
+}

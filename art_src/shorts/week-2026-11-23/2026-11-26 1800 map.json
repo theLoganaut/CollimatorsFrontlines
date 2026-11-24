@@ -1,0 +1,232 @@
+{
+ "_note": "Short '2026-11-26 1800 map' (vault: Frontlines Posting Plan Nov 23 - Dec 6). 23.2 s.",
+ "fps": 60,
+ "size": [
+  1080,
+  1920
+ ],
+ "audio": "art_src/trailer_music/frontlines_war_select.wav",
+ "audio_in": 20.0,
+ "audio_fade_out": 0.8,
+ "footage": "build/trailer/footage",
+ "font": "assets/fonts/VT323-Scaled.ttf",
+ "out": "build/clips/week-2026-11-23/2026-11-26 1800 map.mp4",
+ "shots": [
+  {
+   "name": "map@0.3",
+   "src": "map",
+   "in": 0.3,
+   "dur": 6.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.25,
+     "x": 0.5,
+     "y": 0.78
+    },
+    {
+     "t": 5.5,
+     "zoom": 1.25,
+     "x": 0.5,
+     "y": 0.25
+    }
+   ],
+   "overlays": [
+    {
+     "text": "Pick a path",
+     "at": 0.5,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 5.5
+    }
+   ],
+   "at": 0.0,
+   "text": {
+    "text": "Pick your route\nto the boss",
+    "at": 0.0,
+    "dur": 21.6,
+    "y": 0.14,
+    "style": "outline",
+    "size": 195,
+    "band": 0.55
+   }
+  },
+  {
+   "name": "event@1.0",
+   "src": "event",
+   "in": 1.0,
+   "dur": 3.8,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.4,
+     "y": 0.5
+    }
+   ],
+   "trans": {
+    "type": "pixelize",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "Events",
+     "at": 0.2,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.5999999999999996
+    }
+   ],
+   "at": 6.0
+  },
+  {
+   "name": "shop@1.0",
+   "src": "shop",
+   "in": 1.0,
+   "dur": 3.8,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.19,
+     "y": 0.5
+    }
+   ],
+   "trans": {
+    "type": "pixelize",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "Shops",
+     "at": 0.2,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.5999999999999996
+    }
+   ],
+   "at": 9.8
+  },
+  {
+   "name": "triple@36.3",
+   "src": "triple",
+   "in": 36.3,
+   "dur": 4.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.35,
+     "y": 0.5
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "trans": {
+    "type": "pixelize",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "Elites",
+     "at": 0.2,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.8
+    }
+   ],
+   "at": 13.6
+  },
+  {
+   "name": "anchor_p2@60.5",
+   "src": "anchor_p2",
+   "in": 60.5,
+   "dur": 4.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.2,
+     "x": 0.5,
+     "y": 0.35
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "trans": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "The boss",
+     "at": 0.2,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.8
+    }
+   ],
+   "at": 17.6
+  },
+  {
+   "name": "end card",
+   "dur": 1.6,
+   "trans": {
+    "type": "flash",
+    "dur": 0.2
+   },
+   "src": "image:art_src/steam_capsules/library_hero_3840x1240.png",
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.5
+    }
+   ],
+   "overlays": [
+    {
+     "image": "art_src/steam_capsules/library_logo_1280x720.png",
+     "at": 0.0,
+     "dur": 1.6,
+     "width": 0.94,
+     "y": 0.42,
+     "slam": true,
+     "fade_out": 0
+    },
+    {
+     "text": "Coming to Steam",
+     "at": 0.4,
+     "dur": 1.2000000000000002,
+     "y": 0.6,
+     "size": 110,
+     "style": "panel"
+    }
+   ],
+   "at": 21.6
+  }
+ ]
+}

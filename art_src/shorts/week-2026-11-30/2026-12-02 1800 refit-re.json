@@ -1,0 +1,167 @@
+{
+ "_note": "Short '2026-12-02 1800 refit-re': '2026-11-23 1800 refit' with a new hook.",
+ "fps": 60,
+ "size": [
+  1080,
+  1920
+ ],
+ "audio": "art_src/trailer_music/frontlines_war_select.wav",
+ "audio_in": 10.0,
+ "audio_fade_out": 0.8,
+ "footage": "build/trailer/footage",
+ "font": "assets/fonts/VT323-Scaled.ttf",
+ "out": "build/clips/week-2026-11-30/2026-12-02 1800 refit-re.mp4",
+ "shots": [
+  {
+   "name": "hangar_swap@1.2",
+   "src": "hangar_swap",
+   "in": 1.2,
+   "dur": 4.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.2,
+     "y": 0.3
+    }
+   ],
+   "overlays": [
+    {
+     "text": "Each mech has a grid",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.7
+    }
+   ],
+   "cursor": true,
+   "at": 0.0,
+   "text": {
+    "text": "Inventory Tetris,\nbut it's your deck",
+    "at": 0.0,
+    "dur": 19.2,
+    "y": 0.14,
+    "style": "outline",
+    "size": 195,
+    "band": 0.55
+   }
+  },
+  {
+   "name": "refit@0.5",
+   "src": "refit",
+   "in": 0.5,
+   "dur": 9.2,
+   "trans": {
+    "type": "dip",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "Grinder Maw: 4 cells",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 4.0
+    },
+    {
+     "text": "= Chew, Maul, Devour",
+     "at": 4.6,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 4.4
+    }
+   ],
+   "cursor": true,
+   "follow": {
+    "events": [
+     "mouse",
+     "pick",
+     "drop"
+    ],
+    "zoom": 1.0,
+    "lag": 0.15
+   },
+   "at": 4.0
+  },
+  {
+   "name": "heat@7.4",
+   "src": "heat",
+   "in": 7.4,
+   "dur": 6.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.1,
+     "x": 0.42,
+     "y": 0.62
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "trans": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "...and here they are",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 5.7
+    }
+   ],
+   "at": 13.2
+  },
+  {
+   "name": "end card",
+   "dur": 1.6,
+   "trans": {
+    "type": "flash",
+    "dur": 0.2
+   },
+   "src": "image:art_src/steam_capsules/library_hero_3840x1240.png",
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.5
+    }
+   ],
+   "overlays": [
+    {
+     "image": "art_src/steam_capsules/library_logo_1280x720.png",
+     "at": 0.0,
+     "dur": 1.6,
+     "width": 0.94,
+     "y": 0.42,
+     "slam": true,
+     "fade_out": 0
+    },
+    {
+     "text": "Coming to Steam",
+     "at": 0.4,
+     "dur": 1.2000000000000002,
+     "y": 0.6,
+     "size": 110,
+     "style": "panel"
+    }
+   ],
+   "at": 19.2
+  }
+ ]
+}

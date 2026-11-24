@@ -1,0 +1,234 @@
+{
+ "_note": "Short '2026-11-24 1200 heat' (vault: Frontlines Posting Plan Nov 23 - Dec 6). 22.4 s.",
+ "fps": 60,
+ "size": [
+  1080,
+  1920
+ ],
+ "audio": "art_src/trailer_music/frontlines_war_select.wav",
+ "audio_in": 26.0,
+ "audio_fade_out": 0.8,
+ "footage": "build/trailer/footage",
+ "font": "assets/fonts/VT323-Scaled.ttf",
+ "out": "build/clips/week-2026-11-23/2026-11-24 1200 heat.mp4",
+ "shots": [
+  {
+   "name": "heat@6.2",
+   "src": "heat",
+   "in": 6.2,
+   "dur": 6.6,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.6,
+     "x": 0.354,
+     "y": 0.657
+    },
+    {
+     "t": 6.6,
+     "zoom": 1.9,
+     "x": 0.37,
+     "y": 0.64
+    }
+   ],
+   "overlays": [
+    {
+     "text": "Every card costs Heat",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.0
+    },
+    {
+     "text": "14 is the limit",
+     "at": 3.6,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 2.9999999999999996
+    }
+   ],
+   "punch": {
+    "events": [
+     "card"
+    ],
+    "amp": 0.04
+   },
+   "at": 0.0,
+   "text": {
+    "text": "One more card\nwon't overheat\nme, right?",
+    "at": 0.0,
+    "dur": 20.8,
+    "y": 0.14,
+    "style": "outline",
+    "size": 195,
+    "band": 0.55
+   }
+  },
+  {
+   "name": "heat@12.1",
+   "src": "heat",
+   "in": 12.1,
+   "dur": 4.2,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.2,
+     "x": 0.4,
+     "y": 0.55
+    },
+    {
+     "t": 2.5,
+     "zoom": 1.0,
+     "x": 0.42,
+     "y": 0.6
+    }
+   ],
+   "speed": [
+    [
+     0,
+     0.35
+    ]
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "trans": {
+    "type": "flash",
+    "dur": 0.3
+   },
+   "overlays": [
+    {
+     "text": "OVERHEAT",
+     "at": 0.6,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 3.6
+    }
+   ],
+   "at": 6.6
+  },
+  {
+   "name": "heat@13.9",
+   "src": "heat",
+   "in": 13.9,
+   "dur": 7.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.47,
+     "y": 0.7
+    }
+   ],
+   "speed": 1.6,
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "overlays": [
+    {
+     "text": "Your mech burns itself",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 6.7
+    }
+   ],
+   "at": 10.8
+  },
+  {
+   "name": "heat@24.6",
+   "src": "heat",
+   "in": 24.6,
+   "dur": 3.0,
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.42,
+     "y": 0.6
+    }
+   ],
+   "shake": {
+    "events": [
+     "impact"
+    ],
+    "px": 16
+   },
+   "punch": {
+    "events": [
+     "boom"
+    ],
+    "amp": 0.05
+   },
+   "overlays": [
+    {
+     "text": "Worth it?",
+     "at": 0.3,
+     "y": 0.29,
+     "size": 100,
+     "style": "panel",
+     "dur": 2.7
+    }
+   ],
+   "at": 17.8
+  },
+  {
+   "name": "end card",
+   "dur": 1.6,
+   "trans": {
+    "type": "flash",
+    "dur": 0.2
+   },
+   "src": "image:art_src/steam_capsules/library_hero_3840x1240.png",
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.0,
+     "x": 0.5
+    }
+   ],
+   "overlays": [
+    {
+     "image": "art_src/steam_capsules/library_logo_1280x720.png",
+     "at": 0.0,
+     "dur": 1.6,
+     "width": 0.94,
+     "y": 0.42,
+     "slam": true,
+     "fade_out": 0
+    },
+    {
+     "text": "Coming to Steam",
+     "at": 0.4,
+     "dur": 1.2000000000000002,
+     "y": 0.6,
+     "size": 110,
+     "style": "panel"
+    }
+   ],
+   "at": 20.8
+  }
+ ]
+}

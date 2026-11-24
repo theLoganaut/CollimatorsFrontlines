@@ -1,0 +1,57 @@
+{
+ "out": "build/clips/bank/elites.mp4",
+ "hook": "The new elites",
+ "music": "art_src/trailer_music/frontlines_dark.wav",
+ "music_in": 0.0,
+ "music_gain_db": -14,
+ "cards": [
+  {
+   "dur": 4.3,
+   "bg": "assets/backgrounds/shipyard_elite.png",
+   "sprite": "assets/enemies/pile_driver.png",
+   "name": "PILE DRIVER",
+   "line": "One huge swing at a time",
+   "tag": "SHIPYARD"
+  },
+  {
+   "dur": 4.3,
+   "bg": "assets/backgrounds/shipyard_elite.png",
+   "sprite": "assets/enemies/breakwater.png",
+   "name": "BREAKWATER",
+   "line": "Artillery from the smoke",
+   "tag": "SHIPYARD"
+  },
+  {
+   "dur": 4.3,
+   "bg": "assets/backgrounds/mining_grounds_elite.png",
+   "sprite": "assets/enemies/excavator.png",
+   "name": "EXCAVATOR",
+   "line": "The two heaviest arms",
+   "tag": "MINING GROUNDS"
+  },
+  {
+   "dur": 4.6,
+   "bg": "assets/backgrounds/mining_grounds_elite.png",
+   "sprite": "assets/enemies/detonator.png",
+   "name": "DETONATOR",
+   "line": "Spots you, then calls it in",
+   "tag": "MINING GROUNDS"
+  },
+  {
+   "dur": 4.3,
+   "bg": "assets/backgrounds/data_archives_elite.png",
+   "sprite": "assets/enemies/archivist.png",
+   "name": "ARCHIVIST",
+   "line": "Grows with every swing",
+   "tag": "DATA ARCHIVES"
+  },
+  {
+   "dur": 4.6,
+   "bg": "assets/backgrounds/data_archives_elite.png",
+   "sprite": "assets/enemies/cryovault.png",
+   "name": "CRYOVAULT",
+   "line": "Locks your parts in ice",
+   "tag": "DATA ARCHIVES"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "out": "build/clips/week-2026-11-30/2026-12-02 1200 bosses-p2.mp4",
+ "hook": "Every boss has\na phase 2",
+ "music": "art_src/trailer_music/frontlines_war_select.wav",
+ "music_in": 36.0,
+ "music_gain_db": -3,
+ "cards": [
+  {
+   "dur": 3.0,
+   "bg": "assets/backgrounds/shipyard_boss_alt.png",
+   "sprite": "assets/enemies/anchor.png",
+   "name": "HALF HP...",
+   "line": "Break a boss to half its HP"
+  },
+  {
+   "dur": 7.0,
+   "bg": "assets/backgrounds/shipyard_boss_alt.png",
+   "sprite": "assets/enemies/anchor.png",
+   "second_at": 2.2,
+   "sprite2": "assets/enemies/anchor_p2_anim.png",
+   "frames2": 12,
+   "name": "ANCHOR",
+   "line": "Its breach charges go off",
+   "tag": "SHIPYARD"
+  },
+  {
+   "dur": 7.0,
+   "bg": "assets/backgrounds/data_archives_boss.png",
+   "sprite": "assets/enemies/cipher.png",
+   "second_at": 2.2,
+   "sprite2": "assets/enemies/cipher_p2_anim.png",
+   "frames2": 12,
+   "name": "CIPHER",
+   "line": "Its tails start to whip",
+   "tag": "DATA ARCHIVES"
+  },
+  {
+   "dur": 7.0,
+   "bg": "assets/backgrounds/mining_grounds_boss.png",
+   "sprite": "assets/enemies/bedrock.png",
+   "second_at": 2.2,
+   "sprite2": "assets/enemies/bedrock_p2_anim.png",
+   "frames2": 12,
+   "name": "BEDROCK",
+   "line": "It digs in",
+   "tag": "MINING GROUNDS"
+  }
+ ]
+}

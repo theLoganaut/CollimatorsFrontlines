@@ -8,7 +8,7 @@ reading and the encoding. Run it with Python 3.10+ that has numpy and Pillow, fr
     python art_src/trailer/trailer_edit.py <shotlist> --check                       # validate, render nothing
 
 The shot list (JSON) - the top level:
-  fps, size [w, h], audio (wav), footage (folder of <name>.mkv + <name>.events.json from record.sh),
+  fps, size [w, h] (9:16 crops each shot to that shape), audio (wav), audio_in (s), audio_fade_out (s), footage (folder of <name>.mkv + <name>.events.json from record.sh),
   font (ttf), out (mp4), shots [...]
 
 A shot:
@@ -298,6 +298,11 @@ class Shot:
         z, x, y, dx, dy = self.camera(u)
         sh, sw = img.shape[:2]
         cw, ch = sw / max(z, 1.0), sh / max(z, 1.0)
+        if abs(W / H - sw / sh) > 0.01:  # another shape (a 9:16 Short): crop the source to it
+            if W / H < sw / sh:
+                cw = ch * W / H
+            else:
+                ch = cw * H / W
         cx = min(max(x * sw + dx * sw / W, cw / 2), sw - cw / 2)
         cy = min(max(y * sh + dy * sh / H, ch / 2), sh - ch / 2)
         box = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
@@ -348,10 +353,11 @@ class Cards:
             return self.cache[key]
         f = self.font(size)
         sw = max(3, size // 14)
-        l, t, r, b = f.getbbox(text, stroke_width=sw)
-        im = Image.new("RGBA", (r - l + 8, b - t + 8), (0, 0, 0, 0))
-        ImageDraw.Draw(im).text((4 - l, 4 - t), text, font=f, fill=(255, 255, 255, 255),
-                                stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+        d0 = ImageDraw.Draw(Image.new("RGBA", (1, 1)))  # a line break in the text makes centred lines
+        l, t, r, b = d0.multiline_textbbox((0, 0), text, font=f, stroke_width=sw, align="center")
+        im = Image.new("RGBA", (int(r - l) + 8, int(b - t) + 8), (0, 0, 0, 0))
+        ImageDraw.Draw(im).multiline_text((4 - l, 4 - t), text, font=f, fill=(255, 255, 255, 255),
+                                          stroke_width=sw, stroke_fill=(0, 0, 0, 255), align="center")
         self.cache[key] = im
         return im
 
@@ -535,6 +541,13 @@ class Edit:
                         im = self.cards.outline(o["text"], int(o.get("size", 150) * self.scale))
                     else:
                         im = self.cards.panel(o["text"], int(o.get("size", 64) * self.scale), W)
+                    if im.width > W * 0.94:  # too wide for the frame (a long title in a 9:16 Short): shrink it to fit
+                        k = W * 0.94 / im.width
+                        im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+                    if o.get("band"):  # a dark band behind the title, so it reads over a busy screen
+                        bh = int(im.height + 0.05 * H)
+                        band = Image.new("RGBA", (W, bh), (0, 0, 0, int(255 * float(o["band"]))))
+                        base.alpha_composite(band, (0, max(0, int(cy - bh / 2))))
                     paste_anim(base, im, W / 2, cy, lu, dur, slam=True, fade_out=float(o.get("fade_out", 0.2)))
                 elif "image" in o:
                     im = Image.open(o["image"]).convert("RGBA")
@@ -643,8 +656,12 @@ def main():
            "-r", str(ed.fps), "-i", "-"]
     audio = ed.spec.get("audio")
     if audio and not a.no_audio:
-        cmd += ["-ss", f"{a.t0:.3f}", "-t", f"{t1 - a.t0:.3f}", "-i", audio, "-map", "0:v", "-map", "1:a",
+        a_in = float(ed.spec.get("audio_in", 0.0))  # seconds into the music where the video starts
+        cmd += ["-ss", f"{a_in + a.t0:.3f}", "-t", f"{t1 - a.t0:.3f}", "-i", audio, "-map", "0:v", "-map", "1:a",
                 "-c:a", "aac", "-b:a", "320k"]
+        if ed.spec.get("audio_fade_out"):  # fade the music out over the last N seconds
+            fo = float(ed.spec["audio_fade_out"])
+            cmd += ["-af", f"afade=t=out:st={max(0.0, t1 - a.t0 - fo):.3f}:d={fo:.3f}"]
     if a.preview:
         cmd += ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23"]
     else:  # Steam: H.264, high bitrate, yuv420p

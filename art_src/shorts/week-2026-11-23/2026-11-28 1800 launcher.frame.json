@@ -1,0 +1,6 @@
+{"out": "build/clips/week-2026-11-23/2026-11-28 1800 launcher.mp4",
+ "hook": "Every little game\nI make goes here, free", "font": "../trismeg-launcher/assets/fonts/InterTight.ttf", "hook_size": 92,
+ "footer": "Trismeg Launcher\ntrismegstudios.com", "footer_size": 54,
+ "segments": [{"src": "build/shorts_footage/launcher.mkv", "from": 0.5, "to": 6.9, "crop": [270, 110, 1000, 440]},
+              {"src": "build/shorts_footage/orr_rime.mkv", "from": 15.0, "to": 27.0, "pixel": true},
+              {"src": "build/shorts_footage/launcher.mkv", "from": 4.0, "to": 6.9, "crop": [270, 110, 1000, 440]}]}
