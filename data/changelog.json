@@ -1,7 +1,31 @@
 {
   "_note": "The War Room's What's New?! board (WhatsNewDialog). `current` is this build's version (project.godot application/config/version must match; validate_data checks). Releases newest first. An item is a line of text, or {\"label\", \"text\"} for a bold lead-in, with optional \"items\" indented under it; {\"label\", \"items\"} with no text is a category heading (Logan, 2026-10-16: New, Gameplay, UI, Balance, Bug Fixes, each entry \"Name - short description\"). A release can carry a `note` {title, text, button, link}: a lit box under its version with a button that opens the link (0.2.2: the Discord is open). `next` is the What's Next?! roadmap: `updates` (kind \"minor\"/\"major\", when, items; no version number, it gets one when it ships) in planned order, then loose `items`. Text: Logan, 2026-10-14; the roadmap follows the one posted on Discord (Logan, 2026-10-15).",
-  "current": "0.3.0",
+  "current": "0.3.1",
   "releases": [
+    {
+      "version": "0.3.1",
+      "title": "",
+      "items": [
+        {
+          "label": "New",
+          "items": [
+            {
+              "label": "New Enemies",
+              "text": "- 17 new roamers, the AI's standard front-line troops, who turn up at every location: riflemen and marksmen, a flamethrower trooper, a field medic, a berserker with a neon axe, parasite drones, swarming gnats, and elites like the Duelist, the Juggernaut and the Hive Mother."
+            }
+          ]
+        },
+        {
+          "label": "UI",
+          "items": [
+            {
+              "label": "Caustic Engine",
+              "text": "- its legs no longer get cut off at the edge of its sprite."
+            }
+          ]
+        }
+      ]
+    },
     {
       "version": "0.3.0",
       "title": "",
