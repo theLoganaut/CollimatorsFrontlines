@@ -1,0 +1,91 @@
+{
+  "id": "duelist",
+  "name": "Duelist",
+  "tier": "elite",
+  "weight_class": "general",
+  "max_heat": 8,
+  "defeat_hp_fraction": 0.3,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "heat": "careful",
+    "cards": "damage",
+    "targets": "strongest",
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "_why": "Dodges the first two hits, parries the next, then lunges."
+  },
+  "_note": "From Refit Bay's Enemies tab, verbatim (tools/import_refit_bay.py).",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      0
+    ]
+  ],
+  "components": [
+    {
+      "id": "blink_drive",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "afterimage_emitter",
+      "offset": [
+        1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "plasma_rapier",
+      "offset": [
+        1,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "kill_switch",
+      "offset": [
+        3,
+        0
+      ],
+      "rotation": 1
+    }
+  ]
+}

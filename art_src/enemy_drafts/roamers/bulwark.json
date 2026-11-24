@@ -1,0 +1,93 @@
+{
+  "id": "bulwark",
+  "name": "Bulwark",
+  "tier": "regular",
+  "weight_class": "heavy",
+  "max_heat": 6,
+  "defeat_hp_fraction": 0.4,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "heat": "careful",
+    "cards": "status",
+    "targets": "random",
+    "rhythm": "guard, assault",
+    "role": "guard",
+    "_why": "A walking wall that buys time for whatever it's with."
+  },
+  "_note": "Claude's draft (2026-11-24), Proposed: from Frontlines Enemy Ideas - Roamers. Build it in Refit Bay's Enemies tab once vetted.",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      0
+    ]
+  ],
+  "components": [
+    {
+      "id": "flak_wall",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "bulwark_frame",
+      "offset": [
+        1,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "rampart_protocol",
+      "offset": [
+        1,
+        0
+      ],
+      "rotation": 1
+    }
+  ]
+}

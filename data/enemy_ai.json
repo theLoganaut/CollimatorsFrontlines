@@ -333,5 +333,89 @@
   "archetype": "Turtle",
   "rhythms": [{"name": "Deep freeze", "turns": ["afflict", "guard"], "weight": 2}, {"name": "Seal", "turns": ["guard", "guard"], "weight": 1, "when": "self_hurt"}],
   "squad_role": "support"
+ },
+ "picket": {
+  "archetype": "Controller",
+  "rhythms": [{"name": "Shock and EMP", "turns": ["afflict", "assault"], "weight": 2}, {"name": "Flare up", "turns": ["guard", "assault"], "weight": 1, "when": "self_hurt"}],
+  "squad_role": "marker"
+ },
+ "hothead": {
+  "archetype": "Heat-pressure",
+  "rhythms": [{"name": "Redline", "turns": ["assault", "assault"], "weight": 2}, {"name": "Dump heat", "turns": ["recover", "assault"], "weight": 1, "when": "self_hurt"}],
+  "squad_role": "pressure"
+ },
+ "jackknife": {
+  "archetype": "Scavenger",
+  "rhythms": [{"name": "Finish it", "turns": ["combo", "assault"], "weight": 2, "when": "player_damaged"}, {"name": "Probe", "turns": ["assault", "combo"], "weight": 1}],
+  "squad_role": "striker"
+ },
+ "patchwork": {
+  "archetype": "Support",
+  "rhythms": [{"name": "Patch up", "turns": ["assault", "recover"], "weight": 2}, {"name": "Triage", "turns": ["recover", "recover"], "weight": 1, "when": ["self_hurt", "ally_hurt"]}],
+  "squad_role": "support"
+ },
+ "firebug": {
+  "archetype": "Controller",
+  "rhythms": [{"name": "Light it up", "turns": ["afflict", "combo"], "weight": 2}, {"name": "Burn down", "turns": ["afflict", "assault"], "weight": 1, "when": "player_damaged"}],
+  "squad_role": "pressure"
+ },
+ "reaver": {
+  "archetype": "Bruiser",
+  "rhythms": [{"name": "Wade in", "turns": ["assault", "assault"], "weight": 2}, {"name": "Bristle", "turns": ["guard", "assault"], "weight": 1, "when": "self_hurt"}],
+  "squad_role": "striker"
+ },
+ "tick": {
+  "archetype": "Pack",
+  "rhythms": [{"name": "Latch on", "turns": ["afflict", "assault"], "weight": 2}, {"name": "Feed", "turns": ["assault", "recover"], "weight": 1, "when": "self_hurt"}],
+  "squad_role": "striker"
+ },
+ "bulwark": {
+  "archetype": "Turtle",
+  "rhythms": [{"name": "Hold the wall", "turns": ["guard", "assault"], "weight": 2}, {"name": "Dig in", "turns": ["guard", "guard"], "weight": 1, "when": "squad"}],
+  "squad_role": "support"
+ },
+ "gnat": {
+  "archetype": "Pack",
+  "rhythms": [{"name": "Swarm", "turns": ["assault", "assault"], "weight": 2}, {"name": "Trick shots", "turns": ["combo", "assault"], "weight": 1}],
+  "squad_role": "pressure"
+ },
+ "hive_mother": {
+  "archetype": "Controller",
+  "rhythms": [{"name": "Release the swarm", "turns": ["afflict", "combo"], "weight": 2}, {"name": "Sting", "turns": ["afflict", "assault"], "weight": 1, "when": "player_damaged"}],
+  "squad_role": "pressure"
+ },
+ "duelist": {
+  "archetype": "Duelist",
+  "rhythms": [{"name": "En garde", "turns": ["guard", "assault"], "weight": 2}, {"name": "Press", "turns": ["assault", "combo"], "weight": 1, "when": "player_damaged"}],
+  "squad_role": "striker"
+ },
+ "sunburst": {
+  "archetype": "Artillery",
+  "rhythms": [{"name": "Charge the core", "turns": ["charge", "recover"], "weight": 2, "when": "has_charge"}, {"name": "Flash", "turns": ["assault", "recover"], "weight": 1}]
+ },
+ "juggernaut": {
+  "archetype": "Juggernaut",
+  "rhythms": [{"name": "Roll on", "turns": ["assault", "guard"], "weight": 2}, {"name": "Full throttle", "turns": ["assault", "assault"], "weight": 1, "when": "player_damaged"}],
+  "squad_role": "striker"
+ },
+ "thornback": {
+  "archetype": "Turtle",
+  "rhythms": [{"name": "Bristle", "turns": ["guard", "afflict"], "weight": 2}, {"name": "Spines", "turns": ["guard", "guard"], "weight": 1, "when": "squad"}],
+  "squad_role": "support"
+ },
+ "overseer": {
+  "archetype": "Controller",
+  "rhythms": [{"name": "Coordinated fire", "turns": ["combo", "assault"], "weight": 2}, {"name": "Hold the line", "turns": ["guard", "combo"], "weight": 1, "when": "self_hurt"}],
+  "squad_role": "marker"
+ },
+ "lancer": {
+  "archetype": "Sniper",
+  "rhythms": [{"name": "Line up the shot", "turns": ["charge", "assault"], "weight": 2, "when": "has_charge"}, {"name": "Pinpoint", "turns": ["assault", "combo"], "weight": 1}],
+  "squad_role": "striker"
+ },
+ "executioner": {
+  "archetype": "Sniper",
+  "rhythms": [{"name": "Wait for it", "turns": ["combo", "assault"], "weight": 2, "when": "player_damaged"}, {"name": "Mark", "turns": ["assault", "combo"], "weight": 1}],
+  "squad_role": "striker"
  }
 }

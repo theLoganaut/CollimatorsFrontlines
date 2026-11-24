@@ -1,0 +1,84 @@
+{
+  "id": "tick",
+  "name": "Tick",
+  "tier": "regular",
+  "weight_class": "general",
+  "max_heat": 6,
+  "defeat_hp_fraction": 0.4,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "heat": "careful",
+    "cards": "status",
+    "targets": "focus",
+    "rhythm": "afflict, assault",
+    "_why": "Latches onto one part and keeps eating it for three turns."
+  },
+  "_note": "Claude's draft (2026-11-24), Proposed: from Frontlines Enemy Ideas - Roamers. Build it in Refit Bay's Enemies tab once vetted.",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "components": [
+    {
+      "id": "insulated_core",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "parasite_leech",
+      "offset": [
+        1,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "nano_bots",
+      "offset": [
+        2,
+        0
+      ],
+      "rotation": 0
+    }
+  ]
+}
