@@ -1,0 +1,120 @@
+{
+  "id": "overseer",
+  "name": "Overseer",
+  "tier": "elite",
+  "weight_class": "medium",
+  "max_heat": 8,
+  "defeat_hp_fraction": 0.3,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "heat": "careful",
+    "cards": "heavy",
+    "targets": "focus",
+    "rhythm": "combo, assault",
+    "_why": "Links both guns and fires everything at once."
+  },
+  "_note": "Claude's draft (2026-11-24), Proposed: from Frontlines Enemy Ideas - Roamers. Build it in Refit Bay's Enemies tab once vetted.",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "components": [
+    {
+      "id": "hv_rifle",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 1
+    },
+    {
+      "id": "harmonic_amplifier",
+      "offset": [
+        0,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "autocannon",
+      "offset": [
+        0,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "coordinated_strike_suite",
+      "offset": [
+        1,
+        1
+      ],
+      "rotation": 2
+    },
+    {
+      "id": "fire_control_relay",
+      "offset": [
+        1,
+        4
+      ],
+      "rotation": 0
+    }
+  ]
+}

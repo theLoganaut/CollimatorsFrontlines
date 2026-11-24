@@ -1,0 +1,79 @@
+{
+  "id": "jackknife",
+  "name": "Jackknife",
+  "tier": "regular",
+  "weight_class": "general",
+  "max_heat": 6,
+  "defeat_hp_fraction": 0.4,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "heat": "careful",
+    "cards": "damage",
+    "targets": "weakest",
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "_why": "The finisher: ignores healthy parts and Executes anything already hurt."
+  },
+  "_note": "From Refit Bay's Enemies tab, verbatim (tools/import_refit_bay.py).",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "components": [
+    {
+      "id": "fang_blade",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "blowout_vent",
+      "offset": [
+        1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "kill_switch",
+      "offset": [
+        2,
+        1
+      ],
+      "rotation": 0
+    }
+  ]
+}

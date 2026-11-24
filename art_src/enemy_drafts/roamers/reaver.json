@@ -1,0 +1,88 @@
+{
+  "id": "reaver",
+  "name": "Reaver",
+  "tier": "regular",
+  "weight_class": "medium",
+  "max_heat": 6,
+  "defeat_hp_fraction": 0.4,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "heat": "reckless",
+    "cards": "damage",
+    "targets": "random",
+    "rhythm": "assault, guard",
+    "_why": "Wades in swinging; every hit on it costs you 6 back."
+  },
+  "_note": "Claude's draft (2026-11-24), Proposed: from Frontlines Enemy Ideas - Roamers. Build it in Refit Bay's Enemies tab once vetted.",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      0
+    ]
+  ],
+  "components": [
+    {
+      "id": "spiked_plating",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "neon_axe",
+      "offset": [
+        1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "overclock_shunt",
+      "offset": [
+        1,
+        2
+      ],
+      "rotation": 0
+    }
+  ]
+}

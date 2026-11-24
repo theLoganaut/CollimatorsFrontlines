@@ -1,5 +1,5 @@
 {
-  "_note": "Sector map locations (names: Logan, 2026-09-27; descriptions: Claude's drafts, approved by Logan 2026-10-13). Enemy pools use the roster in data/mechs (Claude's drafts to vet). Regular fights draw from `encounters` (Slay-the-Spire style, Logan 2026-09-28): the run's first few fights from `weak`, the rest from `strong`, weighted; three-enemy fights only come from `strong`. Compositions and weights are Proposed. Each visit to the sector map rolls a mission type per location (data/missions.json). On the War Table's theater map (WarMap, regenerated with each sector roll) `map_zone` places a location: coast (on the shore), flank (mountain foothills, an open-pit mine), backline (a mesa deep behind the enemy front); `map_icon` is its map glyph (anchor, pick, data). `modifiers` (Claude's drafts, 2026-09-30): rules always on at that location (data/conditions.json): rain at the Shipyard, jamming at the Data Archives, dust at the Mining Grounds. `local` (2026-11-19): the location's own enemies; the rest of its pools are roamers. Local ones are a little more likely (balance.json encounters.local_weight, at most about 20%), so roamers still show up. Shipyard pools rebuilt 2026-11-19 with its new enemies (Gaffhook, Kettle, Weldwright, Stevedore, Deck Gunner, Hull Ripper, Frogman; elites Pile Driver, Breakwater), mixing local and roaming fights. Mining Grounds pools rebuilt the same way 2026-11-19 (Crusher, Powder Monkey, Leacher, Shaftsinker, Dust Devil, Fuse, Mole; elites Excavator, Detonator). Data Archives pools rebuilt the same way 2026-11-20 (Firewall, Mimic, Coldline, Cable Rat, Watchdog, Redactor, Ghostnode; elites Archivist, Cryovault).",
+  "_note": "Sector map locations (names: Logan, 2026-09-27; descriptions: Claude's drafts, approved by Logan 2026-10-13). Enemy pools use the roster in data/mechs (Claude's drafts to vet). Regular fights draw from `encounters` (Slay-the-Spire style, Logan 2026-09-28): the run's first few fights from `weak`, the rest from `strong`, weighted; three-enemy fights only come from `strong`. Compositions and weights are Proposed. Each visit to the sector map rolls a mission type per location (data/missions.json). On the War Table's theater map (WarMap, regenerated with each sector roll) `map_zone` places a location: coast (on the shore), flank (mountain foothills, an open-pit mine), backline (a mesa deep behind the enemy front); `map_icon` is its map glyph (anchor, pick, data). `modifiers` (Claude's drafts, 2026-09-30): rules always on at that location (data/conditions.json): rain at the Shipyard, jamming at the Data Archives, dust at the Mining Grounds. `local` (2026-11-19): the location's own enemies; the rest of its pools are roamers. Local ones are a little more likely (balance.json encounters.local_weight, at most about 20%), so roamers still show up. Shipyard pools rebuilt 2026-11-19 with its new enemies (Gaffhook, Kettle, Weldwright, Stevedore, Deck Gunner, Hull Ripper, Frogman; elites Pile Driver, Breakwater), mixing local and roaming fights. Mining Grounds pools rebuilt the same way 2026-11-19 (Crusher, Powder Monkey, Leacher, Shaftsinker, Dust Devil, Fuse, Mole; elites Excavator, Detonator). Data Archives pools rebuilt the same way 2026-11-20 (Firewall, Mimic, Coldline, Cable Rat, Watchdog, Redactor, Ghostnode; elites Archivist, Cryovault). Roamers added 2026-11-24 (Picket, Hothead, Jackknife, Patchwork, Firebug, Reaver, Tick, Bulwark, Gnat; elites Duelist, Hive Mother, Juggernaut, Overseer, Sunburst, Thornback): the roamer-only fights are one shared set at every location, and some local fights got a new roaming partner. Lancer and Executioner joined 2026-11-24 once their sprites (aiming at you) were picked.",
   "locations": [
     {
       "id": "shipyard",
@@ -17,14 +17,31 @@
         "hull_ripper",
         "frogman",
         "scrap_warden",
-        "needle_drone"
+        "needle_drone",
+        "picket",
+        "hothead",
+        "jackknife",
+        "patchwork",
+        "firebug",
+        "reaver",
+        "tick",
+        "bulwark",
+        "gnat",
+        "lancer"
       ],
       "elites": [
         "dock_breaker",
         "pile_driver",
         "breakwater",
         "siege_warden",
-        "caustic_engine"
+        "caustic_engine",
+        "duelist",
+        "hive_mother",
+        "juggernaut",
+        "overseer",
+        "sunburst",
+        "thornback",
+        "executioner"
       ],
       "local": [
         "rivet_brute",
@@ -75,7 +92,7 @@
           {
             "enemies": [
               "kettle",
-              "scrap_warden"
+              "picket"
             ],
             "weight": 3
           },
@@ -89,49 +106,72 @@
           {
             "enemies": [
               "frogman",
-              "scrap_warden"
+              "gnat"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "kettle",
-              "needle_drone"
+              "tick"
             ],
             "weight": 3
+          },
+          {
+            "enemies": [
+              "picket"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "hothead"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "jackknife"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "tick"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "lancer"
+            ],
+            "weight": 2
           },
           {
             "enemies": [
               "scrap_warden"
             ],
-            "weight": 3
+            "weight": 1
           },
           {
             "enemies": [
               "needle_drone"
             ],
-            "weight": 3
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "gnat",
+              "gnat"
+            ],
+            "weight": 2
           },
           {
             "enemies": [
               "scrap_warden",
               "needle_drone"
             ],
-            "weight": 3
-          },
-          {
-            "enemies": [
-              "needle_drone",
-              "needle_drone"
-            ],
-            "weight": 3
-          },
-          {
-            "enemies": [
-              "scrap_warden",
-              "scrap_warden"
-            ],
-            "weight": 3
+            "weight": 1
           }
         ],
         "strong": [
@@ -174,22 +214,22 @@
           {
             "enemies": [
               "weldwright",
-              "scrap_warden"
+              "hothead"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "hull_ripper",
-              "needle_drone"
+              "jackknife"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "kettle",
-              "needle_drone",
-              "needle_drone"
+              "gnat",
+              "gnat"
             ],
             "weight": 5
           },
@@ -204,39 +244,82 @@
           {
             "enemies": [
               "rivet_brute",
-              "scrap_warden"
+              "patchwork"
             ],
             "weight": 3
           },
           {
             "enemies": [
+              "patchwork",
+              "reaver"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "bulwark",
+              "hothead"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "jackknife",
+              "firebug"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "tick",
+              "needle_drone"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "bulwark",
+              "picket"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
               "scrap_warden",
+              "scrap_warden"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "gnat",
+              "gnat",
+              "gnat"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "patchwork",
+              "jackknife",
               "scrap_warden"
             ],
             "weight": 2
           },
           {
             "enemies": [
-              "needle_drone",
-              "scrap_warden"
+              "picket",
+              "picket",
+              "needle_drone"
             ],
-            "weight": 3
+            "weight": 1
           },
           {
             "enemies": [
-              "scrap_warden",
-              "scrap_warden",
-              "scrap_warden"
+              "bulwark",
+              "lancer"
             ],
-            "weight": 5
-          },
-          {
-            "enemies": [
-              "needle_drone",
-              "needle_drone",
-              "scrap_warden"
-            ],
-            "weight": 5
+            "weight": 2
           }
         ]
       },
@@ -260,14 +343,31 @@
         "redactor",
         "ghostnode",
         "scrap_warden",
-        "needle_drone"
+        "needle_drone",
+        "picket",
+        "hothead",
+        "jackknife",
+        "patchwork",
+        "firebug",
+        "reaver",
+        "tick",
+        "bulwark",
+        "gnat",
+        "lancer"
       ],
       "elites": [
         "relay_sentinel",
         "archivist",
         "cryovault",
         "siege_warden",
-        "caustic_engine"
+        "caustic_engine",
+        "duelist",
+        "hive_mother",
+        "juggernaut",
+        "overseer",
+        "sunburst",
+        "thornback",
+        "executioner"
       ],
       "local": [
         "arc_sentry",
@@ -318,7 +418,7 @@
           {
             "enemies": [
               "firewall",
-              "scrap_warden"
+              "hothead"
             ],
             "weight": 3
           },
@@ -332,49 +432,72 @@
           {
             "enemies": [
               "redactor",
-              "scrap_warden"
+              "picket"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "coldline",
-              "needle_drone"
+              "gnat"
             ],
             "weight": 3
+          },
+          {
+            "enemies": [
+              "picket"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "hothead"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "jackknife"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "tick"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "lancer"
+            ],
+            "weight": 2
           },
           {
             "enemies": [
               "scrap_warden"
             ],
-            "weight": 3
+            "weight": 1
           },
           {
             "enemies": [
               "needle_drone"
             ],
-            "weight": 3
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "gnat",
+              "gnat"
+            ],
+            "weight": 2
           },
           {
             "enemies": [
               "scrap_warden",
               "needle_drone"
             ],
-            "weight": 3
-          },
-          {
-            "enemies": [
-              "needle_drone",
-              "needle_drone"
-            ],
-            "weight": 3
-          },
-          {
-            "enemies": [
-              "scrap_warden",
-              "scrap_warden"
-            ],
-            "weight": 3
+            "weight": 1
           }
         ],
         "strong": [
@@ -424,14 +547,14 @@
           {
             "enemies": [
               "coldline",
-              "scrap_warden"
+              "reaver"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "watchdog",
-              "needle_drone"
+              "bulwark"
             ],
             "weight": 3
           },
@@ -454,39 +577,82 @@
           {
             "enemies": [
               "redactor",
-              "scrap_warden"
+              "firebug"
             ],
             "weight": 3
           },
           {
             "enemies": [
-              "scrap_warden",
-              "scrap_warden"
+              "patchwork",
+              "reaver"
             ],
             "weight": 2
           },
           {
             "enemies": [
-              "needle_drone",
+              "bulwark",
+              "hothead"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "jackknife",
+              "firebug"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "tick",
+              "needle_drone"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "bulwark",
+              "picket"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "scrap_warden",
+              "scrap_warden"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "gnat",
+              "gnat",
+              "gnat"
+            ],
+            "weight": 3
+          },
+          {
+            "enemies": [
+              "patchwork",
+              "jackknife",
               "scrap_warden"
             ],
             "weight": 3
           },
           {
             "enemies": [
-              "scrap_warden",
-              "scrap_warden",
-              "scrap_warden"
+              "picket",
+              "picket",
+              "needle_drone"
             ],
-            "weight": 5
+            "weight": 1
           },
           {
             "enemies": [
-              "needle_drone",
-              "needle_drone",
-              "scrap_warden"
+              "bulwark",
+              "lancer"
             ],
-            "weight": 5
+            "weight": 2
           }
         ]
       },
@@ -510,14 +676,31 @@
         "fuse",
         "mole",
         "scrap_warden",
-        "needle_drone"
+        "needle_drone",
+        "picket",
+        "hothead",
+        "jackknife",
+        "patchwork",
+        "firebug",
+        "reaver",
+        "tick",
+        "bulwark",
+        "gnat",
+        "lancer"
       ],
       "elites": [
         "bore_crawler",
         "excavator",
         "detonator",
         "siege_warden",
-        "caustic_engine"
+        "caustic_engine",
+        "duelist",
+        "hive_mother",
+        "juggernaut",
+        "overseer",
+        "sunburst",
+        "thornback",
+        "executioner"
       ],
       "local": [
         "ember_hound",
@@ -575,56 +758,79 @@
           {
             "enemies": [
               "powder_monkey",
-              "needle_drone"
+              "tick"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "leacher",
-              "scrap_warden"
+              "jackknife"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "dust_devil",
-              "needle_drone"
+              "gnat"
             ],
             "weight": 3
+          },
+          {
+            "enemies": [
+              "picket"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "hothead"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "jackknife"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "tick"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "lancer"
+            ],
+            "weight": 2
           },
           {
             "enemies": [
               "scrap_warden"
             ],
-            "weight": 3
+            "weight": 1
           },
           {
             "enemies": [
               "needle_drone"
             ],
-            "weight": 3
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "gnat",
+              "gnat"
+            ],
+            "weight": 2
           },
           {
             "enemies": [
               "scrap_warden",
               "needle_drone"
             ],
-            "weight": 3
-          },
-          {
-            "enemies": [
-              "needle_drone",
-              "needle_drone"
-            ],
-            "weight": 3
-          },
-          {
-            "enemies": [
-              "scrap_warden",
-              "scrap_warden"
-            ],
-            "weight": 3
+            "weight": 1
           }
         ],
         "strong": [
@@ -674,14 +880,14 @@
           {
             "enemies": [
               "powder_monkey",
-              "scrap_warden"
+              "bulwark"
             ],
             "weight": 3
           },
           {
             "enemies": [
               "shaftsinker",
-              "needle_drone"
+              "picket"
             ],
             "weight": 3
           },
@@ -704,39 +910,82 @@
           {
             "enemies": [
               "mole",
-              "scrap_warden"
+              "firebug"
             ],
             "weight": 3
           },
           {
             "enemies": [
-              "scrap_warden",
-              "scrap_warden"
+              "patchwork",
+              "reaver"
             ],
             "weight": 2
           },
           {
             "enemies": [
-              "needle_drone",
+              "bulwark",
+              "hothead"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "jackknife",
+              "firebug"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "tick",
+              "needle_drone"
+            ],
+            "weight": 2
+          },
+          {
+            "enemies": [
+              "bulwark",
+              "picket"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "scrap_warden",
+              "scrap_warden"
+            ],
+            "weight": 1
+          },
+          {
+            "enemies": [
+              "gnat",
+              "gnat",
+              "gnat"
+            ],
+            "weight": 3
+          },
+          {
+            "enemies": [
+              "patchwork",
+              "jackknife",
               "scrap_warden"
             ],
             "weight": 3
           },
           {
             "enemies": [
-              "scrap_warden",
-              "scrap_warden",
-              "scrap_warden"
+              "picket",
+              "picket",
+              "needle_drone"
             ],
-            "weight": 5
+            "weight": 1
           },
           {
             "enemies": [
-              "needle_drone",
-              "needle_drone",
-              "scrap_warden"
+              "bulwark",
+              "lancer"
             ],
-            "weight": 5
+            "weight": 2
           }
         ]
       },

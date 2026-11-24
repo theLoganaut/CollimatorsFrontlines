@@ -1,0 +1,111 @@
+{
+  "id": "juggernaut",
+  "name": "Juggernaut",
+  "tier": "elite",
+  "weight_class": "general",
+  "max_heat": 8,
+  "defeat_hp_fraction": 0.3,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "heat": "reckless",
+    "cards": "damage",
+    "targets": "focus",
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "_why": "Ramps: each attack in a turn hits harder than the last. Final Order keeps it up one more turn."
+  },
+  "_note": "From Refit Bay's Enemies tab, verbatim (tools/import_refit_bay.py).",
+  "cells": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "components": [
+    {
+      "id": "autocannon",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "last_stand_protocol",
+      "offset": [
+        0,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "scatter_shot",
+      "offset": [
+        1,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "juggernaut_treads",
+      "offset": [
+        2,
+        0
+      ],
+      "rotation": 0
+    }
+  ]
+}

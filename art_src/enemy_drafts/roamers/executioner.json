@@ -1,0 +1,104 @@
+{
+  "id": "executioner",
+  "name": "Executioner",
+  "tier": "elite",
+  "weight_class": "general",
+  "max_heat": 8,
+  "defeat_hp_fraction": 0.3,
+  "heat_check_timing": "end_of_turn",
+  "ai": {
+    "slip": 0.3,
+    "protocols": 0.7,
+    "guard": 0.5,
+    "heat": "careful",
+    "cards": "heavy",
+    "targets": "weakest",
+    "rhythm": "combo, assault",
+    "_why": "Waits for a part to get low, then deletes it with Long Odds."
+  },
+  "_note": "Claude's draft (2026-11-24), Proposed: from Frontlines Enemy Ideas - Roamers. Build it in Refit Bay's Enemies tab once vetted.",
+  "cells": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      4
+    ]
+  ],
+  "components": [
+    {
+      "id": "targeting_computer",
+      "offset": [
+        0,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "railspike",
+      "offset": [
+        1,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "probability_engine",
+      "offset": [
+        2,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "redundant_wiring",
+      "offset": [
+        2,
+        3
+      ],
+      "rotation": 0
+    }
+  ]
+}
