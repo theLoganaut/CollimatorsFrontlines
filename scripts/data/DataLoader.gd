@@ -89,10 +89,11 @@ static func load_card(dict: Dictionary, owner_component_id: String) -> CardData:
 ## A mech file can name a library part by id with just its placement
 ## ({"id", "offset", "rotation"}); everything else comes from Refit Bay via
 ## ComponentLibrary. A full inline definition (tests) is loaded as-is.
-static func load_component(dict: Dictionary) -> ComponentData:
+## `enemy`: the part is an enemy's (ComponentLibrary.make).
+static func load_component(dict: Dictionary, enemy := false) -> ComponentData:
 	var part_id: String = dict.get("part", dict.get("id", "")) # "part": a repeated part's library id
 	if not dict.has("cells") and ComponentLibrary.has(part_id):
-		var lib := ComponentLibrary.make(part_id)
+		var lib := ComponentLibrary.make(part_id, enemy)
 		if part_id != dict.get("id", part_id):
 			lib.set_instance_id(dict["id"])
 		lib.offset = parse_cell(dict.get("offset", [0, 0]))
@@ -137,7 +138,7 @@ static func load_mech(dict: Dictionary) -> MechData:
 	m.heat_check_timing = dict.get("heat_check_timing", MechData.HEAT_CHECK_END_OF_TURN)
 	m.components = []
 	for comp_dict in dict.get("components", []):
-		m.components.append(load_component(comp_dict))
+		m.components.append(load_component(comp_dict, m.tier != ""))
 	m.current_heat = 0
 	if m.tier != "":
 		_scale_enemy_damage(m)

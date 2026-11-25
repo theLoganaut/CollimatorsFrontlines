@@ -159,6 +159,19 @@ static func _scaling(t: TestContext) -> void:
 	var gun := TestFixtures.make_card("g", "x", 2, 1, 4, 6)
 	ComponentLibrary.scale_card(gun)
 	t.assert_eq(gun.heat_cost, 3, "a damage card still pays +1")
+	Balance.set_value("combat", "utility_enemies", false)
+	var foe_shield := shield.clone()
+	foe_shield.heat_cost = 2
+	foe_shield.statuses[0].stacks = 8
+	ComponentLibrary.scale_card(foe_shield, true)
+	t.assert_eq([foe_shield.heat_cost, foe_shield.statuses[0].stacks], [3, 8], "utility_enemies off: an enemy's shield card pays +1 and keeps Deflect 8")
+	Balance.set_value("combat", "utility_enemies", true)
+	var foe_shield2 := foe_shield.clone()
+	foe_shield2.heat_cost = 2
+	foe_shield2.statuses[0].stacks = 8
+	ComponentLibrary.scale_card(foe_shield2, true)
+	t.assert_eq([foe_shield2.heat_cost, foe_shield2.statuses[0].stacks], [2, 10], "utility_enemies on: enemies get the buff too")
+	Balance.set_value("combat", "utility_enemies", false)
 	Balance.set_value("combat", "heat_add", 0)
 	Balance.set_value("combat", "utility_shield_mult", 1.0)
 

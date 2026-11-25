@@ -36,7 +36,11 @@ extends RefCounted
 ## Protocols enemies know how to use.
 const ENEMY_PROTOCOLS := ["lock_on", "overdrive", "split_feed", "catalyze", "standby", "replay",
 	"pierce", "chain", "knockback", "double_hits", "execute", "max_roll", "last_stand", "siphon", "vent_on_hit",
-	"grant", "steal", "invert", "clear_enemy"]
+	"grant", "steal", "invert", "clear_enemy", "fortify", "reroute", "discount"]
+
+## Protocols that help a shield card as much as an attack (Fortify, a grant
+## on shields like Rampart): the guard theme primes these too.
+const GUARD_PROTOCOLS := ["fortify", "grant"]
 
 ## Protocols that act when played instead of waiting for a card: an opener
 ## or threat level never primes these.
@@ -439,7 +443,7 @@ static func plan_turn(warden: MechData, rng: RandomNumberGenerator, cm: CombatMa
 				salvos.append({"component": component, "card": c})
 				continue
 			if c.protocol() != "":
-				if ENEMY_PROTOCOLS.has(c.protocol()) and not (c.protocol() == "grant" and not str(c.rule.get("on", "attack")) in ["attack", "status"]):
+				if enemy_can_prime(c):
 					protocols.append({"component": component, "card": c})
 				continue
 			if _self_offline(c) and not desperate:
@@ -470,10 +474,12 @@ static func plan_turn(warden: MechData, rng: RandomNumberGenerator, cm: CombatMa
 	# A card that Disables or Offlines its own part goes after the rest.
 	for e in picked.filter(func(x): return not _self_stops(x["card"])) + picked.filter(func(x): return _self_stops(x["card"])):
 		plan.append({"component": e["component"], "card": e["card"]})
-	if theme in ["assault", "combo", "afflict"]:
+	if theme in ["assault", "combo", "afflict", "guard"]:
 		_shuffle(protocols, rng)
 		for pr in protocols:
-			_add_protocol(plan, [pr], p, rng, sim_heat, limit)
+			if theme == "guard" and not _guard_protocol(pr["card"]):
+				continue
+			_add_protocol(plan, [pr], p, rng, sim_heat, limit, warden)
 	if defender != null:
 		var memory: Dictionary = cm.ai_memory if cm != null else {}
 		var salvo_target: ComponentData = null
@@ -623,7 +629,7 @@ static func apply_openers(cm: CombatManager) -> void:
 				"primed":
 					for comp in w.non_destroyed_components():
 						for c in comp.cards:
-							if c.protocol() != "" and (str(o.get("card", "")) == c.id or (not o.has("card") and ENEMY_PROTOCOLS.has(c.protocol()) and not UNPRIMED.has(c.protocol()))) and not cm.enemy_primed.has(w):
+							if c.protocol() != "" and (str(o.get("card", "")) == c.id or (not o.has("card") and ENEMY_PROTOCOLS.has(c.protocol()) and not UNPRIMED.has(c.protocol()) and (c.protocol() != "discount" or enemy_can_prime(c)))) and not cm.enemy_primed.has(w):
 								cm.enemy_primed[w] = [{"type": c.protocol(), "card": c, "component": comp}]
 				"player_status":
 					var part := _opener_target(cm, str(o.get("target", "any")))
@@ -647,7 +653,7 @@ static func _threat_opener(cm: CombatManager, w: MechData, _t: Dictionary) -> Di
 	if not cm.enemy_primed.has(w):
 		for comp in w.non_destroyed_components():
 			for c in comp.cards:
-				if ENEMY_PROTOCOLS.has(c.protocol()) and not UNPRIMED.has(c.protocol()):
+				if ENEMY_PROTOCOLS.has(c.protocol()) and not UNPRIMED.has(c.protocol()) and (c.protocol() != "discount" or enemy_can_prime(c)):
 					return {"type": "primed", "card": c.id, "note": "expecting you, %s is primed" % c.name}
 	return {"type": "self_status", "status": "deflect", "stacks": Balance.get_int("threat", "elite_deflect", 3), "note": "expecting you, braced"}
 
@@ -683,13 +689,25 @@ static func _shuffle(list: Array, rng: RandomNumberGenerator) -> void:
 ## Maybe primes one protocol ahead of the attack it helps most (each
 ## protocol it owns gets its own roll, so a protocol-heavy boss spreads them
 ## over its attacks; one waits at a time, so never two before the same attack).
-static func _add_protocol(plan: Array, protocols: Array, p: Dictionary, rng: RandomNumberGenerator, sim_heat: int, limit: int) -> void:
-	var attacks := plan.filter(func(s): return (s["card"] as CardData).hits > 0 and not s.has("salvo_relay") and not _primed_before(plan, s))
-	if protocols.is_empty() or attacks.is_empty() or rng.randf() >= float(p.get("protocols", 0.7)):
+static func _add_protocol(plan: Array, protocols: Array, p: Dictionary, rng: RandomNumberGenerator, sim_heat: int, limit: int, mech: MechData = null) -> void:
+	if protocols.is_empty():
+		return
+	var any_card := _any_card_protocol(protocols[0]["card"])
+	var proto: CardData = protocols[0]["card"]
+	var attacks := plan.filter(func(s): return not s.has("salvo_relay") and not _primed_before(plan, s) \
+			and ((s["card"] as CardData).hits > 0 if any_card.is_empty() else _any_card_fits(any_card, proto, s["card"], mech)))
+	if attacks.is_empty() or rng.randf() >= float(p.get("protocols", 0.7)):
 		return
 	var pick: Dictionary = protocols[rng.randi() % protocols.size()]
 	var type: String = (pick["card"] as CardData).protocol()
 	var best: Dictionary = attacks[0]
+	if not any_card.is_empty():
+		# Fortify and discounts go before the costliest card they fit.
+		for s in attacks:
+			if (s["card"] as CardData).heat_cost > (best["card"] as CardData).heat_cost:
+				best = s
+		plan.insert(plan.find(best), pick)
+		return
 	for s in attacks:
 		if _expected_damage(s["card"]) > _expected_damage(best["card"]):
 			best = s
@@ -726,6 +744,52 @@ static func _add_protocol(plan: Array, protocols: Array, p: Dictionary, rng: Ran
 			plan.insert(plan.find(best) + 1, pick)
 			return
 	plan.insert(plan.find(best), pick)
+
+## Whether an enemy knows how to use protocol card `c`: a discount that
+## makes the next card dearer (Borrow Time) and grants for its own non-shield
+## cards (Purify) aren't worth priming.
+static func enemy_can_prime(c: CardData) -> bool:
+	var type := c.protocol()
+	if not ENEMY_PROTOCOLS.has(type):
+		return false
+	if type == "grant":
+		return str(c.rule.get("on", "attack")) in ["attack", "status", "shield"]
+	if type == "discount":
+		return int(c.rule.get("amount", 2)) > 0
+	return true
+
+static func _guard_protocol(c: CardData) -> bool:
+	return GUARD_PROTOCOLS.has(c.protocol()) and (c.protocol() != "grant" or str(c.rule.get("on", "attack")) == "shield")
+
+## Protocols that wait for a card other than an attack: "cost" (Fortify, a
+## discount: any card that costs Heat), "shield" (Rampart), "status"
+## (Reroute, a Chain-type grant); "" for the rest (the next attack).
+static func _any_card_protocol(c: CardData) -> String:
+	match c.protocol():
+		"fortify", "discount":
+			return "cost"
+		"reroute":
+			return "status"
+		"grant":
+			if str(c.rule.get("on", "attack")) == "shield":
+				return "shield"
+	return ""
+
+static func _any_card_fits(kind: String, proto: CardData, card: CardData, mech: MechData) -> bool:
+	if card.protocol() != "":
+		return false
+	match kind:
+		"cost":
+			if card.heat_cost <= 0:
+				return false
+			# Last Stand: only once the mech is low enough.
+			var below := float(proto.rule.get("if_below", 1.0))
+			return below >= 1.0 or mech == null or float(mech.current_hp()) <= mech.max_hp() * below
+		"shield":
+			return CombatProtocols.grant_fits(proto, card)
+		"status":
+			return card.statuses.any(func(s): return s.target in [StatusEffectData.TARGET_ENEMY, StatusEffectData.TARGET_ALL_ENEMIES])
+	return false
 
 ## Whether a priming protocol (not Replay, which acts at once) sits right
 ## before `step` in the plan.

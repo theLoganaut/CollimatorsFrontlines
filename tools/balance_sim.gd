@@ -45,7 +45,8 @@ var N := 150
 var report := false
 var _lines: Array[String] = []
 ## Per enemy id, over every fight it was in: [fights, player wins, damage
-## the player took in those fights, damage this enemy's own attacks dealt].
+## the player took in those fights, damage this enemy's own attacks dealt,
+## fights that hit the 40-turn cap: a stall, counted as a loss].
 var _enemy_stats := {}
 var _overrides: Array[String] = []
 ## --trace=<path>: also write every combat signal, each mech's state after
@@ -207,11 +208,12 @@ func _run() -> void:
 									_t(_state(cm, mechs))
 								_fs["fights"] += 1
 								for w in ws:
-									var es: Array = _enemy_stats.get(w.id, [0, 0, 0, 0])
+									var es: Array = _enemy_stats.get(w.id, [0, 0, 0, 0, 0])
 									es[0] += 1
 									es[1] += 1 if cm.result == CombatManager.Result.WIN else 0
 									es[2] += cm.stats.get_stat("damage_taken")
 									es[3] += int(dealt.get(w, 0))
+									es[4] += 0 if cm.is_game_over() else 1
 									_enemy_stats[w.id] = es
 								_fs["turns"] += turns
 								_fs["cards"] += cm.stats.get_stat("cards_played")
@@ -283,7 +285,7 @@ func _run() -> void:
 	eids.sort()
 	for id in eids:
 		var es: Array = _enemy_stats[id]
-		print("enemy %-16s %5d fights, player won %5.1f%%, %.0f damage taken, %.0f dealt by it" % [id, es[0], 100.0 * es[1] / es[0], float(es[2]) / es[0], float(es[3]) / es[0]])
+		print("enemy %-16s %5d fights, player won %5.1f%%, %.0f damage taken, %.0f dealt by it, %d stalled" % [id, es[0], 100.0 * es[1] / es[0], float(es[2]) / es[0], float(es[3]) / es[0], es[4]])
 	if report:
 		_write_report()
 	if trace_path != "":
@@ -468,12 +470,12 @@ func _write_report() -> void:
 		"" if _overrides.is_empty() else " Overrides: " + ", ".join(_overrides) + "."]
 	md += "## Clear rates\n\n| Mission | Bot | Clear | Boss won/reached | By boss | Most deaths | Chips/run |\n|---|---|---|---|---|---|---|\n"
 	md += "\n".join(_lines) + "\n\n"
-	md += "## Enemies (every bot, every fight they were in)\n\n| Enemy | Fights | Player won | Damage the player took | Dealt by this enemy |\n|---|---|---|---|---|\n"
+	md += "## Enemies (every bot, every fight they were in)\n\n| Enemy | Fights | Player won | Damage the player took | Dealt by this enemy | Stalled (40 turns) |\n|---|---|---|---|---|---|\n"
 	var ids := _enemy_stats.keys()
 	ids.sort_custom(func(a, b): return float(_enemy_stats[a][1]) / _enemy_stats[a][0] < float(_enemy_stats[b][1]) / _enemy_stats[b][0])
 	for id in ids:
 		var es: Array = _enemy_stats[id]
-		md += "| %s | %d | %.0f%% | %.0f | %.0f |\n" % [id, es[0], 100.0 * es[1] / es[0], float(es[2]) / es[0], float(es[3]) / es[0]]
+		md += "| %s | %d | %.0f%% | %.0f | %.0f | %d |\n" % [id, es[0], 100.0 * es[1] / es[0], float(es[2]) / es[0], float(es[3]) / es[0], es[4]]
 	if not _order_stats.is_empty():
 		md += "\n## Deployment orders (runs that took it)\n\n| Order | Kind | Runs | Clear (all bots) | Builder runs | Builder clear |\n|---|---|---|---|---|---|\n"
 		var oids := _order_stats.keys()

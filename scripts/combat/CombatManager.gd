@@ -57,6 +57,9 @@ signal analyzed_changed()
 ## Enemies that started the fight with cards: only they can run out and
 ## retreat (a part with no cards at all, like a test dummy, stays).
 var _armed: Array = []
+## Enemies that started the fight with a card that can hurt the player: with
+## enemy_ai.retreat_when_harmless, they retreat once no such card is left.
+var _threats: Array = []
 ## A line about what an enemy is up to (its opener, a charge fizzling, a lost part), for the combat log.
 signal ai_note(mech: MechData, text: String)
 
@@ -183,6 +186,7 @@ func _init(p_player: MechData, p_enemies: Array[MechData], seed_value: int = -1)
 func start_combat() -> void:
 	_player_parts_at_start = player_mech.non_destroyed_components().size()
 	_armed = enemies.filter(func(w): return w.has_cards_left())
+	_threats = enemies.filter(func(w): return w.has_threat_left())
 	spent.clear()
 	venting.clear()
 	_bank_next = 0
@@ -472,6 +476,8 @@ func effective_cost(card: CardData, mech: MechData = null) -> int:
 					cost -= int(p["card"].rule.get("amount", 2))
 		if _refund_next:
 			cost = 0
+	elif mech != player_mech and card.protocol() == "":
+		cost -= CombatEnemyTurn.primed_discount(self, mech)
 	return maxi(cost, 0)
 
 ## Whether playing `card` now would overheat the player at once (a live
@@ -752,9 +758,14 @@ func end_player_turn() -> void:
 			CardResolver.apply_burn(w)
 			_apply_turn_start_passives(w) # e.g. Capacitor Bank
 	# An enemy that can never play a card again retreats as its turn starts
-	# (Logan, 2026-10-13: it counts as a kill, bosses included).
+	# (Logan, 2026-10-13: it counts as a kill, bosses included); so does one
+	# with nothing left that can hurt the player (enemy_ai.retreat_when_harmless,
+	# 2026-11-25: a Picket that lost its rifle, all shields and no threat).
+	var harmless_out := bool(Balance.section("enemy_ai").get("retreat_when_harmless", false))
 	for w in enemies:
-		if _armed.has(w) and not w.is_defeated() and not w.has_cards_left():
+		var out_of_cards := _armed.has(w) and not w.has_cards_left()
+		var harmless := harmless_out and _threats.has(w) and not w.has_threat_left()
+		if not w.is_defeated() and (out_of_cards or harmless):
 			w.retreated = true
 			enemy_retreated.emit(w)
 	_run_repeats(false)
