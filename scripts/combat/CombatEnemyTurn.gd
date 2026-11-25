@@ -115,9 +115,15 @@ static func begin_attack(cm: CombatManager, action: Dictionary) -> void:
 	if proto != "":
 		_protocol(cm, warden, comp, card)
 		return
-	cm._pay_heat(warden, card, cm.effective_cost(card, warden), false)
+	var cost := cm.effective_cost(card, warden)
+	cm._pay_heat(warden, card, cost, false)
+	_any_card_protocols(cm, warden, card, cost)
 	card = CombatProtocols.granted(cm.enemy_primed.get(warden, []), func(t): return _take_primed(cm, warden, t), card)
-	CombatAttack.start(cm, card, warden, comp, cm.player_mech, target, mods(cm, warden, card))
+	var m := mods(cm, warden, card)
+	var on_you := card.statuses.any(func(s): return s.target in [StatusEffectData.TARGET_ENEMY, StatusEffectData.TARGET_ALL_ENEMIES])
+	if on_you and not _take_primed(cm, warden, "reroute").is_empty():
+		m["reroute"] = reroute_status(card, target)
+	CombatAttack.start(cm, card, warden, comp, cm.player_mech, target, m)
 	if card.hits > 0:
 		cm.ai_memory[warden] = target
 		cm.enemy_last[warden] = {"card": card, "component": comp, "target": target}
@@ -212,6 +218,37 @@ static func run_charged(cm: CombatManager) -> void:
 static func _any_player_part(cm: CombatManager) -> ComponentData:
 	var parts := cm.player_mech.non_destroyed_components()
 	return parts[0] if not parts.is_empty() else null
+
+## How much a waiting discount takes off `mech`'s next card (Quickload,
+## Overclock, Ballast; Last Stand only at or below its share of HP).
+static func primed_discount(cm: CombatManager, mech: MechData) -> int:
+	for e in cm.enemy_primed.get(mech, []):
+		if e["type"] == "discount" and not (e["component"] as ComponentData).destroyed:
+			var below := float(e["card"].rule.get("if_below", 1.0))
+			if below >= 1.0 or float(mech.current_hp()) <= mech.max_hp() * below:
+				return int(e["card"].rule.get("amount", 2))
+	return 0
+
+## An enemy card paid for (`cost` Heat): a discount it used is gone (one
+## waiting for low HP stays), and Fortify gives Deflect per Heat it cost.
+static func _any_card_protocols(cm: CombatManager, mech: MechData, card: CardData, cost: int) -> void:
+	if card.heat_cost > 0 and primed_discount(cm, mech) > 0:
+		_take_primed(cm, mech, "discount")
+	var fort := _take_primed(cm, mech, "fortify")
+	if not fort.is_empty() and cost > 0:
+		mech.add_mech_status("deflect", cost * int(fort["card"].rule.get("per_heat", 2)))
+		cm.passive_triggered.emit(mech, fort["component"])
+
+## The status an enemy's Reroute swaps in: the first of Burn, Shock, Acid,
+## Jam, Freeze, Smoke that the card doesn't already put on you, preferring
+## one the target part doesn't have yet.
+static func reroute_status(card: CardData, target: ComponentData) -> String:
+	var own := card.statuses.map(func(s): return s.status)
+	var options := ["burn", "shock", "acid", "jam", "freeze", "smoke"].filter(func(s): return not own.has(s))
+	for s in options:
+		if target == null or target.status_stacks(s) == 0:
+			return s
+	return options[0]
 
 static func _take_primed(cm: CombatManager, mech: MechData, type: String) -> Dictionary:
 	var list: Array = cm.enemy_primed.get(mech, [])

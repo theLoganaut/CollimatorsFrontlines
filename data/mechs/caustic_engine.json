@@ -3,7 +3,7 @@
   "name": "Caustic Engine",
   "tier": "elite",
   "weight_class": "general",
-  "max_heat": 8,
+  "max_heat": 6,
   "defeat_hp_fraction": 0.3,
   "heat_check_timing": "end_of_turn",
   "ai": {
@@ -100,12 +100,12 @@
       "rotation": 2
     },
     {
-      "id": "redirect_spike",
+      "id": "coolant_loop",
       "offset": [
         2,
-        0
+        1
       ],
-      "rotation": 0
+      "rotation": 1
     },
     {
       "id": "thermal_core",

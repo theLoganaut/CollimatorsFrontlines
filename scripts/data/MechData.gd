@@ -96,6 +96,17 @@ func is_defeated() -> bool:
 func has_cards_left() -> bool:
 	return components.any(func(c): return not c.destroyed and c.has_cards() and c.status_stacks("offline") <= 0)
 
+## Whether a living part that can act still holds a card that can hurt the
+## other side: one that hits, or puts a status on an enemy.
+func has_threat_left() -> bool:
+	for c in components:
+		if c.destroyed or c.status_stacks("offline") > 0:
+			continue
+		for card in c.cards:
+			if card.hits > 0 or card.statuses.any(func(s): return s.target in [StatusEffectData.TARGET_ENEMY, StatusEffectData.TARGET_ALL_ENEMIES]):
+				return true
+	return false
+
 func defeat_hp_threshold() -> int:
 	if defeat_hp_fraction <= 0.0:
 		return 0

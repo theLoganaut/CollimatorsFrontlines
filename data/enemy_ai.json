@@ -91,8 +91,7 @@
    {"name": "Coat", "turns": ["afflict", "combo"], "weight": 2, "when": "player_hot"},
    {"name": "Purge", "turns": ["recover", "afflict"], "weight": 1, "when": "self_hurt"}
   ],
-  "opener": [{"type": "player_status", "status": "burn", "stacks": 1, "target": "most_damaged"}, {"type": "player_status", "status": "acid", "stacks": 1, "target": "most_damaged", "note": "coats a part in Burn and Acid"}],
-  "on_lost": {"redirect_spike": {"rhythms": [{"name": "Coat", "turns": ["afflict", "combo"], "weight": 1}], "note": "stops purging"}}
+  "opener": [{"type": "player_status", "status": "burn", "stacks": 1, "target": "most_damaged"}, {"type": "player_status", "status": "acid", "stacks": 1, "target": "most_damaged", "note": "coats a part in Burn and Acid"}]
  },
  "relay_sentinel": {
   "archetype": "Controller",
@@ -415,7 +414,8 @@
  },
  "executioner": {
   "archetype": "Sniper",
-  "rhythms": [{"name": "Wait for it", "turns": ["combo", "assault"], "weight": 2, "when": "player_damaged"}, {"name": "Mark", "turns": ["assault", "combo"], "weight": 1}],
-  "squad_role": "striker"
+  "rhythms": [{"name": "Line up the kill", "turns": ["charge", "combo"], "weight": 2, "when": "has_charge"}, {"name": "Wait for it", "turns": ["combo", "assault"], "weight": 2, "when": "player_damaged"}, {"name": "Mark", "turns": ["assault", "combo"], "weight": 1}],
+  "squad_role": "striker",
+  "_tuned": "2026-11-25: Line up the kill (charge the 100% Power Rail, which then fires without going Offline). Without it, it only ever fired 33% Power Rail: 0.2 damage a turn against a fresh Bastion."
  }
 }

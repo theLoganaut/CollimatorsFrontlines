@@ -3,7 +3,7 @@
   "name": "Siege Warden",
   "tier": "elite",
   "weight_class": "general",
-  "max_heat": 8,
+  "max_heat": 6,
   "defeat_hp_fraction": 0.3,
   "heat_check_timing": "end_of_turn",
   "ai": {
@@ -108,12 +108,12 @@
       "rotation": 1
     },
     {
-      "id": "capacitor_bank",
+      "id": "overclock_shunt",
       "offset": [
         2,
         3
       ],
-      "rotation": 0
+      "rotation": 1
     }
   ]
 }

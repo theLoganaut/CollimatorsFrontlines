@@ -46,6 +46,22 @@ static func run_all(t: TestContext) -> void:
 	t.assert_eq(r_cm.result, CombatManager.Result.WIN, "the last enemy retreating wins the fight")
 	t.assert_eq(r_cm.stats.get_stat("enemies_destroyed"), 1, "…and it counts as destroyed")
 
+	t.group("CombatManager: an enemy with nothing left that can hurt you retreats (enemy_ai.retreat_when_harmless)")
+	var hp_ := _build_player(0, 1, 1, 1)
+	var h_gun := TestFixtures.make_component("h_gun", 30, [TestFixtures.make_card("h_hit", "h_gun", 1, 1, 5, 5)] as Array[CardData])
+	var brace := TestFixtures.make_card("h_brace", "h_wall", 1, 0, 0, 0, [StatusEffectData.new("deflect", 4, StatusEffectData.TARGET_OWN_MECH)] as Array[StatusEffectData])
+	var h_wall := TestFixtures.make_component("h_wall", 30, [brace] as Array[CardData])
+	var h_enemy := TestFixtures.make_mech("wall", 8, [h_gun, h_wall] as Array[ComponentData])
+	var h_cm := CombatManager.new(hp_["mech"], [h_enemy], 4)
+	h_cm.start_combat()
+	h_gun.add_status("offline", 1)
+	Balance.set_value("enemy_ai", "retreat_when_harmless", false)
+	h_cm.end_player_turn()
+	t.assert_true(not h_enemy.retreated, "switch off: a shield card left keeps it in the fight")
+	Balance.set_value("enemy_ai", "retreat_when_harmless", true)
+	h_cm.end_player_turn()
+	t.assert_true(h_enemy.retreated and h_enemy.is_defeated(), "switch on: only a shield card left, it retreats (a kill)")
+
 	t.group("CombatManager: rejects illegal plays")
 	var destroyed_target := TestFixtures.make_component("dt", 10)
 	destroyed_target.destroyed = true

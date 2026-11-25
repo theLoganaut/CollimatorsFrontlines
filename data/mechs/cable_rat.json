@@ -72,12 +72,12 @@
       "rotation": 0
     },
     {
-      "id": "capacitor_bank",
+      "id": "overclock_shunt",
       "offset": [
         3,
         0
       ],
-      "rotation": 2
+      "rotation": 1
     }
   ]
 }

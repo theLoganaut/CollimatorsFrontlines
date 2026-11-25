@@ -1,7 +1,71 @@
 {
   "_note": "The War Room's What's New?! board (WhatsNewDialog). `current` is this build's version (project.godot application/config/version must match; validate_data checks). Releases newest first. An item is a line of text, or {\"label\", \"text\"} for a bold lead-in, with optional \"items\" indented under it; {\"label\", \"items\"} with no text is a category heading (Logan, 2026-10-16: New, Gameplay, UI, Balance, Bug Fixes, each entry \"Name - short description\"). A release can carry a `note` {title, text, button, link}: a lit box under its version with a button that opens the link (0.2.2: the Discord is open). `next` is the What's Next?! roadmap: `updates` (kind \"minor\"/\"major\", when, items; no version number, it gets one when it ships) in planned order, then loose `items`. Text: Logan, 2026-10-14; the roadmap follows the one posted on Discord (Logan, 2026-10-15).",
-  "current": "0.3.1",
+  "current": "0.3.2",
   "releases": [
+    {
+      "version": "0.3.2",
+      "title": "",
+      "items": [
+        {
+          "label": "Gameplay",
+          "items": [
+            {
+              "label": "No More Endless Fights",
+              "text": "- an enemy that has nothing left that can hurt you now retreats, and it counts as a kill. No more chipping away at a Picket that lost its rifle while its shields heal it back."
+            },
+            {
+              "label": "Enemy Protocols",
+              "text": "- enemies now use every protocol they carry: the Bulwark fortifies and hits back through its shields, the Firebug reroutes its statuses, the Juggernaut's Last Stand makes a card free once it's at half HP, and the Kettle, Dock Breaker and Breakwater use their Heat discounts."
+            },
+            {
+              "label": "Executioner",
+              "text": "- now charges its 100% Power Rail for a big telegraphed shot. Disable or Freeze the rail before it fires."
+            }
+          ]
+        },
+        {
+          "label": "Balance",
+          "items": [
+            {
+              "label": "Utility Cards",
+              "text": "- the bonus Deflect and Absorb on no-damage cards is now yours alone; enemy shield cards no longer get it, so turtling enemies go down in a reasonable time."
+            },
+            {
+              "label": "Picket and Cable Rat",
+              "text": "- Capacitor Bank swapped for an Overclock Shunt, so pairs of them can't out-heal you."
+            },
+            {
+              "label": "Cryovault",
+              "text": "- Fortress Core swapped for a Heat Sink Array: its Deflect no longer piles up every turn."
+            },
+            {
+              "label": "Executioner",
+              "text": "- Redundant Wiring swapped for a Fang Blade, so it fights back instead of folding when its rail goes down."
+            },
+            {
+              "label": "Caustic Engine",
+              "text": "- Redirect Spike swapped for a Coolant Loop, and max Heat 8 to 6."
+            },
+            {
+              "label": "Siege Warden",
+              "text": "- Capacitor Bank swapped for an Overclock Shunt, and max Heat 8 to 6."
+            },
+            {
+              "label": "Duelist",
+              "text": "- max Heat 8 to 7."
+            },
+            {
+              "label": "Dock Breaker",
+              "text": "- Redirect Spike swapped for a Coolant Loop."
+            },
+            {
+              "label": "Needle Drone",
+              "text": "- now goes down at half HP, not 40%."
+            }
+          ]
+        }
+      ]
+    },
     {
       "version": "0.3.1",
       "title": "",

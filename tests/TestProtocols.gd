@@ -89,6 +89,7 @@ static func run_all(t: TestContext) -> void:
 	_feedback_loop(t)
 	_polarity_inverter(t)
 	_last_stand(t)
+	_enemy_side(t)
 	_as_read(t)
 
 static func _echo_buffer(t: TestContext) -> void:
@@ -598,6 +599,65 @@ static func _last_stand(t: TestContext) -> void:
 	g.current_hp = 5
 	_enemy_hits(cm2, e2, g)
 	t.assert_eq(g.current_hp, 1, "Final Order: \"your parts can't drop below 1 HP\"")
+
+## An enemy plays one of its cards now (protocols prime, the rest resolve).
+static func _enemy_play(cm: CombatManager, e: MechData, card: CardData, target: ComponentData = null) -> void:
+	cm.reload(card)
+	cm.begin_enemy_attack({"mech": e, "component": e.get_component(card.owner_component_id), "card": card,
+		"target": target if target != null else cm.player_mech.components[0]})
+	if cm.has_pending_attack():
+		cm.finish_attack()
+
+## Fortify, Rampart, Reroute and the discounts (Last Stand, Quickload) on
+## the enemy side (2026-11-25: Bulwark, Firebug and Juggernaut carry them).
+static func _enemy_side(t: TestContext) -> void:
+	t.group("Protocols · played by enemies")
+	var p := _player([], 10)
+	var e := TestEffects._mech([["rampart_protocol", Vector2i(0, 0)]])
+	e.components.append(TestEffects._gun("g", 10, 1, 3))
+	var cm := TestEffects._cm(p, [e] as Array[MechData])
+	_enemy_play(cm, e, _card(e, "rampart_protocol", "fortify"))
+	_enemy_play(cm, e, _gun(e), p.get_component("g"))
+	t.assert_eq(e.mech_status_stacks("deflect"), 12, "Enemy Fortify: \"Next card: gain Deflect 4 per Heat it costs\" (3 Heat)")
+	t.assert_true(cm.enemy_primed.get(e, []).is_empty(), "Enemy Fortify: used up by that card")
+
+	var e2 := TestEffects._mech([["last_stand_protocol", Vector2i(0, 0)]])
+	e2.components.append(TestEffects._gun("g", 10, 1, 5))
+	var tank := TestParts._tank("filler", 1000, Vector2i(4, 4))
+	e2.components.append(tank)
+	var cm2 := TestEffects._cm(_player([], 10), [e2] as Array[MechData])
+	_enemy_play(cm2, e2, _card(e2, "last_stand_protocol", "last_stand"))
+	t.assert_eq(cm2.effective_cost(_gun(e2), e2), 5, "Enemy Last Stand: above half HP its next card costs its Heat")
+	tank.current_hp = 100
+	t.assert_eq(cm2.effective_cost(_gun(e2), e2), 0, "Enemy Last Stand: at half HP or less it costs 0")
+	var before := e2.current_heat
+	_enemy_play(cm2, e2, _gun(e2), cm2.player_mech.get_component("g"))
+	t.assert_eq(e2.current_heat, before, "Enemy Last Stand: the card is played for 0 Heat")
+	t.assert_true(cm2.enemy_primed.get(e2, []).is_empty(), "Enemy Last Stand: used up once it applies")
+
+	var e3 := TestEffects._mech([["quickload_chip", Vector2i(0, 0)]])
+	e3.components.append(TestEffects._gun("g", 10, 1, 5))
+	var cm3 := TestEffects._cm(_player([], 10), [e3] as Array[MechData])
+	_enemy_play(cm3, e3, _card(e3, "quickload_chip", "quickload"))
+	t.assert_eq(cm3.effective_cost(_gun(e3), e3), 2, "Enemy Quickload: \"Next card costs 3 less Heat\"")
+	t.assert_true(not EnemyAI.enemy_can_prime(_card(e3, "quickload_chip", "borrow_time")), "Enemies never prime Borrow Time (it makes their next card dearer)")
+
+	var p4 := _player([], 10)
+	var e4 := TestEffects._mech([["payload_converter", Vector2i(0, 0)]])
+	var burn := TestFixtures.make_card("g_burn", "g", 1, 1, 5, 5, [StatusEffectData.new("burn", 2, StatusEffectData.TARGET_ENEMY)] as Array[StatusEffectData])
+	var bg := TestFixtures.make_component("g", 60, [burn] as Array[CardData])
+	bg.library_id = "g"
+	bg.placed_cells = [Vector2i(5, 5)]
+	e4.components.append(bg)
+	var cm4 := TestEffects._cm(p4, [e4] as Array[MechData])
+	_enemy_play(cm4, e4, _card(e4, "payload_converter", "reroute"))
+	var target := p4.get_component("g")
+	_enemy_play(cm4, e4, burn, target)
+	t.assert_eq([target.status_stacks("burn"), target.status_stacks("shock")], [0, 2], "Enemy Reroute: its Burn card puts Shock on you instead")
+
+	var e5 := TestEffects._mech([["rampart_protocol", Vector2i(0, 0)], ["flak_wall", Vector2i(0, 3)]])
+	var plan_card := _card(e5, "rampart_protocol", "rampart")
+	t.assert_true(EnemyAI.enemy_can_prime(plan_card), "Enemies can prime Rampart (a grant on shield cards)")
 
 ## The second pass (Logan, 2026-10-15: "make sure none of them are bugged
 ## based on how they're read"): each clause of the text, edge cases included.

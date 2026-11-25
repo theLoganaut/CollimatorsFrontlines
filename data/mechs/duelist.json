@@ -3,7 +3,7 @@
   "name": "Duelist",
   "tier": "elite",
   "weight_class": "general",
-  "max_heat": 8,
+  "max_heat": 7,
   "defeat_hp_fraction": 0.3,
   "heat_check_timing": "end_of_turn",
   "ai": {
