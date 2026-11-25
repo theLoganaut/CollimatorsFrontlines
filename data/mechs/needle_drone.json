@@ -4,7 +4,7 @@
   "tier": "regular",
   "weight_class": "general",
   "max_heat": 6,
-  "defeat_hp_fraction": 0.4,
+  "defeat_hp_fraction": 0.5,
   "heat_check_timing": "end_of_turn",
   "ai": {
     "heat": "careful",

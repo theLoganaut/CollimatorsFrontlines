@@ -2888,20 +2888,14 @@ hit needle_drone#1 fang_blade 30
 passive needle_drone#1 mirror_plating
 hit bastion#0 grinder_maw 5
 damaged needle_drone#1 fang_blade 30
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#1 fang_blade 9
-passive needle_drone#1 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#1 fang_blade 9
-destroyed needle_drone#1 fang_blade
 game_over 1
-state rng 3733713237058647692 | bastion h9 [] insulated_core:23[] grinder_maw:60[disabled2] voltage_spike:19[] targeting_computer:7[] | needle_drone h0 [] autocannon:0D[] fang_blade:0D[] mirror_plating:60[]
-run reward node 24 scraps 182 rng 7907898057464071965 df75220547c41090a99994e08a56283f
-run map node -1 scraps 182 rng 7907898057464071965 20e6b24b1e8d1fa7615fb5152fa275ff
-run repair node 28 scraps 182 rng 7907898057464071965 e792a86980711dceb8ffe11abf8b7a68
-run refit node -1 scraps 182 rng 7907898057464071965 3b253c6e60b71fb31873b6912fa47f65
-run map node -1 scraps 182 rng 7907898057464071965 26970932c5e864811e6290ced2e3b50b
-run fight node 30 scraps 182 rng 7907898057464071965 d6f5f8305ec00baa3a80eea81ead0a87
+state rng 6652566285936115649 | bastion h6 [] insulated_core:23[] grinder_maw:60[disabled2] voltage_spike:24[] targeting_computer:7[] | needle_drone h0 [] autocannon:0D[] fang_blade:9[] mirror_plating:60[]
+run reward node 24 scraps 182 rng 7907898057464071965 efc3fac4e162411d9af81780690278ac
+run map node -1 scraps 182 rng 7907898057464071965 63143812da87e4adaa10eee9627bd8da
+run repair node 28 scraps 182 rng 7907898057464071965 8554bbc8bb7d4857e1aa4dd5ea0e2630
+run refit node -1 scraps 182 rng 7907898057464071965 c2dafc79281f2d55a38f560938a0041e
+run map node -1 scraps 182 rng 7907898057464071965 b8c82d940993f1a70e54f4e2d310c91a
+run fight node 30 scraps 182 rng 7907898057464071965 728e769d897c42d64568df6a43da4cc7
 turn 0 1
 card bastion#0 grinder_maw/maul
 hit gnat#1 ricochet_pistols 33
@@ -2924,105 +2918,94 @@ hit bastion#0 targeting_computer 3
 enemy gnat#1 ricochet_pistols/ricochet -> insulated_core 9 false
 passive gnat#2 afterburner
 hit bastion#0 grinder_maw 7
-hit bastion#0 targeting_computer 5
-destroyed bastion#0 targeting_computer
+hit bastion#0 targeting_computer 9
 hit bastion#0 grinder_maw 7
+hit bastion#0 targeting_computer 1
+destroyed bastion#0 targeting_computer
 passive bastion#0 insulated_core
 enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 14 false
-hit bastion#0 insulated_core 5
-hit bastion#0 grinder_maw 6
-hit bastion#0 voltage_spike 6
-enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 17 false
+hit bastion#0 voltage_spike 5
+hit bastion#0 insulated_core 6
+hit bastion#0 grinder_maw 5
+enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 16 false
 overheat gnat#1 13
 overheat gnat#2 13
 turn 0 2
-state rng 5740124940720485531 | bastion h0 [] insulated_core:11[] grinder_maw:52[disabled1] voltage_spike:62[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:16[shock1] afterburner:24[] | gnat h0 [] ricochet_pistols:52[] afterburner:28[]
+state rng -5303174201945227849 | bastion h0 [] insulated_core:10[] grinder_maw:53[disabled1] voltage_spike:63[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:16[shock1] afterburner:24[] | gnat h0 [] ricochet_pistols:53[] afterburner:27[]
 card bastion#0 voltage_spike/spike_em
-hit gnat#1 ricochet_pistols 6
-damaged gnat#1 ricochet_pistols 6
+hit gnat#1 ricochet_pistols 8
+damaged gnat#1 ricochet_pistols 8
 card bastion#0 voltage_spike/spike_setup
 turn 1 2
 enemy_turn
 passive gnat#2 afterburner
-hit bastion#0 insulated_core 1
-hit bastion#0 voltage_spike 7
+hit bastion#0 voltage_spike 3
 hit bastion#0 insulated_core 9
-hit bastion#0 voltage_spike 7
-enemy gnat#2 ricochet_pistols/bank_shot -> insulated_core 10 false
-hit bastion#0 insulated_core 5
-hit bastion#0 insulated_core 2
-enemy gnat#2 ricochet_pistols/trick_shot -> insulated_core 7 true
+hit bastion#0 voltage_spike 9
+hit bastion#0 insulated_core 1
 destroyed bastion#0 insulated_core
+enemy gnat#2 ricochet_pistols/bank_shot -> voltage_spike 12 false
+hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 5
+enemy gnat#2 ricochet_pistols/trick_shot -> voltage_spike 21 false
 overheat gnat#2 13
 turn 0 3
-state rng -7156579767143757175 | bastion h0 [] insulated_core:0D[] grinder_maw:52[] voltage_spike:48[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:10[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:43[] afterburner:24[]
+state rng 1136776896973231028 | bastion h0 [] insulated_core:0D[] grinder_maw:53[] voltage_spike:35[shock1] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:8[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:43[] afterburner:24[]
 card bastion#0 grinder_maw/maul
-hit gnat#2 ricochet_pistols 30
-damaged gnat#2 ricochet_pistols 30
+hit gnat#2 ricochet_pistols 28
+damaged gnat#2 ricochet_pistols 28
+card bastion#0 voltage_spike/spike_em
+hit gnat#2 ricochet_pistols 4
+damaged gnat#2 ricochet_pistols 4
 game_over 1
-state rng 1136776896973231028 | bastion h6 [] insulated_core:0D[] grinder_maw:52[disabled2] voltage_spike:48[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:10[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:13[] afterburner:24[]
-run reward node 30 scraps 226 rng -3679222269702447815 58c14d365b6dd72d87a71f954701a676
-run map node -1 scraps 226 rng -3679222269702447815 f10a862e8d80f0cafaf4f5963b1efeac
-run fight node 34 scraps 226 rng -3679222269702447815 7e668e7acd0f7c3339b0ee986bdbb7f3
+state rng -7216792941650203546 | bastion h9 [] insulated_core:0D[] grinder_maw:53[disabled2] voltage_spike:35[shock1] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:8[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:11[shock2] afterburner:24[]
+run reward node 30 scraps 226 rng -3679222269702447815 9ab507d1d5e73058da54232f170a7a3c
+run map node -1 scraps 226 rng -3679222269702447815 9ae0af4ee09b1ab78392c11165cd4cd0
+run fight node 34 scraps 226 rng -3679222269702447815 c2a43b0fcee089d723c2c037cf1fb4b2
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit reaver#2 neon_axe 20
-damaged reaver#2 neon_axe 20
+hit reaver#2 neon_axe 22
+damaged reaver#2 neon_axe 22
 card bastion#0 voltage_spike/spike_em
-hit reaver#2 neon_axe 7
-damaged reaver#2 neon_axe 7
+hit reaver#2 neon_axe 5
+damaged reaver#2 neon_axe 5
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 enemy_turn
-enemy detonator#1 fire_control_relay/target_call -> grinder_maw 0 false
-hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 4
-enemy detonator#1 hell_dropper/targeted_napalm -> voltage_spike 7 false
-hit bastion#0 grinder_maw 7
+enemy detonator#1 cataclysm_mortar/cataclysm -> grinder_maw 0 false
+hit bastion#0 grinder_maw 0
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 4
+enemy detonator#1 hell_dropper/targeted_napalm -> grinder_maw 9 false
 hit bastion#0 grinder_maw 8
-enemy detonator#1 hell_dropper/napalm_rain -> grinder_maw 15 false
-hit bastion#0 grinder_maw 6
-enemy detonator#1 cataclysm_mortar/ranging_shot -> grinder_maw 6 false
-hit bastion#0 voltage_spike 7
-hit bastion#0 voltage_spike 8
-enemy reaver#2 neon_axe/cross_chop -> voltage_spike 15 false
+hit bastion#0 grinder_maw 8
+enemy reaver#2 neon_axe/cross_chop -> grinder_maw 16 false
 overheat detonator#1 45
 overheat reaver#2 24
 turn 0 2
-state rng 3531596681982164802 | bastion h3 [] insulated_core:0D[] grinder_maw:31[disabled1,burn1,acid2] voltage_spike:29[burn2,disabled1] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:98[] hell_dropper:57[] fire_control_relay:23[] overpressure_valve:20[] | reaver h0 [] spiked_plating:41[] neon_axe:42[shock1] overclock_shunt:27[]
-turn 1 2
-enemy_turn
-enemy detonator#1 cataclysm_mortar/cataclysm -> grinder_maw 0 false
-hit bastion#0 grinder_maw 6
-enemy detonator#1 cataclysm_mortar/spotting_round -> grinder_maw 6 false
-hit bastion#0 grinder_maw 8
-enemy detonator#1 cataclysm_mortar/ranging_shot -> grinder_maw 8 false
-hit bastion#0 voltage_spike 8
-hit bastion#0 voltage_spike 8
-enemy reaver#2 neon_axe/cross_chop -> voltage_spike 16 false
-overheat detonator#1 45
-overheat reaver#2 24
-turn 0 3
-state rng 3541229127354872361 | bastion h1 [] insulated_core:0D[] grinder_maw:17[acid3] voltage_spike:13[burn1] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:84[] hell_dropper:51[] fire_control_relay:4[] overpressure_valve:14[] | reaver h0 [] spiked_plating:34[] neon_axe:35[] overclock_shunt:17[]
-card bastion#0 grinder_maw/maul
-hit reaver#2 neon_axe 33
-damaged reaver#2 neon_axe 33
+state rng -3498007508523993115 | bastion h2 [] insulated_core:0D[] grinder_maw:31[disabled1,burn2] voltage_spike:35[] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:100[] hell_dropper:51[] fire_control_relay:21[] overpressure_valve:26[] | reaver h0 [] spiked_plating:38[] neon_axe:41[shock1] overclock_shunt:31[]
 card bastion#0 voltage_spike/spike_em
-hit detonator#1 hell_dropper 6
-damaged detonator#1 hell_dropper 6
+hit reaver#2 neon_axe 8
+damaged reaver#2 neon_axe 8
 card bastion#0 voltage_spike/spike_setup
-turn 1 3
-hit bastion#0 grinder_maw 18
-hit bastion#0 grinder_maw 5
-hit bastion#0 voltage_spike 13
-destroyed bastion#0 voltage_spike
-damaged bastion#0 grinder_maw 36
+turn 1 2
+hit bastion#0 voltage_spike 12
+hit bastion#0 grinder_maw 21
+hit bastion#0 voltage_spike 21
+hit bastion#0 grinder_maw 10
+damaged bastion#0 grinder_maw 64
 destroyed bastion#0 grinder_maw
 card detonator#1 cataclysm_mortar/cataclysm
+enemy_turn
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 4
+enemy detonator#1 hell_dropper/targeted_napalm -> voltage_spike 8 true
+destroyed bastion#0 voltage_spike
 game_over 2
-state rng -1488893757255076465 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[acid2,disabled1] voltage_spike:0D[] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:84[] hell_dropper:45[shock2] fire_control_relay:4[] overpressure_valve:14[] | reaver h0 [] spiked_plating:34[] neon_axe:2[] overclock_shunt:17[]
-run fight node 34 scraps 226 rng -3679222269702447815 ab2d8d2b3f3a7907b4c62aa2acbff78d
+state rng -7829347375377978645 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[burn1] voltage_spike:0D[] targeting_computer:0D[] | detonator h5 [] cataclysm_mortar:100[] hell_dropper:51[] fire_control_relay:21[] overpressure_valve:26[] | reaver h0 [] spiked_plating:38[] neon_axe:33[shock3] overclock_shunt:31[]
+run fight node 34 scraps 226 rng -3679222269702447815 87d265fb1aa36d44c36ff9c832c723db
 == assault smart seed 6
 run fight node 3 scraps 0 rng 7155892382477047021 7eb41c409d6735a32cd74b492b36e6ef
 turn 0 1
@@ -11788,20 +11771,14 @@ hit needle_drone#1 fang_blade 30
 passive needle_drone#1 mirror_plating
 hit bastion#0 grinder_maw 5
 damaged needle_drone#1 fang_blade 30
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#1 fang_blade 9
-passive needle_drone#1 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#1 fang_blade 9
-destroyed needle_drone#1 fang_blade
 game_over 1
-state rng 3733713237058647692 | bastion h9 [] insulated_core:23[] grinder_maw:60[disabled2] voltage_spike:19[] targeting_computer:7[] | needle_drone h0 [] autocannon:0D[] fang_blade:0D[] mirror_plating:60[]
-run reward node 24 scraps 222 rng 7907898057464071965 ba60b96bfa1c5c25389d59f34dd41500
-run map node -1 scraps 242 rng 7907898057464071965 3c891f40b9c67201d19d64bf2388f022
-run repair node 28 scraps 242 rng 7907898057464071965 1a6649c4176a78d6630c864b2ccaa986
-run refit node -1 scraps 242 rng 7907898057464071965 9a94777d914d94174d72bb0e57b50987
-run map node -1 scraps 242 rng 7907898057464071965 73b0e3690ac204786380fabbff96687c
-run fight node 30 scraps 242 rng 7907898057464071965 fc1765fc65d898b90f2afcca3fc49da9
+state rng 6652566285936115649 | bastion h6 [] insulated_core:23[] grinder_maw:60[disabled2] voltage_spike:24[] targeting_computer:7[] | needle_drone h0 [] autocannon:0D[] fang_blade:9[] mirror_plating:60[]
+run reward node 24 scraps 222 rng 7907898057464071965 f32030920b4f2e3d64e0d795947d636f
+run map node -1 scraps 242 rng 7907898057464071965 0271620840697c2905b4d18064e84f45
+run repair node 28 scraps 242 rng 7907898057464071965 703a398fccbdbb12ccda80fb27f37996
+run refit node -1 scraps 242 rng 7907898057464071965 63af504e935c22529a96c8e9539131ba
+run map node -1 scraps 242 rng 7907898057464071965 373d4211e77d41fda805fbae98f55630
+run fight node 30 scraps 242 rng 7907898057464071965 fd5ad32b37d1cbe4f392171122f92a1c
 turn 0 1
 card bastion#0 grinder_maw/maul
 hit gnat#1 ricochet_pistols 33
@@ -11824,105 +11801,94 @@ hit bastion#0 targeting_computer 3
 enemy gnat#1 ricochet_pistols/ricochet -> insulated_core 9 false
 passive gnat#2 afterburner
 hit bastion#0 grinder_maw 7
-hit bastion#0 targeting_computer 5
-destroyed bastion#0 targeting_computer
+hit bastion#0 targeting_computer 9
 hit bastion#0 grinder_maw 7
+hit bastion#0 targeting_computer 1
+destroyed bastion#0 targeting_computer
 passive bastion#0 insulated_core
 enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 14 false
-hit bastion#0 insulated_core 5
-hit bastion#0 grinder_maw 6
-hit bastion#0 voltage_spike 6
-enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 17 false
+hit bastion#0 voltage_spike 5
+hit bastion#0 insulated_core 6
+hit bastion#0 grinder_maw 5
+enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 16 false
 overheat gnat#1 13
 overheat gnat#2 13
 turn 0 2
-state rng 5740124940720485531 | bastion h0 [] insulated_core:11[] grinder_maw:52[disabled1] voltage_spike:62[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:16[shock1] afterburner:24[] | gnat h0 [] ricochet_pistols:52[] afterburner:28[]
+state rng -5303174201945227849 | bastion h0 [] insulated_core:10[] grinder_maw:53[disabled1] voltage_spike:63[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:16[shock1] afterburner:24[] | gnat h0 [] ricochet_pistols:53[] afterburner:27[]
 card bastion#0 voltage_spike/spike_em
-hit gnat#1 ricochet_pistols 6
-damaged gnat#1 ricochet_pistols 6
+hit gnat#1 ricochet_pistols 8
+damaged gnat#1 ricochet_pistols 8
 card bastion#0 voltage_spike/spike_setup
 turn 1 2
 enemy_turn
 passive gnat#2 afterburner
-hit bastion#0 insulated_core 1
-hit bastion#0 voltage_spike 7
+hit bastion#0 voltage_spike 3
 hit bastion#0 insulated_core 9
-hit bastion#0 voltage_spike 7
-enemy gnat#2 ricochet_pistols/bank_shot -> insulated_core 10 false
-hit bastion#0 insulated_core 5
-hit bastion#0 insulated_core 2
-enemy gnat#2 ricochet_pistols/trick_shot -> insulated_core 7 true
+hit bastion#0 voltage_spike 9
+hit bastion#0 insulated_core 1
 destroyed bastion#0 insulated_core
+enemy gnat#2 ricochet_pistols/bank_shot -> voltage_spike 12 false
+hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 5
+enemy gnat#2 ricochet_pistols/trick_shot -> voltage_spike 21 false
 overheat gnat#2 13
 turn 0 3
-state rng -7156579767143757175 | bastion h0 [] insulated_core:0D[] grinder_maw:52[] voltage_spike:48[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:10[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:43[] afterburner:24[]
+state rng 1136776896973231028 | bastion h0 [] insulated_core:0D[] grinder_maw:53[] voltage_spike:35[shock1] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:8[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:43[] afterburner:24[]
 card bastion#0 grinder_maw/maul
-hit gnat#2 ricochet_pistols 30
-damaged gnat#2 ricochet_pistols 30
+hit gnat#2 ricochet_pistols 28
+damaged gnat#2 ricochet_pistols 28
+card bastion#0 voltage_spike/spike_em
+hit gnat#2 ricochet_pistols 4
+damaged gnat#2 ricochet_pistols 4
 game_over 1
-state rng 1136776896973231028 | bastion h6 [] insulated_core:0D[] grinder_maw:52[disabled2] voltage_spike:48[] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:10[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:13[] afterburner:24[]
-run reward node 30 scraps 286 rng -3679222269702447815 691826fe20885c293c2dcddcfe4d4395
-run map node -1 scraps 306 rng -3679222269702447815 9e41f8933d5458f740c755f9e28e0b8e
-run fight node 34 scraps 306 rng -3679222269702447815 ec3aae3995aad0829b00d9a93fa8b15c
+state rng -7216792941650203546 | bastion h9 [] insulated_core:0D[] grinder_maw:53[disabled2] voltage_spike:35[shock1] targeting_computer:0D[] | gnat h0 [] ricochet_pistols:8[shock2] afterburner:24[] | gnat h0 [] ricochet_pistols:11[shock2] afterburner:24[]
+run reward node 30 scraps 286 rng -3679222269702447815 f3e4a2cc28a5646153da0e53701c820a
+run map node -1 scraps 306 rng -3679222269702447815 5e227b60442618d2c46662330972d5d4
+run fight node 34 scraps 306 rng -3679222269702447815 a685827613f437ef723e6d816529375a
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit reaver#2 neon_axe 20
-damaged reaver#2 neon_axe 20
+hit reaver#2 neon_axe 22
+damaged reaver#2 neon_axe 22
 card bastion#0 voltage_spike/spike_em
-hit reaver#2 neon_axe 7
-damaged reaver#2 neon_axe 7
+hit reaver#2 neon_axe 5
+damaged reaver#2 neon_axe 5
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 enemy_turn
-enemy detonator#1 fire_control_relay/target_call -> grinder_maw 0 false
-hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 4
-enemy detonator#1 hell_dropper/targeted_napalm -> voltage_spike 7 false
-hit bastion#0 grinder_maw 7
+enemy detonator#1 cataclysm_mortar/cataclysm -> grinder_maw 0 false
+hit bastion#0 grinder_maw 0
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 4
+enemy detonator#1 hell_dropper/targeted_napalm -> grinder_maw 9 false
 hit bastion#0 grinder_maw 8
-enemy detonator#1 hell_dropper/napalm_rain -> grinder_maw 15 false
-hit bastion#0 grinder_maw 6
-enemy detonator#1 cataclysm_mortar/ranging_shot -> grinder_maw 6 false
-hit bastion#0 voltage_spike 7
-hit bastion#0 voltage_spike 8
-enemy reaver#2 neon_axe/cross_chop -> voltage_spike 15 false
+hit bastion#0 grinder_maw 8
+enemy reaver#2 neon_axe/cross_chop -> grinder_maw 16 false
 overheat detonator#1 45
 overheat reaver#2 24
 turn 0 2
-state rng 3531596681982164802 | bastion h3 [] insulated_core:0D[] grinder_maw:31[disabled1,burn1,acid2] voltage_spike:29[burn2,disabled1] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:98[] hell_dropper:57[] fire_control_relay:23[] overpressure_valve:20[] | reaver h0 [] spiked_plating:41[] neon_axe:42[shock1] overclock_shunt:27[]
-turn 1 2
-enemy_turn
-enemy detonator#1 cataclysm_mortar/cataclysm -> grinder_maw 0 false
-hit bastion#0 grinder_maw 6
-enemy detonator#1 cataclysm_mortar/spotting_round -> grinder_maw 6 false
-hit bastion#0 grinder_maw 8
-enemy detonator#1 cataclysm_mortar/ranging_shot -> grinder_maw 8 false
-hit bastion#0 voltage_spike 8
-hit bastion#0 voltage_spike 8
-enemy reaver#2 neon_axe/cross_chop -> voltage_spike 16 false
-overheat detonator#1 45
-overheat reaver#2 24
-turn 0 3
-state rng 3541229127354872361 | bastion h1 [] insulated_core:0D[] grinder_maw:17[acid3] voltage_spike:13[burn1] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:84[] hell_dropper:51[] fire_control_relay:4[] overpressure_valve:14[] | reaver h0 [] spiked_plating:34[] neon_axe:35[] overclock_shunt:17[]
-card bastion#0 grinder_maw/maul
-hit reaver#2 neon_axe 33
-damaged reaver#2 neon_axe 33
+state rng -3498007508523993115 | bastion h2 [] insulated_core:0D[] grinder_maw:31[disabled1,burn2] voltage_spike:35[] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:100[] hell_dropper:51[] fire_control_relay:21[] overpressure_valve:26[] | reaver h0 [] spiked_plating:38[] neon_axe:41[shock1] overclock_shunt:31[]
 card bastion#0 voltage_spike/spike_em
-hit detonator#1 hell_dropper 6
-damaged detonator#1 hell_dropper 6
+hit reaver#2 neon_axe 8
+damaged reaver#2 neon_axe 8
 card bastion#0 voltage_spike/spike_setup
-turn 1 3
-hit bastion#0 grinder_maw 18
-hit bastion#0 grinder_maw 5
-hit bastion#0 voltage_spike 13
-destroyed bastion#0 voltage_spike
-damaged bastion#0 grinder_maw 36
+turn 1 2
+hit bastion#0 voltage_spike 12
+hit bastion#0 grinder_maw 21
+hit bastion#0 voltage_spike 21
+hit bastion#0 grinder_maw 10
+damaged bastion#0 grinder_maw 64
 destroyed bastion#0 grinder_maw
 card detonator#1 cataclysm_mortar/cataclysm
+enemy_turn
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 4
+enemy detonator#1 hell_dropper/targeted_napalm -> voltage_spike 8 true
+destroyed bastion#0 voltage_spike
 game_over 2
-state rng -1488893757255076465 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[acid2,disabled1] voltage_spike:0D[] targeting_computer:0D[] | detonator h0 [] cataclysm_mortar:84[] hell_dropper:45[shock2] fire_control_relay:4[] overpressure_valve:14[] | reaver h0 [] spiked_plating:34[] neon_axe:2[] overclock_shunt:17[]
-run fight node 34 scraps 306 rng -3679222269702447815 a1c01f185d093e6ff57fd3daac9b0ccd
+state rng -7829347375377978645 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[burn1] voltage_spike:0D[] targeting_computer:0D[] | detonator h5 [] cataclysm_mortar:100[] hell_dropper:51[] fire_control_relay:21[] overpressure_valve:26[] | reaver h0 [] spiked_plating:38[] neon_axe:33[shock3] overclock_shunt:31[]
+run fight node 34 scraps 306 rng -3679222269702447815 5974860b6518c73831e2ce994b1488de
 == assault builder seed 6
 run fight node 3 scraps 0 rng 7155892382477047021 7eb41c409d6735a32cd74b492b36e6ef
 turn 0 1
@@ -12666,24 +12632,28 @@ run map node -1 scraps 118 rng 5831197588259767362 1fe971a4805337dbed8bc573e01b5
 run fight node 12 scraps 118 rng 5831197588259767362 44314a8aa0bc2527235d5c96a6252332
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit ghostnode#1 flare_array 22
-damaged ghostnode#1 flare_array 22
+hit needle_drone#2 autocannon 22
+passive needle_drone#2 mirror_plating
+hit bastion#0 grinder_maw 5
+damaged needle_drone#2 autocannon 22
 card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 5
-damaged ghostnode#1 flare_array 5
+hit needle_drone#2 autocannon 5
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 autocannon 5
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 enemy_turn
 enemy ghostnode#1 flare_array/eject_flares -> targeting_computer 0 false
 enemy ghostnode#1 flare_array/heat_eject -> targeting_computer 0 false
 hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 3
 passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 5 false
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 3 false
 hit bastion#0 voltage_spike 10
 enemy needle_drone#2 fang_blade/embed -> voltage_spike 10 false
 turn 0 2
-state rng -3472823092971707508 | bastion h0 [] insulated_core:8[] grinder_maw:70[disabled1] voltage_spike:58[disabled1] targeting_computer:33[] | ghostnode h0 [absorb10] flare_array:46[shock1] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -3472823092971707508 | bastion h0 [] insulated_core:8[] grinder_maw:67[disabled1] voltage_spike:53[disabled1] targeting_computer:33[] | ghostnode h0 [absorb10] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:18[shock1] fang_blade:48[] mirror_plating:60[]
 turn 1 2
 enemy_turn
 enemy ghostnode#1 flare_array/decoy_flares -> voltage_spike 0 false
@@ -12694,222 +12664,426 @@ hit bastion#0 targeting_computer 4
 hit bastion#0 targeting_computer 4
 enemy needle_drone#2 fang_blade/jab_jab_jab -> targeting_computer 19 false
 turn 0 3
-state rng 6262163368877280000 | bastion h0 [] insulated_core:8[] grinder_maw:70[] voltage_spike:58[] targeting_computer:14[] | ghostnode h0 [] flare_array:46[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 6262163368877280000 | bastion h0 [] insulated_core:8[] grinder_maw:67[] voltage_spike:53[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:18[] fang_blade:48[] mirror_plating:60[]
 card bastion#0 grinder_maw/maul
-hit ghostnode#1 exhaust_fans 20
-damaged ghostnode#1 exhaust_fans 20
+hit needle_drone#2 autocannon 18
+passive needle_drone#2 mirror_plating
+hit bastion#0 grinder_maw 5
+damaged needle_drone#2 autocannon 18
+destroyed needle_drone#2 autocannon
 card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 7
-damaged ghostnode#1 flare_array 7
+hit needle_drone#2 fang_blade 6
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 fang_blade 6
 card bastion#0 voltage_spike/spike_setup
 turn 1 3
 enemy_turn
-enemy ghostnode#1 scatter_link/ghost_signal -> insulated_core 0 false
+enemy ghostnode#1 scatter_link/ghost_signal -> voltage_spike 0 false
 enemy ghostnode#1 flare_array/decoy_flares -> voltage_spike 0 false
 hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 4
-passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 4 false
-hit bastion#0 voltage_spike 9
-enemy needle_drone#2 fang_blade/embed -> voltage_spike 9 false
+enemy needle_drone#2 fang_blade/embed -> voltage_spike 0 false
 turn 0 4
-state rng 1679384739916156418 | bastion h0 [] insulated_core:8[] grinder_maw:70[disabled1] voltage_spike:50[disabled1] targeting_computer:14[] | ghostnode h0 [] flare_array:39[shock1] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -2304785186484235211 | bastion h0 [] insulated_core:8[] grinder_maw:62[disabled1] voltage_spike:52[disabled1] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:42[shock1] mirror_plating:60[]
 turn 1 4
 enemy_turn
-enemy ghostnode#1 flare_array/eject_flares -> targeting_computer 0 false
-enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
-hit bastion#0 targeting_computer 5
-hit bastion#0 targeting_computer 4
-hit bastion#0 targeting_computer 4
-hit bastion#0 targeting_computer 1
-enemy needle_drone#2 fang_blade/jab_jab_jab -> targeting_computer 14 true
-destroyed bastion#0 targeting_computer
+enemy ghostnode#1 scatter_link/ghost_signal -> insulated_core 0 false
+enemy ghostnode#1 flare_array/decoy_flares -> targeting_computer 0 false
+hit bastion#0 grinder_maw 2
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 4
+enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 12 false
 turn 0 5
-state rng -4632224080691086072 | bastion h0 [] insulated_core:8[] grinder_maw:70[] voltage_spike:50[] targeting_computer:0D[] | ghostnode h0 [absorb10] flare_array:39[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 1022240171994938853 | bastion h0 [] insulated_core:8[] grinder_maw:50[] voltage_spike:52[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:42[] mirror_plating:60[]
 card bastion#0 grinder_maw/maul
-hit ghostnode#1 flare_array 11
-damaged ghostnode#1 flare_array 11
-card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 6
-damaged ghostnode#1 flare_array 6
-card bastion#0 voltage_spike/spike_setup
-turn 1 5
-enemy_turn
-enemy ghostnode#1 flare_array/eject_flares -> voltage_spike 0 false
-enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
-hit bastion#0 voltage_spike 0
-enemy needle_drone#2 fang_blade/twist -> voltage_spike 0 false
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 6 false
-turn 0 6
-state rng 5181128702556376388 | bastion h0 [] insulated_core:8[] grinder_maw:70[disabled1] voltage_spike:47[] targeting_computer:0D[] | ghostnode h0 [absorb10] flare_array:32[shock1] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 0
-damaged ghostnode#1 flare_array 0
-card bastion#0 voltage_spike/spike_setup
-turn 1 6
-enemy_turn
-enemy ghostnode#1 flare_array/eject_flares -> insulated_core 0 false
-enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
-hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
-hit bastion#0 grinder_maw 6
-enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 15 false
-turn 0 7
-state rng 3292277742309696732 | bastion h0 [] insulated_core:8[] grinder_maw:60[] voltage_spike:47[] targeting_computer:0D[] | ghostnode h0 [absorb10] flare_array:37[shock2] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 grinder_maw/maul
-hit ghostnode#1 flare_array 24
-damaged ghostnode#1 flare_array 24
-card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 10
-damaged ghostnode#1 flare_array 10
-card bastion#0 voltage_spike/spike_setup
-turn 1 7
-enemy_turn
-hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 5
-passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 5 false
-hit bastion#0 voltage_spike 4
-enemy needle_drone#2 fang_blade/twist -> voltage_spike 4 false
-turn 0 8
-state rng -8677276333745533981 | bastion h0 [] insulated_core:8[] grinder_maw:60[disabled1] voltage_spike:43[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[shock3] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 autocannon 8
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 autocannon 8
-card bastion#0 voltage_spike/spike_setup
-turn 1 8
-enemy_turn
-hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 4
-enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 16 false
-turn 0 9
-state rng 5023373098560352073 | bastion h0 [] insulated_core:8[] grinder_maw:50[] voltage_spike:38[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[shock2] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:37[shock1] fang_blade:48[] mirror_plating:60[]
-card bastion#0 grinder_maw/maul
-hit needle_drone#2 autocannon 34
+hit needle_drone#2 fang_blade 23
 passive needle_drone#2 mirror_plating
 hit bastion#0 grinder_maw 5
-damaged needle_drone#2 autocannon 34
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 autocannon 3
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 autocannon 3
-destroyed needle_drone#2 autocannon
-card bastion#0 voltage_spike/spike_setup
-turn 1 9
-enemy_turn
-hit bastion#0 voltage_spike 0
-enemy needle_drone#2 fang_blade/twist -> voltage_spike 0 false
-hit bastion#0 insulated_core 8
-enemy needle_drone#2 fang_blade/embed -> insulated_core 8 true
-destroyed bastion#0 insulated_core
-turn 0 10
-state rng -2275498063073460007 | bastion h0 [] insulated_core:0D[] grinder_maw:45[disabled1] voltage_spike:36[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[shock1] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:48[] mirror_plating:60[]
+damaged needle_drone#2 fang_blade 23
 card bastion#0 voltage_spike/spike_em
 hit needle_drone#2 fang_blade 5
 passive needle_drone#2 mirror_plating
 hit bastion#0 voltage_spike 5
 damaged needle_drone#2 fang_blade 5
 card bastion#0 voltage_spike/spike_setup
+turn 1 5
+enemy_turn
+enemy ghostnode#1 flare_array/decoy_flares -> grinder_maw 0 false
+enemy ghostnode#1 scatter_link/ghost_signal -> grinder_maw 0 false
+turn 0 6
+state rng -2288733287719356677 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[shock1] mirror_plating:60[]
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 scatter_link 9
+damaged ghostnode#1 scatter_link 9
+card bastion#0 voltage_spike/spike_setup
+turn 1 6
+enemy_turn
+enemy ghostnode#1 scatter_link/ghost_signal -> voltage_spike 0 false
+enemy ghostnode#1 flare_array/decoy_flares -> insulated_core 0 false
+turn 0 7
+state rng -4584833348226162570 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:21[shock1] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit ghostnode#1 scatter_link 20
+damaged ghostnode#1 scatter_link 20
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 7
+damaged ghostnode#1 flare_array 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 7
+enemy_turn
+enemy ghostnode#1 flare_array/eject_flares -> insulated_core 0 false
+enemy ghostnode#1 flare_array/heat_eject -> grinder_maw 0 false
+turn 0 8
+state rng 3092276147784940054 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [absorb10] flare_array:66[shock1] scatter_link:1[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 0
+damaged ghostnode#1 flare_array 0
+card bastion#0 voltage_spike/spike_setup
+turn 1 8
+enemy_turn
+enemy ghostnode#1 flare_array/decoy_flares -> targeting_computer 0 false
+enemy ghostnode#1 scatter_link/ghost_signal -> voltage_spike 0 false
+turn 0 9
+state rng 5701309831700720595 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[shock2] scatter_link:1[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit ghostnode#1 scatter_link 1
+damaged ghostnode#1 scatter_link 1
+destroyed ghostnode#1 scatter_link
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 7
+damaged ghostnode#1 flare_array 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 9
+enemy_turn
+enemy ghostnode#1 flare_array/eject_flares -> insulated_core 0 false
+enemy ghostnode#1 flare_array/heat_eject -> insulated_core 0 false
+turn 0 10
+state rng 9137505298617359298 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [absorb10] flare_array:66[shock3] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 0
+damaged ghostnode#1 flare_array 0
+card bastion#0 voltage_spike/spike_setup
 turn 1 10
 enemy_turn
-hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 4
-enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 10 false
+enemy ghostnode#1 flare_array/eject_flares -> targeting_computer 0 false
+enemy ghostnode#1 flare_array/heat_eject -> targeting_computer 0 false
 turn 0 11
-state rng 1912027868236302790 | bastion h0 [] insulated_core:0D[] grinder_maw:38[] voltage_spike:31[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:43[shock1] mirror_plating:60[]
+state rng -5216495992735137240 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [absorb10] flare_array:73[shock4] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
 card bastion#0 grinder_maw/maul
-hit needle_drone#2 fang_blade 27
-passive needle_drone#2 mirror_plating
-hit bastion#0 grinder_maw 5
-damaged needle_drone#2 fang_blade 27
+hit ghostnode#1 flare_array 21
+damaged ghostnode#1 flare_array 21
 card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 fang_blade 12
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 fang_blade 12
+hit ghostnode#1 flare_array 9
+damaged ghostnode#1 flare_array 9
 card bastion#0 voltage_spike/spike_setup
 turn 1 11
 enemy_turn
-hit bastion#0 grinder_maw 0
-enemy needle_drone#2 fang_blade/twist -> grinder_maw 0 false
-hit bastion#0 grinder_maw 5
-enemy needle_drone#2 fang_blade/embed -> grinder_maw 5 false
+enemy ghostnode#1 flare_array/decoy_flares -> targeting_computer 0 false
+enemy ghostnode#1 flare_array/heat_eject -> insulated_core 0 false
 turn 0 12
-state rng -7583457821892935530 | bastion h0 [] insulated_core:0D[] grinder_maw:31[disabled3] voltage_spike:26[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:4[shock2] mirror_plating:60[]
+state rng 2712993755747930011 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:43[shock5] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
 card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 fang_blade 4
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 fang_blade 4
-destroyed needle_drone#2 fang_blade
+hit ghostnode#1 flare_array 8
+damaged ghostnode#1 flare_array 8
+card bastion#0 voltage_spike/spike_setup
+turn 1 12
+enemy_turn
+enemy ghostnode#1 flare_array/decoy_flares -> voltage_spike 0 false
+enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
+turn 0 13
+state rng 5345661926101626873 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:35[shock6] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit ghostnode#1 flare_array 31
+damaged ghostnode#1 flare_array 31
 game_over 1
-state rng -3911187133770397955 | bastion h3 [] insulated_core:0D[] grinder_maw:31[disabled3] voltage_spike:21[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:0D[shock2] mirror_plating:60[]
-run reward node 12 scraps 165 rng 7539769082643828110 aec041ad3b661d1f6aa056b7a33ac8bc
-run map node -1 scraps 165 rng 7539769082643828110 323c1d3b8413dce55165b3709bc650ab
-run fight node 16 scraps 165 rng 7539769082643828110 1b1054f59a4d84b6a83fd5dd1df1e50b
+state rng 5417773549548402788 | bastion h6 [] insulated_core:8[] grinder_maw:45[disabled2] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:4[shock6] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+run reward node 12 scraps 165 rng 7539769082643828110 4b9b74e3063ac809df2130941d218110
+run map node -1 scraps 165 rng 7539769082643828110 edc2911092a6089b66ff26ef9790ce71
+run fight node 16 scraps 165 rng 7539769082643828110 80073861daa6616dd67b3f4701654b11
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit gnat#2 ricochet_pistols 21
-damaged gnat#2 ricochet_pistols 21
+hit gnat#2 ricochet_pistols 18
+damaged gnat#2 ricochet_pistols 18
 card bastion#0 voltage_spike/spike_em
-hit gnat#2 ricochet_pistols 5
-damaged gnat#2 ricochet_pistols 5
+hit gnat#2 ricochet_pistols 6
+damaged gnat#2 ricochet_pistols 6
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 passive coldline#1 coolant_loop
 enemy_turn
-enemy coldline#1 feedback_loop/feedback -> grinder_maw 0 false
-hit bastion#0 voltage_spike 7
-enemy coldline#1 thermal_spike_rifle/overheat_round -> voltage_spike 7 false
-hit bastion#0 voltage_spike 5
-enemy coldline#1 thermal_spike_rifle/cool_shot -> voltage_spike 5 false
+enemy coldline#1 feedback_loop/feedback -> insulated_core 0 false
+hit bastion#0 grinder_maw 6
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 6 false
+hit bastion#0 grinder_maw 5
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 5 false
 passive gnat#2 afterburner
-hit bastion#0 voltage_spike 6
 hit bastion#0 grinder_maw 6
 hit bastion#0 voltage_spike 4
-hit bastion#0 grinder_maw 6
-enemy gnat#2 ricochet_pistols/bank_shot -> voltage_spike 10 false
-hit bastion#0 grinder_maw 3
 hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 4
+hit bastion#0 voltage_spike 6
+passive bastion#0 insulated_core
+enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 10 false
 hit bastion#0 grinder_maw 3
-enemy gnat#2 ricochet_pistols/trick_shot -> grinder_maw 14 false
+hit bastion#0 insulated_core 3
+hit bastion#0 voltage_spike 4
+enemy gnat#2 ricochet_pistols/ricochet -> targeting_computer 10 false
 overheat gnat#2 13
 turn 0 2
-state rng 3799302721858025327 | bastion h3 [] insulated_core:0D[] grinder_maw:5[disabled1] voltage_spike:5[shock1] targeting_computer:0D[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:26[shock1] afterburner:28[]
+state rng -7761491497372929803 | bastion h3 [] insulated_core:5[] grinder_maw:27[disabled1] voltage_spike:33[] targeting_computer:14[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:28[shock1] afterburner:28[]
 card bastion#0 voltage_spike/spike_em
-hit gnat#2 ricochet_pistols 4
-damaged gnat#2 ricochet_pistols 4
+hit gnat#2 ricochet_pistols 5
+damaged gnat#2 ricochet_pistols 5
 card bastion#0 voltage_spike/spike_setup
 turn 1 2
 passive coldline#1 coolant_loop
 enemy_turn
-hit bastion#0 voltage_spike 0
-enemy coldline#1 thermal_spike_rifle/cold_snap -> voltage_spike 0 false
-hit bastion#0 voltage_spike 5
-enemy coldline#1 thermal_spike_rifle/cool_shot -> voltage_spike 5 false
+enemy coldline#1 feedback_loop/feedback -> insulated_core 0 false
+hit bastion#0 grinder_maw 5
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 5 false
+hit bastion#0 grinder_maw 5
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 5 false
 passive gnat#2 afterburner
-hit bastion#0 voltage_spike 4
 hit bastion#0 grinder_maw 4
+hit bastion#0 targeting_computer 6
+hit bastion#0 grinder_maw 6
+hit bastion#0 targeting_computer 4
+enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 10 false
+hit bastion#0 voltage_spike 3
+hit bastion#0 insulated_core 3
+hit bastion#0 insulated_core 2
+enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 8 true
+destroyed bastion#0 insulated_core
+overheat gnat#2 13
+turn 0 3
+state rng -421840731378647849 | bastion h3 [] insulated_core:0D[] grinder_maw:13[] voltage_spike:30[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:16[shock2] afterburner:22[]
+card bastion#0 grinder_maw/maul
+hit gnat#2 ricochet_pistols 16
+damaged gnat#2 ricochet_pistols 16
+destroyed gnat#2 ricochet_pistols
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 7
+damaged coldline#1 thermal_spike_rifle 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 3
+passive coldline#1 coolant_loop
+enemy_turn
+enemy coldline#1 feedback_loop/feedback -> grinder_maw 0 false
+hit bastion#0 grinder_maw 2
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 2 false
 hit bastion#0 voltage_spike 2
-hit bastion#0 grinder_maw 1
+enemy coldline#1 thermal_spike_rifle/cool_shot -> voltage_spike 2 false
+turn 0 4
+state rng -1017032530708490777 | bastion h3 [] insulated_core:0D[] grinder_maw:17[disabled1] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:53[shock1] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 7
+damaged coldline#1 thermal_spike_rifle 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 4
+passive coldline#1 coolant_loop
+enemy_turn
+hit bastion#0 grinder_maw 0
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 0 false
+enemy coldline#1 feedback_loop/feedback_field -> grinder_maw 0 false
+turn 0 5
+state rng 1058192644514718223 | bastion h0 [] insulated_core:0D[] grinder_maw:20[] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:46[shock2] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 grinder_maw/maul
+hit coldline#1 thermal_spike_rifle 21
+passive coldline#1 feedback_loop
+damaged coldline#1 thermal_spike_rifle 21
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 8
+passive coldline#1 feedback_loop
+damaged coldline#1 thermal_spike_rifle 8
+turn 1 5
+passive coldline#1 coolant_loop
+enemy_turn
+enemy coldline#1 feedback_loop/feedback -> grinder_maw 0 false
+hit bastion#0 grinder_maw 7
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 7 false
+hit bastion#0 grinder_maw 3
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 3 false
+turn 0 6
+state rng 7120209546808562854 | bastion h3 [] insulated_core:0D[] grinder_maw:10[disabled1] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:17[shock3] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 7
+damaged coldline#1 thermal_spike_rifle 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 6
+passive coldline#1 coolant_loop
+enemy_turn
+hit bastion#0 grinder_maw 0
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 0 false
+enemy coldline#1 feedback_loop/feedback_field -> grinder_maw 0 false
+turn 0 7
+state rng 8505216820587864135 | bastion h0 [] insulated_core:0D[] grinder_maw:13[] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:10[shock4] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 grinder_maw/maul
+hit coldline#1 thermal_spike_rifle 10
+passive coldline#1 feedback_loop
+damaged coldline#1 thermal_spike_rifle 10
+destroyed coldline#1 thermal_spike_rifle
+game_over 1
+state rng -4703061991233165286 | bastion h8 [] insulated_core:0D[] grinder_maw:13[disabled2] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:0D[shock4] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+run reward node 16 scraps 209 rng 383663277569967175 ecbad623452902c9ca8e3ab05ea1ce55
+run map node -1 scraps 209 rng 383663277569967175 144c23108b87f302b5dba1caf9679651
+run repair node 20 scraps 209 rng 383663277569967175 9b917ed2ac52c931ec27096b3e461553
+run refit node -1 scraps 209 rng 383663277569967175 03241c0db70d8399b34430c888f5b068
+run map node -1 scraps 209 rng 383663277569967175 f1443d050f54858a4edd4cabbc781a27
+run fight node 23 scraps 209 rng 383663277569967175 fc95a32b1de93ad00247ed6aabe5d43c
+turn 0 1
+card bastion#0 grinder_maw/maul
+hit firewall#1 voltage_spike 30
+damaged firewall#1 voltage_spike 30
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 9
+passive firewall#1 insulated_core
+damaged firewall#1 voltage_spike 9
+card bastion#0 voltage_spike/spike_setup
+turn 1 1
+enemy_turn
+enemy firewall#1 voltage_spike/static_field -> grinder_maw 0 false
+enemy firewall#1 voltage_spike/spike_setup -> grinder_maw 0 false
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 16
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 16 false
+enemy hothead#2 heat_lance/heat_dump -> grinder_maw 0 false
+turn 0 2
+state rng 1196700163655086987 | bastion h0 [] insulated_core:0D[] grinder_maw:59[disabled1] voltage_spike:41[] targeting_computer:4[] | firewall h0 [absorb5] voltage_spike:29[] chain_relay:38[] insulated_core:23[] | hothead h0 [] heat_lance:63[] thermal_core:33[] afterburner:33[]
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 1
+passive firewall#1 insulated_core
+passive firewall#1 voltage_spike
+damaged firewall#1 voltage_spike 1
+card bastion#0 voltage_spike/spike_setup
+turn 1 2
+enemy_turn
+enemy firewall#1 voltage_spike/spike_setup -> grinder_maw 0 false
+enemy firewall#1 voltage_spike/static_field -> grinder_maw 0 false
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 19
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 19 false
+hit bastion#0 grinder_maw 17
+enemy hothead#2 heat_lance/searing_line -> grinder_maw 17 false
+overheat hothead#2 19
+turn 0 3
+state rng 4664925066026065491 | bastion h0 [] insulated_core:0D[] grinder_maw:29[] voltage_spike:41[] targeting_computer:4[] | firewall h0 [absorb5] voltage_spike:33[] chain_relay:38[] insulated_core:23[] | hothead h0 [] heat_lance:56[] thermal_core:27[] afterburner:27[]
+card bastion#0 grinder_maw/maul
+hit firewall#1 voltage_spike 14
+passive firewall#1 voltage_spike
+damaged firewall#1 voltage_spike 14
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 8
+passive firewall#1 insulated_core
+passive firewall#1 voltage_spike
+damaged firewall#1 voltage_spike 8
+card bastion#0 voltage_spike/spike_setup
+turn 1 3
+enemy_turn
+enemy firewall#1 voltage_spike/spike_setup -> voltage_spike 0 false
+enemy firewall#1 voltage_spike/static_field -> voltage_spike 0 false
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 15
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 15 false
+hit bastion#0 grinder_maw 17
+enemy hothead#2 heat_lance/searing_line -> grinder_maw 17 false
+overheat hothead#2 19
+turn 0 4
+state rng -5246583998198653878 | bastion h0 [] insulated_core:0D[] grinder_maw:3[disabled1] voltage_spike:41[] targeting_computer:4[] | firewall h0 [absorb5] voltage_spike:16[] chain_relay:38[] insulated_core:23[] | hothead h0 [] heat_lance:53[] thermal_core:14[] afterburner:24[]
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 0
+passive firewall#1 insulated_core
+passive firewall#1 voltage_spike
+damaged firewall#1 voltage_spike 0
+card bastion#0 voltage_spike/spike_setup
+turn 1 4
+enemy_turn
+enemy firewall#1 chain_relay/backlash_link -> targeting_computer 0 false
+enemy firewall#1 voltage_spike/static_field -> voltage_spike 0 false
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 9
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 9 true
 destroyed bastion#0 grinder_maw
-enemy gnat#2 ricochet_pistols/bank_shot -> voltage_spike 6 true
+hit bastion#0 voltage_spike 16
+enemy hothead#2 heat_lance/searing_line -> voltage_spike 16 false
+overheat hothead#2 19
+turn 0 5
+state rng -1933247585818186395 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:25[] targeting_computer:4[] | firewall h0 [] voltage_spike:21[] chain_relay:38[] insulated_core:23[] | hothead h0 [] heat_lance:45[] thermal_core:8[] afterburner:19[]
+card bastion#0 voltage_spike/spike_em
+hit hothead#2 heat_lance 7
+damaged hothead#2 heat_lance 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 5
+enemy_turn
+enemy firewall#1 voltage_spike/static_field -> targeting_computer 0 false
+enemy firewall#1 chain_relay/backlash_link -> voltage_spike 0 false
+passive hothead#2 afterburner
+hit bastion#0 voltage_spike 8
+enemy hothead#2 heat_lance/redline_burst -> voltage_spike 8 false
+hit bastion#0 voltage_spike 10
+enemy hothead#2 heat_lance/searing_line -> voltage_spike 10 false
+overheat hothead#2 19
+destroyed hothead#2 thermal_core
+turn 0 6
+state rng -3049918011592392922 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:13[] targeting_computer:4[] | firewall h0 [] voltage_spike:21[] chain_relay:38[] insulated_core:23[] | hothead h10 [] heat_lance:33[shock1] thermal_core:0D[] afterburner:13[]
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 6
+passive firewall#1 insulated_core
+passive firewall#1 voltage_spike
+passive firewall#1 chain_relay
+damaged firewall#1 voltage_spike 6
+card bastion#0 voltage_spike/spike_setup
+turn 1 6
+enemy_turn
+enemy firewall#1 chain_relay/backlash_link -> voltage_spike 0 false
+enemy firewall#1 voltage_spike/static_field -> voltage_spike 0 false
+turn 0 7
+state rng 1714974740069482717 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:13[] targeting_computer:4[] | firewall h0 [] voltage_spike:15[] chain_relay:38[] insulated_core:23[] | hothead h10 [] heat_lance:33[] thermal_core:0D[] afterburner:13[]
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 9
+passive firewall#1 insulated_core
+passive firewall#1 chain_relay
+passive firewall#1 voltage_spike
+damaged firewall#1 voltage_spike 9
+card bastion#0 voltage_spike/spike_setup
+turn 1 7
+enemy_turn
+enemy firewall#1 chain_relay/backlash_link -> voltage_spike 0 false
+enemy firewall#1 voltage_spike/static_field -> voltage_spike 0 false
+turn 0 8
+state rng 2959629193640753205 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:13[] targeting_computer:4[] | firewall h0 [] voltage_spike:6[] chain_relay:38[] insulated_core:23[] | hothead h10 [] heat_lance:33[] thermal_core:0D[] afterburner:13[]
+card bastion#0 voltage_spike/spike_em
+hit firewall#1 voltage_spike 6
+passive firewall#1 chain_relay
+damaged firewall#1 voltage_spike 6
+destroyed firewall#1 voltage_spike
+game_over 1
+state rng -4210154194100474128 | bastion h3 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:13[jam1] targeting_computer:4[] | firewall h0 [] voltage_spike:0D[] chain_relay:38[] insulated_core:23[] | hothead h10 [] heat_lance:33[] thermal_core:0D[] afterburner:13[]
+run reward node 23 scraps 256 rng 3369677721125544643 68b0ab19eda667f605c81547a6d259e9
+run map node -1 scraps 256 rng 3369677721125544643 321445adf8af76cff727fbda8b3c62a7
+run shop node 26 scraps 256 rng 4905775730460917405 d2361a8dac17c76d2f5beb16bd7def69
+run map node -1 scraps 256 rng 4905775730460917405 165092cddf2ff71c02274de0ce860da2
+run fight node 30 scraps 256 rng 4905775730460917405 1ef64dab9f55da4193dd309589453b93
+turn 0 1
+card bastion#0 voltage_spike/spike_em
+hit needle_drone#2 autocannon 6
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 autocannon 6
+card bastion#0 voltage_spike/spike_setup
+turn 1 1
+enemy_turn
+hit bastion#0 targeting_computer 0
+hit bastion#0 targeting_computer 2
+hit bastion#0 targeting_computer 4
+hit bastion#0 targeting_computer 1
+enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 7 true
+destroyed bastion#0 targeting_computer
+hit bastion#0 voltage_spike 8
+enemy scrap_warden#1 scatter_shot/pick_off -> voltage_spike 8 true
 destroyed bastion#0 voltage_spike
 game_over 2
-state rng 6705535102208012938 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[freeze1] targeting_computer:0D[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h4 [] ricochet_pistols:22[shock3] afterburner:28[]
-run fight node 16 scraps 165 rng 7539769082643828110 5c450164adce4ce1fc9412fcd1c894ab
+state rng -6996451684732632436 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h7 [] scatter_shot:58[jam1] overclock_shunt:33[] redirect_spike:40[] | needle_drone h0 [] autocannon:39[shock2] fang_blade:48[] mirror_plating:60[]
+run fight node 30 scraps 256 rng 4905775730460917405 6806e08fdb2bba885f3a081847e63ea6
 == deep_recon smart seed 2
 run fight node 0 scraps 0 rng 2796103309441880289 19905f506da0e5cbf989046ac2a9553a
 turn 0 1
@@ -13038,111 +13212,124 @@ run map node -1 scraps 31 rng 6256697425370368189 1d4051e4a1da2cc7c553fdd81fa438
 run fight node 4 scraps 31 rng 6256697425370368189 9a3caeeebc9bc381d3b9d272b9ddbfa0
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit scrap_warden#1 redirect_spike 21
-passive scrap_warden#1 redirect_spike
-damaged scrap_warden#1 scatter_shot 21
+hit needle_drone#2 autocannon 21
+passive needle_drone#2 mirror_plating
+hit bastion#0 grinder_maw 5
+damaged needle_drone#2 autocannon 21
 card bastion#0 voltage_spike/spike_em
-hit scrap_warden#1 redirect_spike 7
-passive scrap_warden#1 redirect_spike
-damaged scrap_warden#1 scatter_shot 7
+hit needle_drone#2 autocannon 7
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 autocannon 7
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 enemy_turn
 hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 1
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 1
-hit bastion#0 voltage_spike 1
-enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 8 false
-hit bastion#0 voltage_spike 2
-enemy scrap_warden#1 scatter_shot/pick_off -> voltage_spike 2 false
 hit bastion#0 voltage_spike 3
 hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 2
+hit bastion#0 voltage_spike 2
+enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 14 false
+hit bastion#0 voltage_spike 8
+enemy scrap_warden#1 scatter_shot/pick_off -> voltage_spike 8 false
+hit bastion#0 voltage_spike 2
+hit bastion#0 voltage_spike 3
 passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 8 false
+enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 5 false
 hit bastion#0 voltage_spike 11
 enemy needle_drone#2 fang_blade/embed -> voltage_spike 11 false
 overheat scrap_warden#1 19
 turn 0 2
-state rng -3095109954712400408 | bastion h0 [] insulated_core:23[] grinder_maw:75[disabled1] voltage_spike:18[disabled1] targeting_computer:33[] | scrap_warden h0 [] scatter_shot:53[shock1,jam1] overclock_shunt:26[] redirect_spike:5[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -3095109954712400408 | bastion h0 [] insulated_core:23[] grinder_maw:70[disabled1] voltage_spike:6[disabled1] targeting_computer:33[] | scrap_warden h0 [] scatter_shot:53[jam1] overclock_shunt:26[] redirect_spike:33[] | needle_drone h0 [] autocannon:17[shock1] fang_blade:48[] mirror_plating:60[]
 turn 1 2
 enemy_turn
-hit bastion#0 voltage_spike 1
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 2
-enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 14 false
-hit bastion#0 grinder_maw 5
-enemy needle_drone#2 fang_blade/twist -> grinder_maw 5 false
 hit bastion#0 voltage_spike 4
-enemy needle_drone#2 fang_blade/embed -> voltage_spike 4 true
+enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 6 true
 destroyed bastion#0 voltage_spike
-turn 0 3
-state rng -9042014415438342974 | bastion h0 [] insulated_core:23[] grinder_maw:70[] voltage_spike:0D[] targeting_computer:33[] | scrap_warden h0 [] scatter_shot:53[jam2] overclock_shunt:26[] redirect_spike:5[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 grinder_maw/maul
-hit scrap_warden#1 redirect_spike 5
-passive scrap_warden#1 redirect_spike
-destroyed scrap_warden#1 redirect_spike
-damaged scrap_warden#1 scatter_shot 5
-turn 1 3
-enemy_turn
-hit bastion#0 targeting_computer 2
-hit bastion#0 targeting_computer 4
-hit bastion#0 targeting_computer 2
-hit bastion#0 targeting_computer 3
-hit bastion#0 targeting_computer 3
-hit bastion#0 targeting_computer 2
-enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 16 false
 hit bastion#0 grinder_maw 3
 enemy needle_drone#2 fang_blade/twist -> grinder_maw 3 false
-hit bastion#0 targeting_computer 10
-enemy needle_drone#2 fang_blade/embed -> targeting_computer 10 false
+hit bastion#0 targeting_computer 8
+enemy needle_drone#2 fang_blade/embed -> targeting_computer 8 false
+turn 0 3
+state rng -2013300649139230577 | bastion h0 [] insulated_core:23[] grinder_maw:67[] voltage_spike:0D[] targeting_computer:25[disabled1] | scrap_warden h0 [] scatter_shot:53[jam2] overclock_shunt:26[] redirect_spike:33[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit scrap_warden#1 redirect_spike 20
+passive scrap_warden#1 redirect_spike
+damaged needle_drone#2 autocannon 20
+turn 1 3
+enemy_turn
+hit bastion#0 insulated_core 3
+hit bastion#0 insulated_core 2
+hit bastion#0 insulated_core 4
+hit bastion#0 insulated_core 2
+hit bastion#0 insulated_core 3
+hit bastion#0 insulated_core 3
+enemy scrap_warden#1 scatter_shot/empty_clip -> insulated_core 17 false
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 3
+passive bastion#0 insulated_core
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 6 false
+hit bastion#0 insulated_core 6
+enemy needle_drone#2 fang_blade/embed -> insulated_core 6 true
+destroyed bastion#0 insulated_core
 turn 0 4
-state rng -5640442489792463717 | bastion h0 [] insulated_core:23[] grinder_maw:67[disabled2] voltage_spike:0D[] targeting_computer:7[disabled1] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 8507017300874428268 | bastion h0 [] insulated_core:0D[] grinder_maw:61[disabled1] voltage_spike:0D[] targeting_computer:25[] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
 turn 1 4
 enemy_turn
-hit bastion#0 grinder_maw 2
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+hit bastion#0 targeting_computer 4
+hit bastion#0 targeting_computer 5
+hit bastion#0 targeting_computer 4
+hit bastion#0 targeting_computer 4
+enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 22 false
 hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
 hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
-enemy scrap_warden#1 scatter_shot/empty_clip -> grinder_maw 24 false
-hit bastion#0 insulated_core 4
-hit bastion#0 insulated_core 4
-enemy needle_drone#2 autocannon/tracer_burst -> insulated_core 8 false
-hit bastion#0 grinder_maw 11
-enemy needle_drone#2 fang_blade/embed -> grinder_maw 11 false
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 8 false
+hit bastion#0 grinder_maw 10
+enemy needle_drone#2 fang_blade/embed -> grinder_maw 10 false
 turn 0 5
-state rng -8151000126915425583 | bastion h0 [] insulated_core:15[] grinder_maw:32[disabled2] voltage_spike:0D[] targeting_computer:7[] | scrap_warden h0 [] scatter_shot:53[jam4] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -6791508818805319576 | bastion h0 [] insulated_core:0D[] grinder_maw:43[disabled1] voltage_spike:0D[] targeting_computer:3[] | scrap_warden h0 [] scatter_shot:53[jam4] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
 turn 1 5
 enemy_turn
-hit bastion#0 targeting_computer 7
-enemy scrap_warden#1 scatter_shot/blast_em -> targeting_computer 7 true
-destroyed bastion#0 targeting_computer
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 7
+enemy scrap_warden#1 scatter_shot/blast_em -> grinder_maw 19 false
 hit bastion#0 grinder_maw 3
 enemy needle_drone#2 autocannon/suppressing_fire -> grinder_maw 3 false
-hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
-enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 9 false
+hit bastion#0 grinder_maw 7
+enemy needle_drone#2 fang_blade/embed -> grinder_maw 7 false
 turn 0 6
-state rng 2779524085603540085 | bastion h0 [] insulated_core:15[] grinder_maw:20[disabled1,jam1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 2779524085603540085 | bastion h0 [] insulated_core:0D[] grinder_maw:14[jam1,disabled1] voltage_spike:0D[] targeting_computer:3[] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
 turn 1 6
 enemy_turn
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 7
+hit bastion#0 targeting_computer 3
+enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 3 true
+destroyed bastion#0 targeting_computer
 hit bastion#0 grinder_maw 3
+enemy needle_drone#2 fang_blade/twist -> grinder_maw 3 false
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 4
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 8 false
+turn 0 7
+state rng 2758292504412848531 | bastion h0 [] insulated_core:0D[] grinder_maw:3[jam1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h0 [] scatter_shot:53[jam4] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit scrap_warden#1 redirect_spike 13
+passive scrap_warden#1 redirect_spike
+destroyed scrap_warden#1 redirect_spike
+damaged scrap_warden#1 scatter_shot 13
+turn 1 7
+enemy_turn
 hit bastion#0 grinder_maw 3
-enemy scrap_warden#1 scatter_shot/blast_em -> grinder_maw 19 false
-hit bastion#0 grinder_maw 1
-enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 1 true
+enemy scrap_warden#1 scatter_shot/empty_clip -> grinder_maw 3 true
 destroyed bastion#0 grinder_maw
 game_over 2
-state rng -4383205912415855964 | bastion h0 [] insulated_core:15[] grinder_maw:0D[jam1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h4 [] scatter_shot:53[jam2] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h3 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-run fight node 4 scraps 31 rng 6256697425370368189 a54b9d8df2d6257fc8548bcb5c84440b
+state rng -4209668888435908771 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[disabled1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h5 [] scatter_shot:53[jam5] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
+run fight node 4 scraps 31 rng 6256697425370368189 d01e51d4f5a6a500345119546f80921a
 == deep_recon smart seed 3
 run fight node 2 scraps 0 rng 3886050577700671972 c196eb75d20b9a001f04a9fa88c1a46d
 turn 0 1
@@ -13283,127 +13470,64 @@ card bastion#0 grinder_maw/maul
 hit patchwork#2 autocannon 23
 damaged patchwork#2 autocannon 23
 card bastion#0 voltage_spike/spike_em
-hit patchwork#2 autocannon 7
-damaged patchwork#2 autocannon 7
-card bastion#0 voltage_spike/spike_setup
-turn 1 1
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-hit bastion#0 targeting_computer 33
-damaged bastion#0 targeting_computer 33
-destroyed bastion#0 targeting_computer
-card siege_warden#1 railspike/100_power_rail
-enemy_turn
-hit bastion#0 grinder_maw 5
-enemy siege_warden#1 railspike/33_power_rail -> grinder_maw 5 false
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> grinder_maw 11 false
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 5 false
-hit bastion#0 voltage_spike 2
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
-turn 0 2
-state rng -6197994416775466872 | bastion h0 [smoke2] insulated_core:15[] grinder_maw:5[disabled2] voltage_spike:27[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:33[shock1] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 voltage_spike/spike_em
-hit patchwork#2 autocannon 5
-damaged patchwork#2 autocannon 5
-card bastion#0 voltage_spike/spike_setup
-turn 1 2
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 voltage_spike 0
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 0 false
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 4 false
-turn 0 3
-state rng -2748673341765365027 | bastion h1 [] insulated_core:15[] grinder_maw:5[disabled1] voltage_spike:25[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock2] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 8
 damaged patchwork#2 autocannon 8
 card bastion#0 voltage_spike/spike_setup
-turn 1 3
-passive siege_warden#1 capacitor_bank
+turn 1 1
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 grinder_maw 11
-damaged bastion#0 grinder_maw 11
+hit bastion#0 grinder_maw 27
+damaged bastion#0 grinder_maw 27
 destroyed bastion#0 grinder_maw
 card siege_warden#1 railspike/100_power_rail
 enemy_turn
+hit bastion#0 targeting_computer 6
+enemy siege_warden#1 railspike/33_power_rail -> targeting_computer 6 false
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 5 false
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> voltage_spike 9 false
-hit bastion#0 insulated_core 6
-enemy siege_warden#1 railspike/33_power_rail -> insulated_core 6 false
-hit bastion#0 insulated_core 2
-hit bastion#0 insulated_core 2
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 4 false
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-turn 0 4
-state rng 4723448137780410197 | bastion h0 [smoke2] insulated_core:5[] grinder_maw:0D[] voltage_spike:15[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock3] field_medic_unit:33[] repair_drone_bay:60[]
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
+turn 0 2
+state rng 7952128146337717150 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:32[jam1] targeting_computer:21[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:32[shock1] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 6
 damaged patchwork#2 autocannon 6
 card bastion#0 voltage_spike/spike_setup
-turn 1 4
-passive siege_warden#1 capacitor_bank
+turn 1 2
 passive patchwork#2 field_medic_unit
+passive patchwork#2 repair_drone_bay
 enemy_turn
-hit bastion#0 insulated_core 0
-hit bastion#0 insulated_core 2
-hit bastion#0 insulated_core 3
-hit bastion#0 insulated_core 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> insulated_core 7 false
-hit bastion#0 voltage_spike 5
-enemy siege_warden#1 railspike/33_power_rail -> voltage_spike 5 false
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 4 false
-turn 0 5
-state rng -5124653243698715434 | bastion h1 [smoke2] insulated_core:1[] grinder_maw:0D[] voltage_spike:5[disabled1,jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock4] field_medic_unit:33[] repair_drone_bay:60[]
-turn 1 5
-passive siege_warden#1 capacitor_bank
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 insulated_core 1
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 1 true
-destroyed bastion#0 insulated_core
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-turn 0 6
-state rng -783384567762769084 | bastion h1 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:4[jam2] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock3] field_medic_unit:33[] repair_drone_bay:60[]
+enemy siege_warden#1 cluster_rockets/all_0ut_salvo -> insulated_core 0 false
+hit bastion#0 voltage_spike 0
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 0 false
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 5 false
+turn 0 3
+state rng 2874988421632511049 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:33[jam1] targeting_computer:16[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:44[shock2] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 7
 damaged patchwork#2 autocannon 7
 card bastion#0 voltage_spike/spike_setup
-turn 1 6
-passive siege_warden#1 capacitor_bank
+turn 1 3
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 voltage_spike 10
-damaged bastion#0 voltage_spike 10
+hit bastion#0 voltage_spike 0
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 3
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 7
+hit bastion#0 voltage_spike 3
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 6
+damaged bastion#0 voltage_spike 37
 destroyed bastion#0 voltage_spike
-card siege_warden#1 railspike/100_power_rail
+card siege_warden#1 cluster_rockets/all_0ut_salvo
 game_over 2
-state rng 4863581892774114122 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock5] field_medic_unit:33[] repair_drone_bay:60[]
-run fight node 9 scraps 37 rng 6800911785403100658 34f6e7807d6393b707a2636047840d5c
+state rng -7378843328634099437 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:0D[] targeting_computer:16[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[disabled2] overclock_shunt:33[] | patchwork h0 [] autocannon:45[shock4] field_medic_unit:33[] repair_drone_bay:60[]
+run fight node 9 scraps 37 rng 6800911785403100658 44d466bd2530fc5016066e425d5d0538
 == deep_recon smart seed 4
 run fight node 2 scraps 0 rng 4975997845959463655 10cce3f49e47df73b56011575de496de
 turn 0 1
@@ -13717,21 +13841,16 @@ hit needle_drone#1 fang_blade 31
 passive needle_drone#1 mirror_plating
 hit bastion#0 grinder_maw 5
 damaged needle_drone#1 fang_blade 31
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#1 fang_blade 9
-passive needle_drone#1 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#1 fang_blade 9
 game_over 1
-state rng 1438100215039009503 | bastion h9 [] insulated_core:0D[] grinder_maw:7[disabled2] voltage_spike:41[] targeting_computer:23[] | needle_drone h0 [] autocannon:0D[shock2] fang_blade:1[shock2] mirror_plating:60[]
-run reward node 20 scraps 195 rng -549511922880570748 c351f426b703bca6d18c6b7c9874b9a4
-run refit node -1 scraps 195 rng -549511922880570748 21846cd649bbb60f119c2582cb5ea453
-run map node -1 scraps 195 rng -549511922880570748 39777c7da6cab516f9097a5e71c6c732
-run shop node 23 scraps 195 rng 2755393299425952390 83009f57be82e172185105e2b4895a54
-run map node -1 scraps 195 rng 2755393299425952390 797962ca066de7e455e6214533c48979
-run event node 27 scraps 195 rng -758428099950409337 5e1351e90af1e89495ae9b9b0ff69df8
-run map node -1 scraps 195 rng -758428099950409337 afd6bfd77c71672e6e7b77dbce8125bf
-run fight node 30 scraps 195 rng -758428099950409337 08b7a555427958508c50e74d40fa71b9
+state rng 7798399290170394944 | bastion h6 [] insulated_core:0D[] grinder_maw:7[disabled2] voltage_spike:46[] targeting_computer:23[] | needle_drone h0 [] autocannon:0D[shock2] fang_blade:10[] mirror_plating:60[]
+run reward node 20 scraps 195 rng -549511922880570748 c55e61969f03648e8846a0027acf8cf6
+run refit node -1 scraps 195 rng -549511922880570748 7831c1bd0dfb7e2eca588d6ac3cbe0b4
+run map node -1 scraps 195 rng -549511922880570748 bf5dcc3a8cf044a3852391b021efc24a
+run shop node 23 scraps 195 rng 2755393299425952390 da32aaed52781337f7a8f2b4f51cc519
+run map node -1 scraps 195 rng 2755393299425952390 8c973e982177a8a58bdf37b9997d91c6
+run event node 27 scraps 195 rng -758428099950409337 1f81a24cc68a3d53dd4de735aea29d0d
+run map node -1 scraps 195 rng -758428099950409337 3ba2301a7de7313bd670a158eb56dc38
+run fight node 30 scraps 195 rng -758428099950409337 af9318ee4a37ffcb319496839144169c
 turn 0 1
 card bastion#0 grinder_maw/maul
 hit bulwark#2 flak_wall 10
@@ -13754,7 +13873,7 @@ enemy bulwark#2 rampart_protocol/fortify -> grinder_maw 0 false
 passive bulwark#2 rampart_protocol
 enemy bulwark#2 flak_wall/hunker -> grinder_maw 0 false
 turn 0 2
-state rng 2571543608881521481 | bastion h2 [] insulated_core:0D[] grinder_maw:7[coolant1,disabled1] voltage_spike:44[shock3,disabled1] targeting_computer:23[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect19] flak_wall:50[shock1] bulwark_frame:60[] rampart_protocol:53[]
+state rng 2571543608881521481 | bastion h2 [] insulated_core:0D[] grinder_maw:7[coolant1,disabled1] voltage_spike:49[shock3,disabled1] targeting_computer:23[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect19] flak_wall:50[shock1] bulwark_frame:60[] rampart_protocol:53[]
 turn 1 2
 enemy_turn
 hit bastion#0 voltage_spike 9
@@ -13768,7 +13887,7 @@ enemy bulwark#2 rampart_protocol/fortify -> voltage_spike 0 false
 passive bulwark#2 rampart_protocol
 enemy bulwark#2 flak_wall/brace -> targeting_computer 0 false
 turn 0 3
-state rng 2601028201525180993 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:27[shock2] targeting_computer:23[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect36] flak_wall:50[] bulwark_frame:60[] rampart_protocol:53[]
+state rng 2601028201525180993 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:32[shock2] targeting_computer:23[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect36] flak_wall:50[] bulwark_frame:60[] rampart_protocol:53[]
 card bastion#0 voltage_spike/spike_em
 hit bulwark#2 flak_wall 0
 damaged bulwark#2 flak_wall 0
@@ -13786,7 +13905,7 @@ enemy bulwark#2 rampart_protocol/fortify -> voltage_spike 0 false
 passive bulwark#2 rampart_protocol
 enemy bulwark#2 flak_wall/brace -> voltage_spike 0 false
 turn 0 4
-state rng 1246668760031834606 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:27[shock1,disabled1] targeting_computer:18[shock1] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect35] flak_wall:50[shock1] bulwark_frame:60[] rampart_protocol:53[]
+state rng 1246668760031834606 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:32[shock1,disabled1] targeting_computer:18[shock1] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect35] flak_wall:50[shock1] bulwark_frame:60[] rampart_protocol:53[]
 turn 1 4
 enemy_turn
 enemy relay_sentinel#1 munitions_splitter/ricochet_feed -> voltage_spike 0 false
@@ -13799,7 +13918,7 @@ enemy bulwark#2 rampart_protocol/fortify -> voltage_spike 0 false
 passive bulwark#2 rampart_protocol
 enemy bulwark#2 flak_wall/hunker -> voltage_spike 0 false
 turn 0 5
-state rng 1558018825923739742 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:17[shock4] targeting_computer:18[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect54] flak_wall:50[] bulwark_frame:60[] rampart_protocol:53[]
+state rng 1558018825923739742 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:22[shock4] targeting_computer:18[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect54] flak_wall:50[] bulwark_frame:60[] rampart_protocol:53[]
 card bastion#0 voltage_spike/spike_em
 hit bulwark#2 flak_wall 0
 damaged bulwark#2 flak_wall 0
@@ -13816,7 +13935,7 @@ enemy relay_sentinel#1 hv_rifle/shock_round -> targeting_computer 5 false
 enemy bulwark#2 rampart_protocol/rampart -> voltage_spike 0 false
 enemy bulwark#2 flak_wall/brace -> voltage_spike 0 false
 turn 0 6
-state rng -8478099323475894061 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:22[shock5] targeting_computer:13[shock1] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect32] flak_wall:50[shock1] bulwark_frame:60[] rampart_protocol:53[]
+state rng -8478099323475894061 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:27[shock5] targeting_computer:13[shock1] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect32] flak_wall:50[shock1] bulwark_frame:60[] rampart_protocol:53[]
 card bastion#0 voltage_spike/spike_em
 hit bulwark#2 flak_wall 0
 hit bastion#0 voltage_spike 4
@@ -13834,7 +13953,7 @@ enemy relay_sentinel#1 hv_rifle/shock_round -> voltage_spike 4 false
 enemy bulwark#2 rampart_protocol/rampart -> voltage_spike 0 false
 enemy bulwark#2 flak_wall/brace -> voltage_spike 0 false
 turn 0 7
-state rng -3002241411215090162 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:14[shock5] targeting_computer:13[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect21] flak_wall:50[shock2] bulwark_frame:60[] rampart_protocol:53[]
+state rng -3002241411215090162 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:19[shock5] targeting_computer:13[] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect21] flak_wall:50[shock2] bulwark_frame:60[] rampart_protocol:53[]
 card bastion#0 voltage_spike/spike_em
 hit bulwark#2 flak_wall 0
 hit bastion#0 voltage_spike 4
@@ -13853,17 +13972,19 @@ enemy bulwark#2 rampart_protocol/fortify -> voltage_spike 0 false
 passive bulwark#2 rampart_protocol
 enemy bulwark#2 flak_wall/brace -> voltage_spike 0 false
 turn 0 8
-state rng -6479179138615124890 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:5[shock4,disabled1] targeting_computer:14[shock1] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect27] flak_wall:50[shock3] bulwark_frame:60[] rampart_protocol:53[]
+state rng -6479179138615124890 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:10[shock4,disabled1] targeting_computer:14[shock1] | relay_sentinel h0 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect27] flak_wall:50[shock3] bulwark_frame:60[] rampart_protocol:53[]
 turn 1 8
 enemy_turn
 enemy relay_sentinel#1 munitions_splitter/split_feed -> voltage_spike 0 false
 hit bastion#0 voltage_spike 2
 hit bastion#0 voltage_spike 3
-enemy relay_sentinel#1 hv_rifle/shock_round -> voltage_spike 5 true
+enemy relay_sentinel#1 hv_rifle/shock_round -> voltage_spike 5 false
+hit bastion#0 voltage_spike 5
+enemy relay_sentinel#1 hv_rifle/lockout_round -> voltage_spike 5 true
 destroyed bastion#0 voltage_spike
 game_over 2
-state rng 1003541342735458408 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:0D[shock3] targeting_computer:14[] | relay_sentinel h3 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect27] flak_wall:50[shock3] bulwark_frame:60[] rampart_protocol:53[]
-run fight node 30 scraps 195 rng -758428099950409337 18689b3ea727495b4170749c7597d237
+state rng -2953704486484472601 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[coolant1] voltage_spike:0D[shock4] targeting_computer:14[] | relay_sentinel h7 [] voltage_spike:68[] hv_rifle:40[] coolant_flush:30[] munitions_splitter:33[] catalyst_injector:35[] | bulwark h0 [deflect27] flak_wall:50[shock3] bulwark_frame:60[] rampart_protocol:53[]
+run fight node 30 scraps 195 rng -758428099950409337 a1c4040c4f8bea19190a639c1affba79
 == deep_recon smart seed 5
 run fight node 3 scraps 0 rng 6065945114218255338 9f64b2bcd5e0e0b844a4ff0696814f5e
 turn 0 1
@@ -15351,127 +15472,64 @@ card bastion#0 grinder_maw/maul
 hit patchwork#2 autocannon 23
 damaged patchwork#2 autocannon 23
 card bastion#0 voltage_spike/spike_em
-hit patchwork#2 autocannon 7
-damaged patchwork#2 autocannon 7
-card bastion#0 voltage_spike/spike_setup
-turn 1 1
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-hit bastion#0 targeting_computer 33
-damaged bastion#0 targeting_computer 33
-destroyed bastion#0 targeting_computer
-card siege_warden#1 railspike/100_power_rail
-enemy_turn
-hit bastion#0 grinder_maw 5
-enemy siege_warden#1 railspike/33_power_rail -> grinder_maw 5 false
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> grinder_maw 11 false
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 5 false
-hit bastion#0 voltage_spike 2
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
-turn 0 2
-state rng -6197994416775466872 | bastion h0 [smoke2] insulated_core:15[] grinder_maw:5[disabled2] voltage_spike:27[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:33[shock1] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 voltage_spike/spike_em
-hit patchwork#2 autocannon 5
-damaged patchwork#2 autocannon 5
-card bastion#0 voltage_spike/spike_setup
-turn 1 2
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 voltage_spike 0
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 0 false
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 4 false
-turn 0 3
-state rng -2748673341765365027 | bastion h1 [] insulated_core:15[] grinder_maw:5[disabled1] voltage_spike:25[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock2] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 8
 damaged patchwork#2 autocannon 8
 card bastion#0 voltage_spike/spike_setup
-turn 1 3
-passive siege_warden#1 capacitor_bank
+turn 1 1
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 grinder_maw 11
-damaged bastion#0 grinder_maw 11
+hit bastion#0 grinder_maw 27
+damaged bastion#0 grinder_maw 27
 destroyed bastion#0 grinder_maw
 card siege_warden#1 railspike/100_power_rail
 enemy_turn
+hit bastion#0 targeting_computer 6
+enemy siege_warden#1 railspike/33_power_rail -> targeting_computer 6 false
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 5 false
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> voltage_spike 9 false
-hit bastion#0 insulated_core 6
-enemy siege_warden#1 railspike/33_power_rail -> insulated_core 6 false
-hit bastion#0 insulated_core 2
-hit bastion#0 insulated_core 2
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 4 false
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-turn 0 4
-state rng 4723448137780410197 | bastion h0 [smoke2] insulated_core:5[] grinder_maw:0D[] voltage_spike:15[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock3] field_medic_unit:33[] repair_drone_bay:60[]
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
+turn 0 2
+state rng 7952128146337717150 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:32[jam1] targeting_computer:21[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:32[shock1] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 6
 damaged patchwork#2 autocannon 6
 card bastion#0 voltage_spike/spike_setup
-turn 1 4
-passive siege_warden#1 capacitor_bank
+turn 1 2
 passive patchwork#2 field_medic_unit
+passive patchwork#2 repair_drone_bay
 enemy_turn
-hit bastion#0 insulated_core 0
-hit bastion#0 insulated_core 2
-hit bastion#0 insulated_core 3
-hit bastion#0 insulated_core 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> insulated_core 7 false
-hit bastion#0 voltage_spike 5
-enemy siege_warden#1 railspike/33_power_rail -> voltage_spike 5 false
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 4 false
-turn 0 5
-state rng -5124653243698715434 | bastion h1 [smoke2] insulated_core:1[] grinder_maw:0D[] voltage_spike:5[disabled1,jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock4] field_medic_unit:33[] repair_drone_bay:60[]
-turn 1 5
-passive siege_warden#1 capacitor_bank
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 insulated_core 1
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 1 true
-destroyed bastion#0 insulated_core
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-turn 0 6
-state rng -783384567762769084 | bastion h1 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:4[jam2] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock3] field_medic_unit:33[] repair_drone_bay:60[]
+enemy siege_warden#1 cluster_rockets/all_0ut_salvo -> insulated_core 0 false
+hit bastion#0 voltage_spike 0
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 0 false
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 5 false
+turn 0 3
+state rng 2874988421632511049 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:33[jam1] targeting_computer:16[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:44[shock2] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 7
 damaged patchwork#2 autocannon 7
 card bastion#0 voltage_spike/spike_setup
-turn 1 6
-passive siege_warden#1 capacitor_bank
+turn 1 3
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 voltage_spike 10
-damaged bastion#0 voltage_spike 10
+hit bastion#0 voltage_spike 0
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 3
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 7
+hit bastion#0 voltage_spike 3
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 6
+damaged bastion#0 voltage_spike 37
 destroyed bastion#0 voltage_spike
-card siege_warden#1 railspike/100_power_rail
+card siege_warden#1 cluster_rockets/all_0ut_salvo
 game_over 2
-state rng 4863581892774114122 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock5] field_medic_unit:33[] repair_drone_bay:60[]
-run fight node 9 scraps 37 rng 6800911785403100658 34f6e7807d6393b707a2636047840d5c
+state rng -7378843328634099437 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:0D[] targeting_computer:16[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[disabled2] overclock_shunt:33[] | patchwork h0 [] autocannon:45[shock4] field_medic_unit:33[] repair_drone_bay:60[]
+run fight node 9 scraps 37 rng 6800911785403100658 44d466bd2530fc5016066e425d5d0538
 == deep_recon focused seed 4
 run fight node 2 scraps 0 rng 4975997845959463655 10cce3f49e47df73b56011575de496de
 turn 0 1
@@ -17236,117 +17294,58 @@ card bastion#0 grinder_maw/maul
 hit patchwork#2 autocannon 23
 damaged patchwork#2 autocannon 23
 card bastion#0 voltage_spike/spike_em
-hit patchwork#2 repair_drone_bay 7
-damaged patchwork#2 repair_drone_bay 7
+hit patchwork#2 repair_drone_bay 8
+damaged patchwork#2 repair_drone_bay 8
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
-passive siege_warden#1 capacitor_bank
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 targeting_computer 33
-damaged bastion#0 targeting_computer 33
-destroyed bastion#0 targeting_computer
+hit bastion#0 voltage_spike 46
+damaged bastion#0 voltage_spike 46
 card siege_warden#1 railspike/100_power_rail
 enemy_turn
-hit bastion#0 voltage_spike 5
-enemy siege_warden#1 railspike/33_power_rail -> voltage_spike 5 false
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
+hit bastion#0 targeting_computer 6
+enemy siege_warden#1 railspike/33_power_rail -> targeting_computer 6 false
+hit bastion#0 targeting_computer 5
+hit bastion#0 targeting_computer 3
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 8 false
 hit bastion#0 voltage_spike 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> voltage_spike 11 false
-hit bastion#0 voltage_spike 5
-hit bastion#0 voltage_spike 4
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 9 false
-hit bastion#0 voltage_spike 3
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 3 false
-turn 0 2
-state rng -6197994416775466872 | bastion h0 [smoke2] insulated_core:23[] grinder_maw:47[disabled1] voltage_spike:14[disabled1,jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:40[] field_medic_unit:33[] repair_drone_bay:53[shock1]
-turn 1 2
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 voltage_spike 2
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
-hit bastion#0 voltage_spike 5
-hit bastion#0 voltage_spike 4
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 9 false
-turn 0 3
-state rng 4362463427359429295 | bastion h0 [smoke1] insulated_core:23[] grinder_maw:47[] voltage_spike:3[jam2] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 grinder_maw/maul
-hit siege_warden#1 plated_housing 13
-damaged siege_warden#1 plated_housing 13
-card bastion#0 voltage_spike/spike_em
-hit siege_warden#1 capacitor_bank 5
-damaged siege_warden#1 capacitor_bank 5
-card bastion#0 voltage_spike/spike_setup
-turn 1 3
-passive siege_warden#1 capacitor_bank
-hit bastion#0 voltage_spike 9
-damaged bastion#0 voltage_spike 9
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 true
 destroyed bastion#0 voltage_spike
-card siege_warden#1 railspike/100_power_rail
+turn 0 2
+state rng 7952128146337717150 | bastion h0 [] insulated_core:23[] grinder_maw:47[disabled1] voltage_spike:0D[] targeting_computer:19[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:40[] field_medic_unit:33[] repair_drone_bay:52[shock1]
+turn 1 2
+passive patchwork#2 field_medic_unit
+passive patchwork#2 repair_drone_bay
 enemy_turn
-hit bastion#0 insulated_core 5
-enemy siege_warden#1 railspike/33_power_rail -> insulated_core 5 false
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 2
-hit bastion#0 grinder_maw 2
-hit bastion#0 grinder_maw 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> grinder_maw 9 false
-hit bastion#0 insulated_core 5
-hit bastion#0 insulated_core 3
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 8 false
+enemy siege_warden#1 cluster_rockets/all_0ut_salvo -> insulated_core 0 false
 hit bastion#0 grinder_maw 3
 enemy patchwork#2 autocannon/suppressing_fire -> grinder_maw 3 false
-turn 0 4
-state rng 1352022882774141977 | bastion h0 [smoke2] insulated_core:10[] grinder_maw:35[disabled1,jam1] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:32[] cluster_rockets:50[] capacitor_bank:25[shock1] | patchwork h0 [] autocannon:45[] field_medic_unit:33[] repair_drone_bay:60[]
-turn 1 4
-passive siege_warden#1 capacitor_bank
-enemy_turn
-hit bastion#0 grinder_maw 7
-enemy siege_warden#1 railspike/33_power_rail -> grinder_maw 7 false
-hit bastion#0 grinder_maw 2
-hit bastion#0 grinder_maw 2
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> grinder_maw 10 false
-hit bastion#0 insulated_core 3
-enemy patchwork#2 autocannon/suppressing_fire -> insulated_core 3 false
-hit bastion#0 insulated_core 3
-hit bastion#0 insulated_core 4
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 7 true
-destroyed bastion#0 insulated_core
-turn 0 5
-state rng 7530672126516974244 | bastion h0 [smoke3] insulated_core:0D[jam1] grinder_maw:18[jam1] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:32[] cluster_rockets:50[] capacitor_bank:25[] | patchwork h0 [] autocannon:45[] field_medic_unit:33[] repair_drone_bay:60[]
+hit bastion#0 targeting_computer 5
+hit bastion#0 targeting_computer 5
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 10 false
+turn 0 3
+state rng -301172381416224110 | bastion h0 [] insulated_core:23[] grinder_maw:44[jam1] voltage_spike:0D[] targeting_computer:9[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:45[] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 grinder_maw/maul
-hit patchwork#2 field_medic_unit 22
-damaged patchwork#2 field_medic_unit 22
-turn 1 5
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 repair_drone_bay
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> grinder_maw 0 false
-hit bastion#0 grinder_maw 5
+hit siege_warden#1 plated_housing 20
+damaged siege_warden#1 plated_housing 20
+turn 1 3
+hit bastion#0 grinder_maw 6
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 6
 hit bastion#0 grinder_maw 3
-enemy patchwork#2 autocannon/tracer_burst -> grinder_maw 8 false
-hit bastion#0 grinder_maw 2
-enemy patchwork#2 autocannon/suppressing_fire -> grinder_maw 2 false
-turn 0 6
-state rng -783384567762769084 | bastion h2 [] insulated_core:0D[jam1] grinder_maw:8[disabled1,shock1,jam1] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:32[] cluster_rockets:50[] capacitor_bank:25[] | patchwork h0 [] autocannon:45[] field_medic_unit:23[] repair_drone_bay:60[]
-turn 1 6
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 repair_drone_bay
-hit bastion#0 grinder_maw 8
-damaged bastion#0 grinder_maw 8
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 7
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 3
+damaged bastion#0 grinder_maw 44
 destroyed bastion#0 grinder_maw
-card siege_warden#1 railspike/100_power_rail
+card siege_warden#1 cluster_rockets/all_0ut_salvo
 game_over 2
-state rng -7123360674632853961 | bastion h0 [] insulated_core:0D[jam1] grinder_maw:0D[jam1] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:32[] cluster_rockets:50[] capacitor_bank:25[] | patchwork h0 [] autocannon:45[] field_medic_unit:33[] repair_drone_bay:60[]
-run fight node 9 scraps 37 rng 6800911785403100658 ac14afbf3073b12fce183bc1dde49ff5
+state rng -7378843328634099437 | bastion h0 [] insulated_core:23[] grinder_maw:0D[disabled1] voltage_spike:0D[] targeting_computer:9[] | siege_warden h0 [] railspike:53[] plated_housing:25[] cluster_rockets:50[disabled2] overclock_shunt:33[] | patchwork h0 [] autocannon:45[] field_medic_unit:33[] repair_drone_bay:60[]
+run fight node 9 scraps 37 rng 6800911785403100658 8ae1029a4a17c30c46c14bad7d346492
 == deep_recon casual seed 4
 run fight node 2 scraps 0 rng 4975997845959463655 10cce3f49e47df73b56011575de496de
 turn 0 1
@@ -18337,24 +18336,28 @@ run map node -1 scraps 138 rng 5831197588259767362 4b7b1e636ed23886ef65cbb7e6574
 run fight node 12 scraps 138 rng 5831197588259767362 54468484df4153d44ee6e9f45a691e52
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit ghostnode#1 flare_array 22
-damaged ghostnode#1 flare_array 22
+hit needle_drone#2 autocannon 22
+passive needle_drone#2 mirror_plating
+hit bastion#0 grinder_maw 5
+damaged needle_drone#2 autocannon 22
 card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 5
-damaged ghostnode#1 flare_array 5
+hit needle_drone#2 autocannon 5
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 autocannon 5
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 enemy_turn
 enemy ghostnode#1 flare_array/eject_flares -> targeting_computer 0 false
 enemy ghostnode#1 flare_array/heat_eject -> targeting_computer 0 false
 hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 3
 passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 5 false
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 3 false
 hit bastion#0 voltage_spike 10
 enemy needle_drone#2 fang_blade/embed -> voltage_spike 10 false
 turn 0 2
-state rng -3472823092971707508 | bastion h0 [] insulated_core:8[] grinder_maw:70[disabled1] voltage_spike:58[disabled1] targeting_computer:33[] | ghostnode h0 [absorb10] flare_array:46[shock1] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -3472823092971707508 | bastion h0 [] insulated_core:8[] grinder_maw:67[disabled1] voltage_spike:53[disabled1] targeting_computer:33[] | ghostnode h0 [absorb10] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:18[shock1] fang_blade:48[] mirror_plating:60[]
 turn 1 2
 enemy_turn
 enemy ghostnode#1 flare_array/decoy_flares -> voltage_spike 0 false
@@ -18365,222 +18368,433 @@ hit bastion#0 targeting_computer 4
 hit bastion#0 targeting_computer 4
 enemy needle_drone#2 fang_blade/jab_jab_jab -> targeting_computer 19 false
 turn 0 3
-state rng 6262163368877280000 | bastion h0 [] insulated_core:8[] grinder_maw:70[] voltage_spike:58[] targeting_computer:14[] | ghostnode h0 [] flare_array:46[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 6262163368877280000 | bastion h0 [] insulated_core:8[] grinder_maw:67[] voltage_spike:53[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:18[] fang_blade:48[] mirror_plating:60[]
 card bastion#0 grinder_maw/maul
-hit ghostnode#1 exhaust_fans 20
-damaged ghostnode#1 exhaust_fans 20
+hit needle_drone#2 autocannon 18
+passive needle_drone#2 mirror_plating
+hit bastion#0 grinder_maw 5
+damaged needle_drone#2 autocannon 18
+destroyed needle_drone#2 autocannon
 card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 7
-damaged ghostnode#1 flare_array 7
+hit needle_drone#2 fang_blade 6
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 fang_blade 6
 card bastion#0 voltage_spike/spike_setup
 turn 1 3
 enemy_turn
-enemy ghostnode#1 scatter_link/ghost_signal -> insulated_core 0 false
+enemy ghostnode#1 scatter_link/ghost_signal -> voltage_spike 0 false
 enemy ghostnode#1 flare_array/decoy_flares -> voltage_spike 0 false
 hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 4
-passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 4 false
-hit bastion#0 voltage_spike 9
-enemy needle_drone#2 fang_blade/embed -> voltage_spike 9 false
+enemy needle_drone#2 fang_blade/embed -> voltage_spike 0 false
 turn 0 4
-state rng 1679384739916156418 | bastion h0 [] insulated_core:8[] grinder_maw:70[disabled1] voltage_spike:50[disabled1] targeting_computer:14[] | ghostnode h0 [] flare_array:39[shock1] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -2304785186484235211 | bastion h0 [] insulated_core:8[] grinder_maw:62[disabled1] voltage_spike:52[disabled1] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:42[shock1] mirror_plating:60[]
 turn 1 4
 enemy_turn
-enemy ghostnode#1 flare_array/eject_flares -> targeting_computer 0 false
-enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
-hit bastion#0 targeting_computer 5
-hit bastion#0 targeting_computer 4
-hit bastion#0 targeting_computer 4
-hit bastion#0 targeting_computer 1
-enemy needle_drone#2 fang_blade/jab_jab_jab -> targeting_computer 14 true
-destroyed bastion#0 targeting_computer
+enemy ghostnode#1 scatter_link/ghost_signal -> insulated_core 0 false
+enemy ghostnode#1 flare_array/decoy_flares -> targeting_computer 0 false
+hit bastion#0 grinder_maw 2
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 4
+enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 12 false
 turn 0 5
-state rng -4632224080691086072 | bastion h0 [] insulated_core:8[] grinder_maw:70[] voltage_spike:50[] targeting_computer:0D[] | ghostnode h0 [absorb10] flare_array:39[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 1022240171994938853 | bastion h0 [] insulated_core:8[] grinder_maw:50[] voltage_spike:52[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:42[] mirror_plating:60[]
 card bastion#0 grinder_maw/maul
-hit ghostnode#1 flare_array 11
-damaged ghostnode#1 flare_array 11
-card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 6
-damaged ghostnode#1 flare_array 6
-card bastion#0 voltage_spike/spike_setup
-turn 1 5
-enemy_turn
-enemy ghostnode#1 flare_array/eject_flares -> voltage_spike 0 false
-enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
-hit bastion#0 voltage_spike 0
-enemy needle_drone#2 fang_blade/twist -> voltage_spike 0 false
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 6 false
-turn 0 6
-state rng 5181128702556376388 | bastion h0 [] insulated_core:8[] grinder_maw:70[disabled1] voltage_spike:47[] targeting_computer:0D[] | ghostnode h0 [absorb10] flare_array:32[shock1] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 0
-damaged ghostnode#1 flare_array 0
-card bastion#0 voltage_spike/spike_setup
-turn 1 6
-enemy_turn
-enemy ghostnode#1 flare_array/eject_flares -> insulated_core 0 false
-enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
-hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
-hit bastion#0 grinder_maw 6
-enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 15 false
-turn 0 7
-state rng 3292277742309696732 | bastion h0 [] insulated_core:8[] grinder_maw:60[] voltage_spike:47[] targeting_computer:0D[] | ghostnode h0 [absorb10] flare_array:37[shock2] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 grinder_maw/maul
-hit ghostnode#1 flare_array 24
-damaged ghostnode#1 flare_array 24
-card bastion#0 voltage_spike/spike_em
-hit ghostnode#1 flare_array 10
-damaged ghostnode#1 flare_array 10
-card bastion#0 voltage_spike/spike_setup
-turn 1 7
-enemy_turn
-hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 5
-passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 5 false
-hit bastion#0 voltage_spike 4
-enemy needle_drone#2 fang_blade/twist -> voltage_spike 4 false
-turn 0 8
-state rng -8677276333745533981 | bastion h0 [] insulated_core:8[] grinder_maw:60[disabled1] voltage_spike:43[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[shock3] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 autocannon 8
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 autocannon 8
-card bastion#0 voltage_spike/spike_setup
-turn 1 8
-enemy_turn
-hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 4
-enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 16 false
-turn 0 9
-state rng 5023373098560352073 | bastion h0 [] insulated_core:8[] grinder_maw:50[] voltage_spike:38[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[shock2] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:37[shock1] fang_blade:48[] mirror_plating:60[]
-card bastion#0 grinder_maw/maul
-hit needle_drone#2 autocannon 34
+hit needle_drone#2 fang_blade 23
 passive needle_drone#2 mirror_plating
 hit bastion#0 grinder_maw 5
-damaged needle_drone#2 autocannon 34
-card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 autocannon 3
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 autocannon 3
-destroyed needle_drone#2 autocannon
-card bastion#0 voltage_spike/spike_setup
-turn 1 9
-enemy_turn
-hit bastion#0 voltage_spike 0
-enemy needle_drone#2 fang_blade/twist -> voltage_spike 0 false
-hit bastion#0 insulated_core 8
-enemy needle_drone#2 fang_blade/embed -> insulated_core 8 true
-destroyed bastion#0 insulated_core
-turn 0 10
-state rng -2275498063073460007 | bastion h0 [] insulated_core:0D[] grinder_maw:45[disabled1] voltage_spike:36[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[shock1] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:48[] mirror_plating:60[]
+damaged needle_drone#2 fang_blade 23
 card bastion#0 voltage_spike/spike_em
 hit needle_drone#2 fang_blade 5
 passive needle_drone#2 mirror_plating
 hit bastion#0 voltage_spike 5
 damaged needle_drone#2 fang_blade 5
 card bastion#0 voltage_spike/spike_setup
+turn 1 5
+enemy_turn
+enemy ghostnode#1 flare_array/decoy_flares -> grinder_maw 0 false
+enemy ghostnode#1 scatter_link/ghost_signal -> grinder_maw 0 false
+turn 0 6
+state rng -2288733287719356677 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:30[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[shock1] mirror_plating:60[]
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 scatter_link 9
+damaged ghostnode#1 scatter_link 9
+card bastion#0 voltage_spike/spike_setup
+turn 1 6
+enemy_turn
+enemy ghostnode#1 scatter_link/ghost_signal -> voltage_spike 0 false
+enemy ghostnode#1 flare_array/decoy_flares -> insulated_core 0 false
+turn 0 7
+state rng -4584833348226162570 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[] scatter_link:21[shock1] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit ghostnode#1 scatter_link 20
+damaged ghostnode#1 scatter_link 20
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 7
+damaged ghostnode#1 flare_array 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 7
+enemy_turn
+enemy ghostnode#1 flare_array/eject_flares -> insulated_core 0 false
+enemy ghostnode#1 flare_array/heat_eject -> grinder_maw 0 false
+turn 0 8
+state rng 3092276147784940054 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [absorb10] flare_array:66[shock1] scatter_link:1[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 0
+damaged ghostnode#1 flare_array 0
+card bastion#0 voltage_spike/spike_setup
+turn 1 8
+enemy_turn
+enemy ghostnode#1 flare_array/decoy_flares -> targeting_computer 0 false
+enemy ghostnode#1 scatter_link/ghost_signal -> voltage_spike 0 false
+turn 0 9
+state rng 5701309831700720595 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:73[shock2] scatter_link:1[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit ghostnode#1 scatter_link 1
+damaged ghostnode#1 scatter_link 1
+destroyed ghostnode#1 scatter_link
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 7
+damaged ghostnode#1 flare_array 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 9
+enemy_turn
+enemy ghostnode#1 flare_array/eject_flares -> insulated_core 0 false
+enemy ghostnode#1 flare_array/heat_eject -> insulated_core 0 false
+turn 0 10
+state rng 9137505298617359298 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [absorb10] flare_array:66[shock3] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 voltage_spike/spike_em
+hit ghostnode#1 flare_array 0
+damaged ghostnode#1 flare_array 0
+card bastion#0 voltage_spike/spike_setup
 turn 1 10
 enemy_turn
-hit bastion#0 grinder_maw 0
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 4
-enemy needle_drone#2 fang_blade/jab_jab_jab -> grinder_maw 10 false
+enemy ghostnode#1 flare_array/eject_flares -> targeting_computer 0 false
+enemy ghostnode#1 flare_array/heat_eject -> targeting_computer 0 false
 turn 0 11
-state rng 1912027868236302790 | bastion h0 [] insulated_core:0D[] grinder_maw:38[] voltage_spike:31[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:43[shock1] mirror_plating:60[]
+state rng -5216495992735137240 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [absorb10] flare_array:73[shock4] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
 card bastion#0 grinder_maw/maul
-hit needle_drone#2 fang_blade 27
-passive needle_drone#2 mirror_plating
-hit bastion#0 grinder_maw 5
-damaged needle_drone#2 fang_blade 27
+hit ghostnode#1 flare_array 21
+damaged ghostnode#1 flare_array 21
 card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 fang_blade 12
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 fang_blade 12
+hit ghostnode#1 flare_array 9
+damaged ghostnode#1 flare_array 9
 card bastion#0 voltage_spike/spike_setup
 turn 1 11
 enemy_turn
-hit bastion#0 grinder_maw 0
-enemy needle_drone#2 fang_blade/twist -> grinder_maw 0 false
-hit bastion#0 grinder_maw 5
-enemy needle_drone#2 fang_blade/embed -> grinder_maw 5 false
+enemy ghostnode#1 flare_array/decoy_flares -> targeting_computer 0 false
+enemy ghostnode#1 flare_array/heat_eject -> insulated_core 0 false
 turn 0 12
-state rng -7583457821892935530 | bastion h0 [] insulated_core:0D[] grinder_maw:31[disabled3] voltage_spike:26[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:4[shock2] mirror_plating:60[]
+state rng 2712993755747930011 | bastion h0 [] insulated_core:8[] grinder_maw:45[disabled1] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:43[shock5] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
 card bastion#0 voltage_spike/spike_em
-hit needle_drone#2 fang_blade 4
-passive needle_drone#2 mirror_plating
-hit bastion#0 voltage_spike 5
-damaged needle_drone#2 fang_blade 4
-destroyed needle_drone#2 fang_blade
+hit ghostnode#1 flare_array 8
+damaged ghostnode#1 flare_array 8
+card bastion#0 voltage_spike/spike_setup
+turn 1 12
+enemy_turn
+enemy ghostnode#1 flare_array/decoy_flares -> voltage_spike 0 false
+enemy ghostnode#1 flare_array/heat_eject -> voltage_spike 0 false
+turn 0 13
+state rng 5345661926101626873 | bastion h0 [] insulated_core:8[] grinder_maw:45[] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:35[shock6] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit ghostnode#1 flare_array 31
+damaged ghostnode#1 flare_array 31
 game_over 1
-state rng -3911187133770397955 | bastion h3 [] insulated_core:0D[] grinder_maw:31[disabled3] voltage_spike:21[] targeting_computer:0D[] | ghostnode h0 [] flare_array:13[] scatter_link:30[] exhaust_fans:8[] | needle_drone h0 [] autocannon:0D[shock1] fang_blade:0D[shock2] mirror_plating:60[]
-run reward node 12 scraps 185 rng 7539769082643828110 1e1a5d9ee435e3ff36424fe1d7c82659
-run map node -1 scraps 220 rng 7539769082643828110 5557f70c4af8ef4515cffbc06964b73b
-run fight node 16 scraps 220 rng 7539769082643828110 4353eb87e79140dc4d6b1fda0fa42089
+state rng 5417773549548402788 | bastion h6 [] insulated_core:8[] grinder_maw:45[disabled2] voltage_spike:47[] targeting_computer:14[] | ghostnode h0 [] flare_array:4[shock6] scatter_link:0D[] exhaust_fans:28[] | needle_drone h0 [] autocannon:0D[] fang_blade:14[] mirror_plating:60[]
+run reward node 12 scraps 185 rng 7539769082643828110 6d6c8e802c44b93f6a1ec31491d276ad
+run map node -1 scraps 220 rng 7539769082643828110 f0f7174c277263e490b1b6824028b1f8
+run fight node 16 scraps 220 rng 7539769082643828110 4428ae24ded071f5d4234f324bb6abba
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit gnat#2 ricochet_pistols 21
-damaged gnat#2 ricochet_pistols 21
+hit gnat#2 ricochet_pistols 18
+damaged gnat#2 ricochet_pistols 18
 card bastion#0 voltage_spike/spike_em
-hit gnat#2 ricochet_pistols 5
-damaged gnat#2 ricochet_pistols 5
+hit gnat#2 ricochet_pistols 6
+damaged gnat#2 ricochet_pistols 6
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 passive coldline#1 coolant_loop
 enemy_turn
-enemy coldline#1 feedback_loop/feedback -> grinder_maw 0 false
-hit bastion#0 voltage_spike 7
-enemy coldline#1 thermal_spike_rifle/overheat_round -> voltage_spike 7 false
-hit bastion#0 voltage_spike 5
-enemy coldline#1 thermal_spike_rifle/cool_shot -> voltage_spike 5 false
+enemy coldline#1 feedback_loop/feedback -> insulated_core 0 false
+hit bastion#0 grinder_maw 6
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 6 false
+hit bastion#0 grinder_maw 5
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 5 false
 passive gnat#2 afterburner
-hit bastion#0 voltage_spike 6
 hit bastion#0 grinder_maw 6
 hit bastion#0 voltage_spike 4
-hit bastion#0 grinder_maw 6
-enemy gnat#2 ricochet_pistols/bank_shot -> voltage_spike 10 false
-hit bastion#0 grinder_maw 3
 hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 4
+hit bastion#0 voltage_spike 6
+passive bastion#0 insulated_core
+enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 10 false
 hit bastion#0 grinder_maw 3
-enemy gnat#2 ricochet_pistols/trick_shot -> grinder_maw 14 false
+hit bastion#0 insulated_core 3
+hit bastion#0 voltage_spike 4
+enemy gnat#2 ricochet_pistols/ricochet -> targeting_computer 10 false
 overheat gnat#2 13
 turn 0 2
-state rng 3799302721858025327 | bastion h3 [] insulated_core:0D[] grinder_maw:5[disabled1] voltage_spike:5[shock1] targeting_computer:0D[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:26[shock1] afterburner:28[]
+state rng -7761491497372929803 | bastion h3 [] insulated_core:5[] grinder_maw:27[disabled1] voltage_spike:33[] targeting_computer:14[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:28[shock1] afterburner:28[]
 card bastion#0 voltage_spike/spike_em
-hit gnat#2 ricochet_pistols 4
-damaged gnat#2 ricochet_pistols 4
+hit gnat#2 ricochet_pistols 5
+damaged gnat#2 ricochet_pistols 5
 card bastion#0 voltage_spike/spike_setup
 turn 1 2
 passive coldline#1 coolant_loop
 enemy_turn
-hit bastion#0 voltage_spike 0
-enemy coldline#1 thermal_spike_rifle/cold_snap -> voltage_spike 0 false
-hit bastion#0 voltage_spike 5
-enemy coldline#1 thermal_spike_rifle/cool_shot -> voltage_spike 5 false
+enemy coldline#1 feedback_loop/feedback -> insulated_core 0 false
+hit bastion#0 grinder_maw 5
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 5 false
+hit bastion#0 grinder_maw 5
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 5 false
 passive gnat#2 afterburner
-hit bastion#0 voltage_spike 4
 hit bastion#0 grinder_maw 4
+hit bastion#0 targeting_computer 6
+hit bastion#0 grinder_maw 6
+hit bastion#0 targeting_computer 4
+enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 10 false
+hit bastion#0 voltage_spike 3
+hit bastion#0 insulated_core 3
+hit bastion#0 insulated_core 2
+enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 8 true
+destroyed bastion#0 insulated_core
+overheat gnat#2 13
+turn 0 3
+state rng -421840731378647849 | bastion h3 [] insulated_core:0D[] grinder_maw:13[] voltage_spike:30[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:16[shock2] afterburner:22[]
+card bastion#0 grinder_maw/maul
+hit gnat#2 ricochet_pistols 16
+damaged gnat#2 ricochet_pistols 16
+destroyed gnat#2 ricochet_pistols
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 7
+damaged coldline#1 thermal_spike_rifle 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 3
+passive coldline#1 coolant_loop
+enemy_turn
+enemy coldline#1 feedback_loop/feedback -> grinder_maw 0 false
+hit bastion#0 grinder_maw 2
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 2 false
 hit bastion#0 voltage_spike 2
-hit bastion#0 grinder_maw 1
+enemy coldline#1 thermal_spike_rifle/cool_shot -> voltage_spike 2 false
+turn 0 4
+state rng -1017032530708490777 | bastion h3 [] insulated_core:0D[] grinder_maw:17[disabled1] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:53[shock1] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 7
+damaged coldline#1 thermal_spike_rifle 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 4
+passive coldline#1 coolant_loop
+enemy_turn
+hit bastion#0 grinder_maw 0
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 0 false
+enemy coldline#1 feedback_loop/feedback_field -> grinder_maw 0 false
+turn 0 5
+state rng 1058192644514718223 | bastion h0 [] insulated_core:0D[] grinder_maw:20[] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:46[shock2] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 grinder_maw/maul
+hit coldline#1 thermal_spike_rifle 21
+passive coldline#1 feedback_loop
+damaged coldline#1 thermal_spike_rifle 21
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 8
+passive coldline#1 feedback_loop
+damaged coldline#1 thermal_spike_rifle 8
+turn 1 5
+passive coldline#1 coolant_loop
+enemy_turn
+enemy coldline#1 feedback_loop/feedback -> grinder_maw 0 false
+hit bastion#0 grinder_maw 7
+enemy coldline#1 thermal_spike_rifle/overheat_round -> grinder_maw 7 false
+hit bastion#0 grinder_maw 3
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 3 false
+turn 0 6
+state rng 7120209546808562854 | bastion h3 [] insulated_core:0D[] grinder_maw:10[disabled1] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:17[shock3] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 voltage_spike/spike_em
+hit coldline#1 thermal_spike_rifle 7
+damaged coldline#1 thermal_spike_rifle 7
+card bastion#0 voltage_spike/spike_setup
+turn 1 6
+passive coldline#1 coolant_loop
+enemy_turn
+hit bastion#0 grinder_maw 0
+enemy coldline#1 thermal_spike_rifle/cool_shot -> grinder_maw 0 false
+enemy coldline#1 feedback_loop/feedback_field -> grinder_maw 0 false
+turn 0 7
+state rng 8505216820587864135 | bastion h0 [] insulated_core:0D[] grinder_maw:13[] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:10[shock4] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+card bastion#0 grinder_maw/maul
+hit coldline#1 thermal_spike_rifle 10
+passive coldline#1 feedback_loop
+damaged coldline#1 thermal_spike_rifle 10
+destroyed coldline#1 thermal_spike_rifle
+game_over 1
+state rng -4703061991233165286 | bastion h8 [] insulated_core:0D[] grinder_maw:13[disabled2] voltage_spike:28[] targeting_computer:4[] | coldline h0 [] thermal_spike_rifle:0D[shock4] coolant_loop:33[] feedback_loop:45[] | gnat h0 [] ricochet_pistols:0D[shock2] afterburner:22[]
+run reward node 16 scraps 264 rng 383663277569967175 d8a9abf3bb90747492d9d5ff1bd71e06
+run map node -1 scraps 284 rng 383663277569967175 8b8f3ffaa6350c8f9dc6285fd56ee757
+run repair node 20 scraps 284 rng 383663277569967175 acda641416cc89abc337a41343ac7ab8
+run refit node -1 scraps 284 rng 383663277569967175 34b22512b4fd6c67fe86c8de84f34694
+run map node -1 scraps 284 rng 383663277569967175 b77bc797061e5d8d90efdb6769aee91f
+run fight node 23 scraps 284 rng 383663277569967175 59cae377b86fcf360588f144ed6364fd
+turn 0 1
+card bastion#0 laser_drive/rainbow_rain
+hit firewall#1 voltage_spike 7
+hit firewall#1 voltage_spike 7
+hit firewall#1 voltage_spike 7
+hit firewall#1 chain_relay 4
+hit firewall#1 voltage_spike 4
+hit firewall#1 voltage_spike 4
+damaged firewall#1 voltage_spike 33
+card bastion#0 grinder_maw/maul
+hit firewall#1 voltage_spike 27
+damaged firewall#1 voltage_spike 27
+turn 1 1
+enemy_turn
+enemy firewall#1 voltage_spike/static_field -> grinder_maw 0 false
+enemy firewall#1 voltage_spike/spike_setup -> grinder_maw 0 false
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 25
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 25 false
+enemy hothead#2 heat_lance/heat_dump -> laser_drive 0 false
+turn 0 2
+state rng 2851236034194867821 | bastion h0 [] grinder_maw:50[disabled1] voltage_spike:41[] targeting_computer:4[] laser_drive:55[] | firewall h0 [absorb5] voltage_spike:12[] chain_relay:34[] insulated_core:23[] | hothead h0 [] heat_lance:63[] thermal_core:33[] afterburner:33[]
+card bastion#0 laser_drive/rainbow_rain
+hit firewall#1 chain_relay 0
+hit firewall#1 voltage_spike 4
+hit firewall#1 voltage_spike 4
+hit firewall#1 insulated_core 4
+hit firewall#1 insulated_core 3
+hit firewall#1 insulated_core 5
+passive firewall#1 voltage_spike
+damaged firewall#1 voltage_spike 20
+card bastion#0 laser_drive/optical_pinpoint
+hit firewall#1 voltage_spike 4
+damaged firewall#1 voltage_spike 4
+destroyed firewall#1 voltage_spike
+turn 1 2
+enemy_turn
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 22
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 22 false
+hit bastion#0 grinder_maw 17
+enemy hothead#2 heat_lance/searing_line -> grinder_maw 17 false
+overheat hothead#2 19
+turn 0 3
+state rng -5524309563098973343 | bastion h0 [] grinder_maw:11[] voltage_spike:41[] targeting_computer:4[] laser_drive:55[] | firewall h0 [] voltage_spike:0D[] chain_relay:37[] insulated_core:11[] | hothead h0 [] heat_lance:58[] thermal_core:25[] afterburner:27[]
+card bastion#0 laser_drive/rainbow_rain
+hit hothead#2 thermal_core 7
+hit hothead#2 thermal_core 6
+hit hothead#2 heat_lance 4
+hit hothead#2 afterburner 5
+hit hothead#2 heat_lance 3
+hit hothead#2 thermal_core 6
+damaged hothead#2 heat_lance 31
+card bastion#0 grinder_maw/maul
+hit hothead#2 heat_lance 20
+damaged hothead#2 heat_lance 20
+turn 1 3
+enemy_turn
+passive hothead#2 afterburner
+hit bastion#0 grinder_maw 11
+enemy hothead#2 heat_lance/redline_burst -> grinder_maw 11 true
 destroyed bastion#0 grinder_maw
-enemy gnat#2 ricochet_pistols/bank_shot -> voltage_spike 6 true
+enemy hothead#2 heat_lance/heat_dump -> voltage_spike 0 false
+turn 0 4
+state rng 5241312951678401019 | bastion h0 [] grinder_maw:0D[disabled1] voltage_spike:41[] targeting_computer:4[] laser_drive:55[] | firewall h0 [] voltage_spike:0D[] chain_relay:37[] insulated_core:11[] | hothead h0 [] heat_lance:31[] thermal_core:6[] afterburner:22[]
+card bastion#0 laser_drive/rainbow_rain
+hit hothead#2 heat_lance 4
+hit hothead#2 thermal_core 3
+hit hothead#2 thermal_core 3
+destroyed hothead#2 thermal_core
+hit hothead#2 heat_lance 7
+hit hothead#2 heat_lance 7
+hit hothead#2 heat_lance 6
+damaged hothead#2 heat_lance 30
+game_over 1
+state rng -9006692509850257881 | bastion h7 [] grinder_maw:0D[disabled1] voltage_spike:41[] targeting_computer:4[] laser_drive:55[] | firewall h0 [] voltage_spike:0D[] chain_relay:37[] insulated_core:11[] | hothead h0 [] heat_lance:7[] thermal_core:0D[] afterburner:22[]
+run reward node 23 scraps 331 rng 3369677721125544643 4edab4a781f41bb80dc5fd5ff75b7db0
+run map node -1 scraps 331 rng 3369677721125544643 ba46dbd5a574dfa2a2a299f81548834e
+run shop node 26 scraps 331 rng 4905775730460917405 737ad10f8fd1e65bca83913162600a72
+run map node -1 scraps 331 rng 4905775730460917405 74b83d136c866af8235a408ad5b7de57
+run fight node 30 scraps 331 rng 4905775730460917405 8aeceb53f2ef1847f5c0076462c7ad51
+turn 0 1
+card bastion#0 laser_drive/rainbow_rain
+hit needle_drone#2 fang_blade 4
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+hit needle_drone#2 autocannon 4
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+hit needle_drone#2 mirror_plating 3
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+hit needle_drone#2 mirror_plating 4
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+hit needle_drone#2 mirror_plating 5
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+hit needle_drone#2 fang_blade 3
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+damaged needle_drone#2 autocannon 23
+card bastion#0 laser_drive/optical_pinpoint
+hit needle_drone#2 autocannon 20
+passive needle_drone#2 mirror_plating
+hit bastion#0 laser_drive 5
+damaged needle_drone#2 autocannon 20
+turn 1 1
+enemy_turn
+hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 2
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 7
+enemy scrap_warden#1 scatter_shot/blast_em -> voltage_spike 20 false
+hit bastion#0 laser_drive 8
+enemy scrap_warden#1 scatter_shot/pick_off -> laser_drive 8 false
+hit bastion#0 voltage_spike 8
+enemy needle_drone#2 fang_blade/embed -> voltage_spike 8 false
+turn 0 2
+state rng 8570990097468773535 | bastion h0 [] grinder_maw:0D[] voltage_spike:13[disabled1] targeting_computer:4[] laser_drive:12[] | scrap_warden h0 [] scatter_shot:58[] overclock_shunt:33[] redirect_spike:40[] | needle_drone h0 [] autocannon:21[] fang_blade:41[] mirror_plating:48[]
+card bastion#0 laser_drive/rainbow_rain
+hit scrap_warden#1 redirect_spike 4
+passive scrap_warden#1 redirect_spike
+hit scrap_warden#1 redirect_spike 5
+passive scrap_warden#1 redirect_spike
+hit scrap_warden#1 redirect_spike 4
+passive scrap_warden#1 redirect_spike
+hit scrap_warden#1 redirect_spike 3
+passive scrap_warden#1 redirect_spike
+hit scrap_warden#1 redirect_spike 4
+passive scrap_warden#1 redirect_spike
+hit scrap_warden#1 redirect_spike 3
+passive scrap_warden#1 redirect_spike
+damaged needle_drone#2 autocannon 23
+card bastion#0 laser_drive/optical_pinpoint
+hit scrap_warden#1 redirect_spike 17
+passive scrap_warden#1 redirect_spike
+destroyed scrap_warden#1 redirect_spike
+damaged needle_drone#2 autocannon 17
+turn 1 2
+enemy_turn
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 1
+enemy scrap_warden#1 scatter_shot/blast_em -> voltage_spike 13 true
 destroyed bastion#0 voltage_spike
+hit bastion#0 targeting_computer 4
+enemy scrap_warden#1 scatter_shot/pick_off -> targeting_computer 4 true
+destroyed bastion#0 targeting_computer
+hit bastion#0 laser_drive 11
+enemy needle_drone#2 fang_blade/embed -> laser_drive 11 false
+turn 0 3
+state rng 472012975473817744 | bastion h0 [] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] laser_drive:1[disabled1] | scrap_warden h0 [] scatter_shot:58[] overclock_shunt:33[] redirect_spike:0D[] | needle_drone h0 [] autocannon:21[] fang_blade:41[] mirror_plating:48[]
+turn 1 3
+enemy_turn
+hit bastion#0 laser_drive 1
+enemy scrap_warden#1 scatter_shot/empty_clip -> laser_drive 1 true
+destroyed bastion#0 laser_drive
 game_over 2
-state rng 6705535102208012938 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[freeze1] targeting_computer:0D[] | coldline h0 [] thermal_spike_rifle:60[] coolant_loop:33[] feedback_loop:45[] | gnat h4 [] ricochet_pistols:22[shock3] afterburner:28[]
-run fight node 16 scraps 220 rng 7539769082643828110 7e865470aee7f2e1b9c3771060422a59
+state rng -8449272656362789905 | bastion h0 [] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] laser_drive:0D[] | scrap_warden h4 [] scatter_shot:58[jam2] overclock_shunt:33[] redirect_spike:0D[] | needle_drone h0 [] autocannon:21[] fang_blade:41[] mirror_plating:48[]
+run fight node 30 scraps 331 rng 4905775730460917405 fc3e1e2c2fe569d21c45c6ee43840d5d
 == deep_recon builder seed 2
 run fight node 0 scraps 0 rng 2796103309441880289 19905f506da0e5cbf989046ac2a9553a
 turn 0 1
@@ -18709,111 +18923,124 @@ run map node -1 scraps 31 rng 6256697425370368189 435fe570f7dfbca7d974a19797b643
 run fight node 4 scraps 31 rng 6256697425370368189 007d546256cda6e6bfe1ec9f6e5948ff
 turn 0 1
 card bastion#0 grinder_maw/maul
-hit scrap_warden#1 redirect_spike 21
-passive scrap_warden#1 redirect_spike
-damaged scrap_warden#1 scatter_shot 21
+hit needle_drone#2 autocannon 21
+passive needle_drone#2 mirror_plating
+hit bastion#0 grinder_maw 5
+damaged needle_drone#2 autocannon 21
 card bastion#0 voltage_spike/spike_em
-hit scrap_warden#1 redirect_spike 7
-passive scrap_warden#1 redirect_spike
-damaged scrap_warden#1 scatter_shot 7
+hit needle_drone#2 autocannon 7
+passive needle_drone#2 mirror_plating
+hit bastion#0 voltage_spike 5
+damaged needle_drone#2 autocannon 7
 card bastion#0 voltage_spike/spike_setup
 turn 1 1
 enemy_turn
 hit bastion#0 voltage_spike 0
-hit bastion#0 voltage_spike 1
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 1
-hit bastion#0 voltage_spike 1
-enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 8 false
-hit bastion#0 voltage_spike 2
-enemy scrap_warden#1 scatter_shot/pick_off -> voltage_spike 2 false
 hit bastion#0 voltage_spike 3
 hit bastion#0 voltage_spike 5
+hit bastion#0 voltage_spike 2
+hit bastion#0 voltage_spike 2
+enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 14 false
+hit bastion#0 voltage_spike 8
+enemy scrap_warden#1 scatter_shot/pick_off -> voltage_spike 8 false
+hit bastion#0 voltage_spike 2
+hit bastion#0 voltage_spike 3
 passive bastion#0 insulated_core
-enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 8 false
+enemy needle_drone#2 autocannon/tracer_burst -> voltage_spike 5 false
 hit bastion#0 voltage_spike 11
 enemy needle_drone#2 fang_blade/embed -> voltage_spike 11 false
 overheat scrap_warden#1 19
 turn 0 2
-state rng -3095109954712400408 | bastion h0 [] insulated_core:23[] grinder_maw:75[disabled1] voltage_spike:18[disabled1] targeting_computer:33[] | scrap_warden h0 [] scatter_shot:53[shock1,jam1] overclock_shunt:26[] redirect_spike:5[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -3095109954712400408 | bastion h0 [] insulated_core:23[] grinder_maw:70[disabled1] voltage_spike:6[disabled1] targeting_computer:33[] | scrap_warden h0 [] scatter_shot:53[jam1] overclock_shunt:26[] redirect_spike:33[] | needle_drone h0 [] autocannon:17[shock1] fang_blade:48[] mirror_plating:60[]
 turn 1 2
 enemy_turn
-hit bastion#0 voltage_spike 1
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 2
-enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 14 false
-hit bastion#0 grinder_maw 5
-enemy needle_drone#2 fang_blade/twist -> grinder_maw 5 false
 hit bastion#0 voltage_spike 4
-enemy needle_drone#2 fang_blade/embed -> voltage_spike 4 true
+enemy scrap_warden#1 scatter_shot/empty_clip -> voltage_spike 6 true
 destroyed bastion#0 voltage_spike
-turn 0 3
-state rng -9042014415438342974 | bastion h0 [] insulated_core:23[] grinder_maw:70[] voltage_spike:0D[] targeting_computer:33[] | scrap_warden h0 [] scatter_shot:53[jam2] overclock_shunt:26[] redirect_spike:5[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-card bastion#0 grinder_maw/maul
-hit scrap_warden#1 redirect_spike 5
-passive scrap_warden#1 redirect_spike
-destroyed scrap_warden#1 redirect_spike
-damaged scrap_warden#1 scatter_shot 5
-turn 1 3
-enemy_turn
-hit bastion#0 targeting_computer 2
-hit bastion#0 targeting_computer 4
-hit bastion#0 targeting_computer 2
-hit bastion#0 targeting_computer 3
-hit bastion#0 targeting_computer 3
-hit bastion#0 targeting_computer 2
-enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 16 false
 hit bastion#0 grinder_maw 3
 enemy needle_drone#2 fang_blade/twist -> grinder_maw 3 false
-hit bastion#0 targeting_computer 10
-enemy needle_drone#2 fang_blade/embed -> targeting_computer 10 false
+hit bastion#0 targeting_computer 8
+enemy needle_drone#2 fang_blade/embed -> targeting_computer 8 false
+turn 0 3
+state rng -2013300649139230577 | bastion h0 [] insulated_core:23[] grinder_maw:67[] voltage_spike:0D[] targeting_computer:25[disabled1] | scrap_warden h0 [] scatter_shot:53[jam2] overclock_shunt:26[] redirect_spike:33[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit scrap_warden#1 redirect_spike 20
+passive scrap_warden#1 redirect_spike
+damaged needle_drone#2 autocannon 20
+turn 1 3
+enemy_turn
+hit bastion#0 insulated_core 3
+hit bastion#0 insulated_core 2
+hit bastion#0 insulated_core 4
+hit bastion#0 insulated_core 2
+hit bastion#0 insulated_core 3
+hit bastion#0 insulated_core 3
+enemy scrap_warden#1 scatter_shot/empty_clip -> insulated_core 17 false
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 3
+passive bastion#0 insulated_core
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 6 false
+hit bastion#0 insulated_core 6
+enemy needle_drone#2 fang_blade/embed -> insulated_core 6 true
+destroyed bastion#0 insulated_core
 turn 0 4
-state rng -5640442489792463717 | bastion h0 [] insulated_core:23[] grinder_maw:67[disabled2] voltage_spike:0D[] targeting_computer:7[disabled1] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 8507017300874428268 | bastion h0 [] insulated_core:0D[] grinder_maw:61[disabled1] voltage_spike:0D[] targeting_computer:25[] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
 turn 1 4
 enemy_turn
-hit bastion#0 grinder_maw 2
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+hit bastion#0 targeting_computer 4
+hit bastion#0 targeting_computer 5
+hit bastion#0 targeting_computer 4
+hit bastion#0 targeting_computer 4
+enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 22 false
 hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
 hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
-enemy scrap_warden#1 scatter_shot/empty_clip -> grinder_maw 24 false
-hit bastion#0 insulated_core 4
-hit bastion#0 insulated_core 4
-enemy needle_drone#2 autocannon/tracer_burst -> insulated_core 8 false
-hit bastion#0 grinder_maw 11
-enemy needle_drone#2 fang_blade/embed -> grinder_maw 11 false
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 8 false
+hit bastion#0 grinder_maw 10
+enemy needle_drone#2 fang_blade/embed -> grinder_maw 10 false
 turn 0 5
-state rng -8151000126915425583 | bastion h0 [] insulated_core:15[] grinder_maw:32[disabled2] voltage_spike:0D[] targeting_computer:7[] | scrap_warden h0 [] scatter_shot:53[jam4] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng -6791508818805319576 | bastion h0 [] insulated_core:0D[] grinder_maw:43[disabled1] voltage_spike:0D[] targeting_computer:3[] | scrap_warden h0 [] scatter_shot:53[jam4] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
 turn 1 5
 enemy_turn
-hit bastion#0 targeting_computer 7
-enemy scrap_warden#1 scatter_shot/blast_em -> targeting_computer 7 true
-destroyed bastion#0 targeting_computer
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 3
+hit bastion#0 grinder_maw 7
+enemy scrap_warden#1 scatter_shot/blast_em -> grinder_maw 19 false
 hit bastion#0 grinder_maw 3
 enemy needle_drone#2 autocannon/suppressing_fire -> grinder_maw 3 false
-hit bastion#0 grinder_maw 4
-hit bastion#0 grinder_maw 5
-enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 9 false
+hit bastion#0 grinder_maw 7
+enemy needle_drone#2 fang_blade/embed -> grinder_maw 7 false
 turn 0 6
-state rng 2779524085603540085 | bastion h0 [] insulated_core:15[] grinder_maw:20[disabled1,jam1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
+state rng 2779524085603540085 | bastion h0 [] insulated_core:0D[] grinder_maw:14[jam1,disabled1] voltage_spike:0D[] targeting_computer:3[] | scrap_warden h0 [] scatter_shot:53[jam3] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
 turn 1 6
 enemy_turn
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 7
+hit bastion#0 targeting_computer 3
+enemy scrap_warden#1 scatter_shot/empty_clip -> targeting_computer 3 true
+destroyed bastion#0 targeting_computer
 hit bastion#0 grinder_maw 3
+enemy needle_drone#2 fang_blade/twist -> grinder_maw 3 false
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 4
+enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 8 false
+turn 0 7
+state rng 2758292504412848531 | bastion h0 [] insulated_core:0D[] grinder_maw:3[jam1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h0 [] scatter_shot:53[jam4] overclock_shunt:26[] redirect_spike:13[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
+card bastion#0 grinder_maw/maul
+hit scrap_warden#1 redirect_spike 13
+passive scrap_warden#1 redirect_spike
+destroyed scrap_warden#1 redirect_spike
+damaged scrap_warden#1 scatter_shot 13
+turn 1 7
+enemy_turn
 hit bastion#0 grinder_maw 3
-enemy scrap_warden#1 scatter_shot/blast_em -> grinder_maw 19 false
-hit bastion#0 grinder_maw 1
-enemy needle_drone#2 autocannon/tracer_burst -> grinder_maw 1 true
+enemy scrap_warden#1 scatter_shot/empty_clip -> grinder_maw 3 true
 destroyed bastion#0 grinder_maw
 game_over 2
-state rng -4383205912415855964 | bastion h0 [] insulated_core:15[] grinder_maw:0D[jam1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h4 [] scatter_shot:53[jam2] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h3 [] autocannon:45[] fang_blade:48[] mirror_plating:60[]
-run fight node 4 scraps 31 rng 6256697425370368189 d3319466cf1cc4fbc69658e33b01c14f
+state rng -4209668888435908771 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[disabled1] voltage_spike:0D[] targeting_computer:0D[] | scrap_warden h5 [] scatter_shot:53[jam5] overclock_shunt:26[] redirect_spike:0D[] | needle_drone h0 [] autocannon:17[] fang_blade:48[] mirror_plating:60[]
+run fight node 4 scraps 31 rng 6256697425370368189 2cc7a8bd824b53afca991e17f6830715
 == deep_recon builder seed 3
 run fight node 2 scraps 0 rng 3886050577700671972 c196eb75d20b9a001f04a9fa88c1a46d
 turn 0 1
@@ -18954,127 +19181,64 @@ card bastion#0 grinder_maw/maul
 hit patchwork#2 autocannon 23
 damaged patchwork#2 autocannon 23
 card bastion#0 voltage_spike/spike_em
-hit patchwork#2 autocannon 7
-damaged patchwork#2 autocannon 7
-card bastion#0 voltage_spike/spike_setup
-turn 1 1
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-hit bastion#0 targeting_computer 33
-damaged bastion#0 targeting_computer 33
-destroyed bastion#0 targeting_computer
-card siege_warden#1 railspike/100_power_rail
-enemy_turn
-hit bastion#0 grinder_maw 5
-enemy siege_warden#1 railspike/33_power_rail -> grinder_maw 5 false
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 3
-hit bastion#0 grinder_maw 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> grinder_maw 11 false
-hit bastion#0 voltage_spike 3
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 5 false
-hit bastion#0 voltage_spike 2
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
-turn 0 2
-state rng -6197994416775466872 | bastion h0 [smoke2] insulated_core:15[] grinder_maw:5[disabled2] voltage_spike:27[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:33[shock1] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 voltage_spike/spike_em
-hit patchwork#2 autocannon 5
-damaged patchwork#2 autocannon 5
-card bastion#0 voltage_spike/spike_setup
-turn 1 2
-passive siege_warden#1 capacitor_bank
-passive patchwork#2 field_medic_unit
-passive patchwork#2 repair_drone_bay
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 voltage_spike 0
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 0 false
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 4 false
-turn 0 3
-state rng -2748673341765365027 | bastion h1 [] insulated_core:15[] grinder_maw:5[disabled1] voltage_spike:25[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock2] field_medic_unit:33[] repair_drone_bay:60[]
-card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 8
 damaged patchwork#2 autocannon 8
 card bastion#0 voltage_spike/spike_setup
-turn 1 3
-passive siege_warden#1 capacitor_bank
+turn 1 1
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 grinder_maw 11
-damaged bastion#0 grinder_maw 11
+hit bastion#0 grinder_maw 27
+damaged bastion#0 grinder_maw 27
 destroyed bastion#0 grinder_maw
 card siege_warden#1 railspike/100_power_rail
 enemy_turn
+hit bastion#0 targeting_computer 6
+enemy siege_warden#1 railspike/33_power_rail -> targeting_computer 6 false
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 5 false
 hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 3
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> voltage_spike 9 false
-hit bastion#0 insulated_core 6
-enemy siege_warden#1 railspike/33_power_rail -> insulated_core 6 false
-hit bastion#0 insulated_core 2
-hit bastion#0 insulated_core 2
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 4 false
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-turn 0 4
-state rng 4723448137780410197 | bastion h0 [smoke2] insulated_core:5[] grinder_maw:0D[] voltage_spike:15[jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock3] field_medic_unit:33[] repair_drone_bay:60[]
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 2 false
+turn 0 2
+state rng 7952128146337717150 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:32[jam1] targeting_computer:21[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:32[shock1] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 6
 damaged patchwork#2 autocannon 6
 card bastion#0 voltage_spike/spike_setup
-turn 1 4
-passive siege_warden#1 capacitor_bank
+turn 1 2
 passive patchwork#2 field_medic_unit
+passive patchwork#2 repair_drone_bay
 enemy_turn
-hit bastion#0 insulated_core 0
-hit bastion#0 insulated_core 2
-hit bastion#0 insulated_core 3
-hit bastion#0 insulated_core 2
-enemy siege_warden#1 cluster_rockets/smoke_rockets -> insulated_core 7 false
-hit bastion#0 voltage_spike 5
-enemy siege_warden#1 railspike/33_power_rail -> voltage_spike 5 false
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-hit bastion#0 voltage_spike 2
-hit bastion#0 voltage_spike 2
-passive bastion#0 insulated_core
-enemy patchwork#2 autocannon/tracer_burst -> voltage_spike 4 false
-turn 0 5
-state rng -5124653243698715434 | bastion h1 [smoke2] insulated_core:1[] grinder_maw:0D[] voltage_spike:5[disabled1,jam1] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock4] field_medic_unit:33[] repair_drone_bay:60[]
-turn 1 5
-passive siege_warden#1 capacitor_bank
-enemy_turn
-enemy siege_warden#1 railspike/100_power_rail -> insulated_core 0 false
-hit bastion#0 insulated_core 1
-enemy patchwork#2 autocannon/tracer_burst -> insulated_core 1 true
-destroyed bastion#0 insulated_core
-hit bastion#0 voltage_spike 1
-enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 1 false
-turn 0 6
-state rng -783384567762769084 | bastion h1 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:4[jam2] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock3] field_medic_unit:33[] repair_drone_bay:60[]
+enemy siege_warden#1 cluster_rockets/all_0ut_salvo -> insulated_core 0 false
+hit bastion#0 voltage_spike 0
+enemy patchwork#2 autocannon/suppressing_fire -> voltage_spike 0 false
+hit bastion#0 targeting_computer 3
+hit bastion#0 targeting_computer 2
+enemy patchwork#2 autocannon/tracer_burst -> targeting_computer 5 false
+turn 0 3
+state rng 2874988421632511049 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:33[jam1] targeting_computer:16[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[] overclock_shunt:33[] | patchwork h0 [] autocannon:44[shock2] field_medic_unit:33[] repair_drone_bay:60[]
 card bastion#0 voltage_spike/spike_em
 hit patchwork#2 autocannon 7
 damaged patchwork#2 autocannon 7
 card bastion#0 voltage_spike/spike_setup
-turn 1 6
-passive siege_warden#1 capacitor_bank
+turn 1 3
 passive patchwork#2 field_medic_unit
 passive patchwork#2 repair_drone_bay
-hit bastion#0 voltage_spike 10
-damaged bastion#0 voltage_spike 10
+hit bastion#0 voltage_spike 0
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 6
+hit bastion#0 voltage_spike 3
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 7
+hit bastion#0 voltage_spike 3
+hit bastion#0 voltage_spike 4
+hit bastion#0 voltage_spike 6
+damaged bastion#0 voltage_spike 37
 destroyed bastion#0 voltage_spike
-card siege_warden#1 railspike/100_power_rail
+card siege_warden#1 cluster_rockets/all_0ut_salvo
 game_over 2
-state rng 4863581892774114122 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] | siege_warden h0 [absorb10] railspike:53[] plated_housing:45[] cluster_rockets:50[] capacitor_bank:30[] | patchwork h0 [] autocannon:45[shock5] field_medic_unit:33[] repair_drone_bay:60[]
-run fight node 9 scraps 37 rng 6800911785403100658 3852feab492c89396c590d4b0463f639
+state rng -7378843328634099437 | bastion h0 [] insulated_core:15[] grinder_maw:0D[disabled1] voltage_spike:0D[] targeting_computer:16[] | siege_warden h0 [] railspike:53[] plated_housing:45[] cluster_rockets:50[disabled2] overclock_shunt:33[] | patchwork h0 [] autocannon:45[shock4] field_medic_unit:33[] repair_drone_bay:60[]
+run fight node 9 scraps 37 rng 6800911785403100658 72743d3e02afa45e739af5503c071091
 == deep_recon builder seed 4
 run fight node 2 scraps 0 rng 4975997845959463655 10cce3f49e47df73b56011575de496de
 turn 0 1
@@ -23338,42 +23502,62 @@ passive needle_drone#1 mirror_plating
 hit bastion#0 voltage_spike 4
 destroyed bastion#0 voltage_spike
 damaged needle_drone#1 fang_blade 12
-turn 1 5
-enemy_turn
-hit bastion#0 targeting_computer 2
-enemy needle_drone#1 fang_blade/twist -> targeting_computer 2 false
-hit bastion#0 grinder_maw 6
-enemy needle_drone#1 fang_blade/embed -> grinder_maw 6 false
-turn 0 6
-state rng -2479391569917879907 | bastion h0 [] insulated_core:23[] grinder_maw:54[disabled2] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[shock1] mirror_plating:60[]
-turn 1 6
-enemy_turn
-hit bastion#0 grinder_maw 8
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 8
-enemy needle_drone#1 fang_blade/jab_jab_jab -> grinder_maw 28 false
-turn 0 7
-state rng -8879711431886400378 | bastion h0 [] insulated_core:23[] grinder_maw:26[disabled1] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[] mirror_plating:60[]
-turn 1 7
-enemy_turn
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-enemy needle_drone#1 fang_blade/jab_jab_jab -> grinder_maw 24 false
-turn 0 8
-state rng -2878491849938994346 | bastion h0 [] insulated_core:23[] grinder_maw:2[] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[] mirror_plating:60[]
+game_over 1
+state rng 3733713237058647692 | bastion h9 [] insulated_core:23[] grinder_maw:60[disabled2] voltage_spike:0D[] targeting_computer:16[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[shock2] mirror_plating:60[]
+run reward node 24 scraps 182 rng 7907898057464071965 46dce2f8213c2345ab3d0f135186cc1f
+run map node -1 scraps 182 rng 7907898057464071965 2f07b0e9d2777789bfa432648633d4ad
+run repair node 28 scraps 182 rng 7907898057464071965 cbb7ba498427cd3483a2a7530c5c472f
+run refit node -1 scraps 182 rng 7907898057464071965 f4760bb648c0452987977806b1b1421d
+run map node -1 scraps 182 rng 7907898057464071965 2de231398798ac9ca9d13a3852629836
+run fight node 30 scraps 182 rng 7907898057464071965 47724abbe53e9f646494316a9e5c0bb5
+turn 0 1
 card bastion#0 grinder_maw/maul
-hit needle_drone#1 fang_blade 6
-passive needle_drone#1 mirror_plating
-hit bastion#0 grinder_maw 2
+hit gnat#1 ricochet_pistols 26
+damaged gnat#1 ricochet_pistols 26
+turn 1 1
+enemy_turn
+passive gnat#1 afterburner
+hit bastion#0 insulated_core 7
+hit bastion#0 targeting_computer 7
+hit bastion#0 insulated_core 9
+hit bastion#0 targeting_computer 9
+enemy gnat#1 ricochet_pistols/bank_shot -> insulated_core 16 false
+hit bastion#0 targeting_computer 6
+hit bastion#0 targeting_computer 6
+hit bastion#0 targeting_computer 5
+destroyed bastion#0 targeting_computer
+enemy gnat#1 ricochet_pistols/ricochet -> grinder_maw 17 false
+passive gnat#2 afterburner
+hit bastion#0 insulated_core 7
+enemy gnat#2 ricochet_pistols/bank_shot -> insulated_core 7 true
+destroyed bastion#0 insulated_core
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 8
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 8
+enemy gnat#2 ricochet_pistols/trick_shot -> grinder_maw 26 false
+overheat gnat#1 13
+overheat gnat#2 13
+turn 0 2
+state rng 4399369328747936038 | bastion h0 [] insulated_core:0D[] grinder_maw:49[disabled1] voltage_spike:0D[] targeting_computer:0D[] | gnat h0 [deflect1] ricochet_pistols:27[] afterburner:27[] | gnat h0 [deflect2] ricochet_pistols:56[] afterburner:24[]
+turn 1 2
+enemy_turn
+passive gnat#1 afterburner
+hit bastion#0 grinder_maw 7
+hit bastion#0 grinder_maw 9
+enemy gnat#1 ricochet_pistols/bank_shot -> grinder_maw 16 false
+hit bastion#0 grinder_maw 7
+hit bastion#0 grinder_maw 6
+hit bastion#0 grinder_maw 8
+enemy gnat#1 ricochet_pistols/trick_shot -> grinder_maw 21 false
+passive gnat#2 afterburner
+hit bastion#0 grinder_maw 7
+hit bastion#0 grinder_maw 5
+enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 12 true
 destroyed bastion#0 grinder_maw
-damaged needle_drone#1 fang_blade 6
-destroyed needle_drone#1 fang_blade
 game_over 2
-state rng 418657325832559293 | bastion h6 [] insulated_core:23[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:0D[] mirror_plating:60[]
-run fight node 24 scraps 150 rng 587947568120513857 6f5d4136250129a01a18bb6b1ad2ba9a
+state rng -6267102236375574901 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:0D[] | gnat h8 [deflect1] ricochet_pistols:27[] afterburner:27[] | gnat h4 [deflect2] ricochet_pistols:56[] afterburner:24[]
+run fight node 30 scraps 182 rng 7907898057464071965 ea7df3c1271287780b6d6cbde1ca3082
 == rescue smart seed 6
 run fight node 3 scraps 0 rng 7155892382477047021 875041ee23afb2ae2aba5e2baa8df767
 turn 0 1
@@ -32206,42 +32390,107 @@ passive needle_drone#1 mirror_plating
 hit bastion#0 voltage_spike 4
 destroyed bastion#0 voltage_spike
 damaged needle_drone#1 fang_blade 12
-turn 1 5
-enemy_turn
-hit bastion#0 targeting_computer 2
-enemy needle_drone#1 fang_blade/twist -> targeting_computer 2 false
-hit bastion#0 grinder_maw 6
-enemy needle_drone#1 fang_blade/embed -> grinder_maw 6 false
-turn 0 6
-state rng -2479391569917879907 | bastion h0 [] insulated_core:23[] grinder_maw:54[disabled2] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[shock1] mirror_plating:60[]
-turn 1 6
-enemy_turn
-hit bastion#0 grinder_maw 8
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 8
-enemy needle_drone#1 fang_blade/jab_jab_jab -> grinder_maw 28 false
-turn 0 7
-state rng -8879711431886400378 | bastion h0 [] insulated_core:23[] grinder_maw:26[disabled1] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[] mirror_plating:60[]
-turn 1 7
-enemy_turn
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-hit bastion#0 grinder_maw 6
-enemy needle_drone#1 fang_blade/jab_jab_jab -> grinder_maw 24 false
-turn 0 8
-state rng -2878491849938994346 | bastion h0 [] insulated_core:23[] grinder_maw:2[] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[] mirror_plating:60[]
+game_over 1
+state rng 3733713237058647692 | bastion h9 [] insulated_core:23[] grinder_maw:60[disabled2] voltage_spike:0D[] targeting_computer:16[] | needle_drone h0 [] autocannon:0D[] fang_blade:6[shock2] mirror_plating:60[]
+run reward node 24 scraps 222 rng 7907898057464071965 86ec2c61114b5e475f2f925a0139f5a7
+run map node -1 scraps 242 rng 7907898057464071965 9c76db09634560eb8232868d464d9913
+run repair node 28 scraps 242 rng 7907898057464071965 0ade68ef979f9e1b3e70f7914f4d66ff
+run refit node -1 scraps 242 rng 7907898057464071965 8d29b9515a2b2fbc0d9c0b78a475a605
+run map node -1 scraps 242 rng 7907898057464071965 882228001b9c54d7635618edb39ae9f7
+run fight node 30 scraps 242 rng 7907898057464071965 fdea9c4710e15f570aa969e6d1610d56
+turn 0 1
 card bastion#0 grinder_maw/maul
-hit needle_drone#1 fang_blade 6
-passive needle_drone#1 mirror_plating
-hit bastion#0 grinder_maw 2
+hit gnat#1 ricochet_pistols 31
+damaged gnat#1 ricochet_pistols 31
+card bastion#0 grinder_maw_2/maul
+hit gnat#1 ricochet_pistols 29
+damaged gnat#1 ricochet_pistols 29
+destroyed gnat#1 ricochet_pistols
+turn 1 1
+enemy_turn
+passive gnat#2 afterburner
+hit bastion#0 grinder_maw 7
+hit bastion#0 targeting_computer 7
+hit bastion#0 grinder_maw 7
+hit bastion#0 targeting_computer 9
+passive bastion#0 insulated_core
+enemy gnat#2 ricochet_pistols/bank_shot -> grinder_maw 14 false
+hit bastion#0 insulated_core 5
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw_2 5
+enemy gnat#2 ricochet_pistols/ricochet -> insulated_core 15 false
+overheat gnat#2 13
+turn 0 2
+state rng 1955515434968237975 | bastion h0 [] insulated_core:18[] grinder_maw:56[disabled1] targeting_computer:17[] grinder_maw_2:70[disabled1] | gnat h0 [] ricochet_pistols:0D[] afterburner:33[] | gnat h0 [deflect2] ricochet_pistols:53[] afterburner:27[]
+turn 1 2
+enemy_turn
+passive gnat#2 afterburner
+hit bastion#0 targeting_computer 7
+hit bastion#0 insulated_core 9
+hit bastion#0 targeting_computer 7
+hit bastion#0 insulated_core 9
+destroyed bastion#0 insulated_core
+enemy gnat#2 ricochet_pistols/bank_shot -> targeting_computer 14 false
+hit bastion#0 grinder_maw_2 6
+hit bastion#0 grinder_maw_2 8
+hit bastion#0 grinder_maw_2 8
+enemy gnat#2 ricochet_pistols/trick_shot -> grinder_maw_2 22 false
+overheat gnat#2 13
+turn 0 3
+state rng 3883205435785806612 | bastion h0 [] insulated_core:0D[] grinder_maw:56[] targeting_computer:3[] grinder_maw_2:48[] | gnat h0 [] ricochet_pistols:0D[] afterburner:33[] | gnat h0 [deflect2] ricochet_pistols:47[] afterburner:20[]
+card bastion#0 grinder_maw/maul
+hit gnat#2 ricochet_pistols 28
+damaged gnat#2 ricochet_pistols 28
+card bastion#0 grinder_maw_2/maul
+hit gnat#2 ricochet_pistols 19
+damaged gnat#2 ricochet_pistols 19
+destroyed gnat#2 ricochet_pistols
+game_over 1
+state rng 3332694952207887046 | bastion h12 [] insulated_core:0D[] grinder_maw:56[disabled2] targeting_computer:3[] grinder_maw_2:48[disabled2] | gnat h0 [] ricochet_pistols:0D[] afterburner:33[] | gnat h0 [] ricochet_pistols:0D[] afterburner:20[]
+run reward node 30 scraps 286 rng -3679222269702447815 a7748d3979a6fab3a390f271f40d93fd
+run map node -1 scraps 286 rng -3679222269702447815 84c35f039e80f4131648ac212836243f
+run fight node 34 scraps 286 rng -3679222269702447815 d53ed0072063741066d415e112ff2aac
+turn 0 1
+card bastion#0 grinder_maw/maul
+hit reaver#2 neon_axe 18
+damaged reaver#2 neon_axe 18
+card bastion#0 grinder_maw_2/maul
+hit reaver#2 neon_axe 20
+damaged reaver#2 neon_axe 20
+turn 1 1
+enemy_turn
+enemy detonator#1 cataclysm_mortar/cataclysm -> grinder_maw 0 false
+hit bastion#0 grinder_maw_2 3
+hit bastion#0 grinder_maw_2 5
+hit bastion#0 grinder_maw_2 4
+enemy detonator#1 hell_dropper/targeted_napalm -> grinder_maw_2 12 false
+hit bastion#0 grinder_maw 12
+hit bastion#0 grinder_maw 12
+enemy reaver#2 neon_axe/cross_chop -> grinder_maw 24 false
+overheat detonator#1 45
+overheat reaver#2 24
+turn 0 2
+state rng -698658494072950266 | bastion h2 [] insulated_core:0D[] grinder_maw:32[disabled1] targeting_computer:3[] grinder_maw_2:36[disabled1,burn2] | detonator h0 [deflect4] cataclysm_mortar:100[] hell_dropper:51[] fire_control_relay:21[] overpressure_valve:26[] | reaver h0 [deflect1] spiked_plating:38[] neon_axe:30[] overclock_shunt:31[]
+turn 1 2
+hit bastion#0 targeting_computer 3
+destroyed bastion#0 targeting_computer
+hit bastion#0 grinder_maw_2 21
+hit bastion#0 grinder_maw_2 15
+hit bastion#0 grinder_maw 18
+damaged bastion#0 grinder_maw_2 57
+destroyed bastion#0 grinder_maw_2
+card detonator#1 cataclysm_mortar/cataclysm
+enemy_turn
+hit bastion#0 grinder_maw 4
+hit bastion#0 grinder_maw 5
+hit bastion#0 grinder_maw 4
+enemy detonator#1 hell_dropper/targeted_napalm -> grinder_maw 13 false
+hit bastion#0 grinder_maw 1
+enemy detonator#1 hell_dropper/napalm_rain -> grinder_maw 1 true
 destroyed bastion#0 grinder_maw
-damaged needle_drone#1 fang_blade 6
-destroyed needle_drone#1 fang_blade
 game_over 2
-state rng 418657325832559293 | bastion h6 [] insulated_core:23[] grinder_maw:0D[] voltage_spike:0D[] targeting_computer:14[] | needle_drone h0 [] autocannon:0D[] fang_blade:0D[] mirror_plating:60[]
-run fight node 24 scraps 190 rng 587947568120513857 0c897d597167225a98d76823405bf361
+state rng 5170009549765225021 | bastion h0 [] insulated_core:0D[] grinder_maw:0D[burn2] targeting_computer:0D[] grinder_maw_2:0D[burn1] | detonator h10 [deflect4] cataclysm_mortar:100[] hell_dropper:51[] fire_control_relay:21[] overpressure_valve:26[] | reaver h0 [deflect1] spiked_plating:38[] neon_axe:30[] overclock_shunt:31[]
+run fight node 34 scraps 286 rng -3679222269702447815 757ac6c0cce74e03b9e27229750ae16a
 == rescue builder seed 6
 run fight node 3 scraps 0 rng 7155892382477047021 875041ee23afb2ae2aba5e2baa8df767
 turn 0 1
