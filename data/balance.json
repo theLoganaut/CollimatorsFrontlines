@@ -9,7 +9,7 @@
     "_why_utility": "Counter/utility buff (Logan, 2026-11-19: make players want them). A card that deals no damage skips heat_add (1 Heat cheaper than before), and its Deflect and Absorb stacks are times utility_shield_mult (rounded).",
     "utility_skip_heat_add": true,
     "utility_shield_mult": 1.25,
-    "_why_utility_enemies": "2026-11-25 (Proposed, Enemy roster - Build): false = enemies' utility cards keep Refit Bay's numbers plus heat_add (the buff is the player's). With it on, turtles out-shielded a fresh Bastion: Bulwark 37% player wins (35 turns), Thornback 12%, Cryovault 0% (40-turn stalls); off: 100% (16), 85%, 31%.",
+    "_why_utility_enemies": "2026-11-25 (Decided, Logan; Enemy roster - Build): false = enemies' utility cards keep Refit Bay's numbers plus heat_add (the buff is the player's). With it on, turtles out-shielded a fresh Bastion: Bulwark 37% player wins (35 turns), Thornback 12%, Cryovault 0% (40-turn stalls); off: 100% (16), 85%, 31%.",
     "utility_enemies": false
   },
   "heat": {
@@ -100,7 +100,7 @@
     "self_offline_penalty": 30,
     "self_disable_penalty": 0,
     "charge_mult": 1.5,
-    "_why_retreat_when_harmless": "2026-11-25 (Proposed, Enemy roster - Build): an enemy that started with a card that can hurt you (one that hits, or puts a status on you) retreats as its turn starts once none is left, as one that's out of cards does (a kill). A Picket whose rifle is gone was all Absorb and flares: 250 of its 469 sim fights hit the 40-turn cap.",
+    "_why_retreat_when_harmless": "2026-11-25 (Decided, Logan; Enemy roster - Build): an enemy that started with a card that can hurt you (one that hits, or puts a status on you) retreats as its turn starts once none is left, as one that's out of cards does (a kill). A Picket whose rifle is gone was all Absorb and flares: 250 of its 469 sim fights hit the 40-turn cap.",
     "retreat_when_harmless": true,
     "_why_max_cards": "Fewer, bigger intents (Logan, 2026-11-19): each turn an enemy plays at most this many cards by tier (protocols and a charged shot don't count), its theme's best first, and its attacks deal intent_damage_mult damage (scaled as the enemy loads, so intents show it). 0 = no cap. Sim 2026-11-19 (20 runs a bot): 1.2 made fights harder (win rates 5-17 points down), 1.1 about even, 1.0 a little easier (Logan wants slightly easier), so 1.0 for now.",
     "max_cards": {

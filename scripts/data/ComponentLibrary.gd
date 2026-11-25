@@ -127,7 +127,7 @@ static func make(id: String, enemy := false) -> ComponentData:
 ## (combat.utility_skip_heat_add) and their Deflect / Absorb stacks are times
 ## combat.utility_shield_mult (rounded, at least 1). With
 ## combat.utility_enemies false, enemies' utility cards don't get the buff
-## (2026-11-25, Proposed: it was for the player, and it made turtles stall).
+## (Logan, 2026-11-25: it was for the player, and it made turtles stall).
 static func scale_card(card: CardData, enemy := false) -> void:
 	var utility := card.hits <= 0 or card.damage_max <= 0
 	var buff := utility and (not enemy or bool(Balance.section("combat").get("utility_enemies", true)))
