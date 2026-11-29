@@ -23,6 +23,8 @@ const MISSILE_SPEED := 750.0
 const MORTAR_DROP := 320.0 # px above the target a shell falls from
 const BEAM_SECONDS := 0.32
 const SPRAY_FADE := 0.15
+## Firing sounds sit a little under the hits, so the hit reads as the event.
+const FIRE_DB := -3.0
 
 var _loops: Array[Node2D] = []
 
@@ -42,6 +44,9 @@ func launch(style: String, from: Vector2, to: Vector2, k_from: float, k_to: floa
 	var dir := to - from
 	var dist := maxf(dir.length(), 1.0)
 	var ang := dir.angle()
+	# its firing sound (a spray's once, as the jet starts); with Reduce motion too
+	if kind != "spray" or i == 0:
+		Audio.play(AttackFxData.fire_sound(style), 0.05, FIRE_DB)
 	if GameSettings.reduce_motion:
 		if kind == "slash" or kind == "smash":
 			_strike(kind, to, k_to, i)

@@ -1,6 +1,6 @@
 extends Node
-## Autoload. Placeholder sound effects, synthesized at startup (no audio
-## files yet): hits, misses, parts breaking, cards, protocols, overheat,
+## Autoload. Sound effects, most synthesized at startup (the attack
+## animations' are files, AttackFxData): hits, misses, parts breaking, cards, protocols, overheat,
 ## turns, UI clicks, hologram pop-ups, victory and defeat. play(key) picks
 ## a free voice from a small pool, with a little pitch variation so repeats
 ## don't drone.
@@ -171,6 +171,11 @@ func _build() -> void:
 	_streams["reel_tick"] = _make(0.025, func(t, n): return (_square(t, 1800.0) * 0.18 + _noise(n) * 0.1) * _env(t, 0.025, 160.0))
 	_streams["reel_land"] = _make(0.3, func(t, n): return sin(TAU * (130.0 - 60.0 * t) * t) * _env(t, 0.3, 14.0) * 0.7 + _noise(n) * _env(t, 0.3, 40.0) * 0.3 + sin(TAU * 1568.0 * t) * 0.12 * _env(t, 0.3, 8.0))
 	_streams["hover"] = _make(0.02, func(t, n): return sin(TAU * 2600.0 * t) * 0.12 * _env(t, 0.02, 140.0))
+	# the attack animations' firing and hit sounds (AttackFxData), from files
+	for key in AttackFxData.sound_keys():
+		var stream := load(AttackFxData.SOUND_DIR + key + ".wav") as AudioStream
+		if stream != null:
+			_streams[key] = stream
 	_streams["defeat"] = _make(0.8, func(t, n): return _arp(t, [392.0, 311.0, 262.0, 196.0], 0.18) * 0.3 * _env(t, 0.8, 2.0))
 
 ## `fn(t, n)` gives a sample in [-1, 1] for time t (seconds) and index n.

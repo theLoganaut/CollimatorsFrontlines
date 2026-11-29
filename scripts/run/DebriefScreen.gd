@@ -90,6 +90,7 @@ func _build(run: RunData) -> void:
 			_content.add_child(UIKit.label("Threat %d unlocked at %s: %s (%s)." % [n, run.location.get("name", ""), Threat.level_name(n), Threat.chips_text(n)], 16, Palette.WARNING))
 		if report.has("daily_score"):
 			_content.add_child(UIKit.label("Daily Operation score: %d%s" % [int(report["daily_score"]), "  ·  a new best!" if report.get("daily_best", false) else "  ·  best %d" % int(Profile.daily.get("best", 0))], 16, Palette.LINK))
+			_content.add_child(_daily_rank_label())
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 8
 	_content.add_child(gap)
@@ -194,3 +195,29 @@ func _draw() -> void:
 			var r: Rect2 = l[1] if (l[1] as Rect2).size != Vector2.ZERO else Rect2(Vector2.ZERO, _room.get_size())
 			draw_texture_rect(l[0], Rect2(origin + r.position * k, r.size * k), false)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.02, 0.03, 0.7), true)
+
+## Posts the daily's score to today's Steam leaderboard (DailyBoard) and
+## says where it landed once Steam answers.
+func _daily_rank_label() -> Label:
+	var l := UIKit.label("", 14, Color("9fb9b6"))
+	var board: DailyBoard = SteamService.daily_board
+	if SteamService.api() == null:
+		l.text = "Leaderboard: needs Steam. Your score posts the next time you play with Steam running."
+		return l
+	l.text = "Posting to today's leaderboard..."
+	board.posted.connect(func(r: Dictionary):
+		if not is_instance_valid(l):
+			return
+		if not r["ok"]:
+			l.text = "Couldn't reach the leaderboard. It'll post next time."
+			return
+		board.fetch(str(r["date"])))
+	board.fetched.connect(func(b: Dictionary):
+		if not is_instance_valid(l) or b["date"] != str(Profile.daily.get("date", "")) or b["me"].is_empty():
+			return
+		l.text = "Leaderboard: #%d of %d pilots today. See it from the War Room's Daily Operation." % [int(b["me"]["rank"]), int(b["total"])])
+	if Profile.daily.get("posted", true):
+		board.fetch(str(Profile.daily.get("date", "")))
+	else:
+		board.submit_pending()
+	return l

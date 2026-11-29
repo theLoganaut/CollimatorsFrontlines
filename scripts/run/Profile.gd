@@ -23,8 +23,8 @@ extends Node
 ##   (the Pilot Log's per-mech numbers; backfilled from history once).
 ## - enemy_record: enemy id -> {fought, beaten, lost_to} (fights with it in:
 ##   won, and lost; counted from 2026-09-30).
-## - daily: today's Daily Operation {date, played, score, result} and the
-##   pilot's best {best, best_date} (Daily).
+## - daily: today's Daily Operation {date, played, score, result, posted
+##   (on its Steam leaderboard, DailyBoard)} and the pilot's best {best, best_date} (Daily).
 ## - lifetime: every run's stats summed (RunStats.merge; backfilled from
 ##   history once), for career achievements.
 ## - achievements: id -> the date it was earned (Achievements).
@@ -228,6 +228,7 @@ func record_run(run: RunData) -> void:
 		var sc := Daily.score(run)
 		daily["score"] = sc
 		daily["result"] = last_report["result"]
+		daily["posted"] = false # to the day's Steam leaderboard (DailyBoard.submit_pending)
 		last_report["daily_score"] = sc
 		last_report["daily_best"] = sc > int(daily.get("best", 0))
 		if sc > int(daily.get("best", 0)):

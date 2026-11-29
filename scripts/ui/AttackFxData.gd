@@ -26,6 +26,39 @@ const SHEETS := {
 const STYLES := ["shot", "burst", "missile", "swarm", "mortar", "spray", "slash", "smash", "beam"]
 const TINTS := {"spray": ["fire", "acid", "frost", "steam"], "beam": ["electric", "laser", "heat", "nova"]}
 
+## Sounds (assets/sfx/attack/<key>.wav, made by tools/attack_sfx.py; Logan
+## approved them 2026-11-28): each style's firing sound, played as its
+## animation launches, and its hit, played as a hit lands. Sprays have no
+## hit of their own (the jet is the sound), so they keep the weapon-type hit.
+const SOUND_DIR := "res://assets/sfx/attack/"
+const FIRE_SOUNDS := {
+	"shot": "fire_shot", "burst": "fire_burst", "missile": "fire_missile", "swarm": "fire_swarm",
+	"mortar": "fire_mortar", "slash": "fire_slash", "smash": "fire_smash",
+	"spray:fire": "fire_spray_fire", "spray:acid": "fire_spray_acid", "spray:frost": "fire_spray_frost", "spray:steam": "fire_spray_steam",
+	"beam:electric": "fire_beam_electric", "beam:laser": "fire_beam_laser", "beam:heat": "fire_beam_heat", "beam:nova": "fire_beam_nova",
+}
+const HIT_SOUNDS := {
+	"shot": "hit_shot", "burst": "hit_burst", "missile": "hit_explosion", "mortar": "hit_explosion",
+	"swarm": "hit_explosion_small", "beam": "hit_beam", "slash": "hit_slash", "smash": "hit_smash",
+}
+
+## A style's firing sound key ("" = none).
+static func fire_sound(style: String) -> String:
+	return FIRE_SOUNDS.get(style, "")
+
+## A style's hit sound key ("" = none: the weapon-type hit plays).
+static func hit_sound(style: String) -> String:
+	return HIT_SOUNDS.get(style.get_slice(":", 0), "") if style != "" else ""
+
+## Every sound key (Sfx loads them; validate_data checks the files are there).
+static func sound_keys() -> Array:
+	var keys: Array = FIRE_SOUNDS.values() + HIT_SOUNDS.values()
+	var out: Array = []
+	for k in keys:
+		if not out.has(k):
+			out.append(k)
+	return out
+
 static var _sheets: Dictionary = {}
 static var _data: Dictionary = {}
 

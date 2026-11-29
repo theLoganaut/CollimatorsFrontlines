@@ -2120,7 +2120,8 @@ func _on_hit_landed(mech: MechData, component: ComponentData, damage: int) -> vo
 		if damage <= 0:
 			Audio.play("shield")
 		else:
-			Audio.play(hit_sound(combat.pending_attacker_component()))
+			var key := AttackFxData.hit_sound(_fx_style) # the animation's own hit
+			Audio.play(key if key != "" else hit_sound(combat.pending_attacker_component()))
 			if damage >= BIG_HIT:
 				Audio.play("hit_heavy", 0.06, -4.0)
 	if damage >= BIG_HIT:

@@ -24,10 +24,14 @@ var cloud_on: bool = false
 var on_deck: bool = false
 
 var _steam: Object = null
+## The Daily Operation's leaderboards (DailyBoard); there with or without Steam.
+var daily_board: DailyBoard
 
 func _ready() -> void:
 	app_id = int(ProjectSettings.get_setting(APP_ID_SETTING, DEFAULT_APP_ID))
 	on_deck = OS.get_environment("FRONTLINES_DECK") == "1" or OS.get_environment("SteamDeck") == "1"
+	daily_board = DailyBoard.new()
+	add_child(daily_board)
 	if not Engine.has_singleton("Steam"):
 		status = "GodotSteam extension not loaded"
 		return
@@ -56,6 +60,7 @@ func _ready() -> void:
 	if available:
 		get_tree().scene_changed.connect(update_presence)
 		update_presence()
+		daily_board.submit_pending() # a daily finished offline or before Steam answered
 
 ## The GodotSteam singleton, or null when Steam isn't available.
 func api() -> Object:

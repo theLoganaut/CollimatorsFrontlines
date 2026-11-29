@@ -288,6 +288,16 @@ func _attack_fx() -> void:
 		for n in names:
 			if AttackFxData.sheet(n).is_empty():
 				errors.append("assets/fx/%s.png/.json missing or empty" % n)
+	for style in AttackFxData.STYLES: # every style and tint has its firing sound
+		var styles: Array = [style]
+		if AttackFxData.TINTS.has(style):
+			styles = AttackFxData.TINTS[style].map(func(t): return style + ":" + t)
+		for s in styles:
+			if AttackFxData.fire_sound(s) == "":
+				errors.append("AttackFxData: style %s has no firing sound" % s)
+	for key in AttackFxData.sound_keys():
+		if not ResourceLoader.exists(AttackFxData.SOUND_DIR + key + ".wav"):
+			errors.append("%s%s.wav missing" % [AttackFxData.SOUND_DIR, key])
 
 func _rules() -> void:
 	var rules = _json("res://data/component_rules.json")

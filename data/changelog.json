@@ -1,7 +1,26 @@
 {
   "_note": "The War Room's What's New?! board (WhatsNewDialog). `current` is this build's version (project.godot application/config/version must match; validate_data checks). Releases newest first. An item is a line of text, or {\"label\", \"text\"} for a bold lead-in, with optional \"items\" indented under it; {\"label\", \"items\"} with no text is a category heading (Logan, 2026-10-16: New, Gameplay, UI, Balance, Bug Fixes, each entry \"Name - short description\"). A release can carry a `note` {title, text, button, link}: a lit box under its version with a button that opens the link (0.2.2: the Discord is open). `next` is the What's Next?! roadmap: `updates` (kind \"minor\"/\"major\", when, items; no version number, it gets one when it ships) in planned order, then loose `items`. Text: Logan, 2026-10-14; the roadmap follows the one posted on Discord (Logan, 2026-10-15).",
-  "current": "0.3.2",
+  "current": "0.3.3",
   "releases": [
+    {
+      "version": "0.3.3",
+      "title": "",
+      "items": [
+        {
+          "label": "New",
+          "items": [
+            {
+              "label": "Daily Run Leaderboards",
+              "text": "- every day's Daily Operation has its own Steam leaderboard. Your score posts when the debrief opens, and the Daily Operation pop-up in the War Room shows the top 10 and your friends, with your rank. Finished a daily offline? It posts the next time you play with Steam running."
+            },
+            {
+              "label": "Attack Sounds",
+              "text": "- every attack animation now has its own firing sound and impact: heavy shots, bursts, missile launches, rocket swarms, mortar whistles, flame, acid, frost and steam sprays, blade swings, heavy smashes and four kinds of beam."
+            }
+          ]
+        }
+      ]
+    },
     {
       "version": "0.3.2",
       "title": "",
@@ -555,7 +574,6 @@
             "text": "wishlist us!"
           },
           "New events",
-          "Daily run leaderboards",
           "New liveries"
         ]
       },

@@ -52,6 +52,9 @@ var _threat_up: TriangleButton
 var _threat_label: Label
 var _threat_info: Label
 var _threat: int = 0
+## Today's leaderboard, beside the panel in daily mode (DailyBoardView).
+var _board: DailyBoardView
+const BOARD_GAP := 12.0
 const CONTINUE_W := 340.0
 
 func _ready() -> void:
@@ -120,6 +123,11 @@ func _ready() -> void:
 	_primary.custom_minimum_size = Vector2(130, 40)
 	_primary.pressed.connect(_on_primary)
 	row.add_child(_primary)
+
+	_board = DailyBoardView.new()
+	_board.visible = false
+	add_child(_board)
+	_board.resized.connect(_place_board)
 
 func _on_primary() -> void:
 	if _continue_mode:
@@ -218,6 +226,7 @@ func open(location: Dictionary, mission: Dictionary, anchor: Rect2 = Rect2(), gr
 		_show_threat()
 	_continue_mode = false
 	_daily_mode = false
+	_board.visible = false
 	_primary.disabled = false
 	_seed.visible = true
 	_seed.text = ""
@@ -252,6 +261,10 @@ func open_daily(d: Dictionary, anchor: Rect2 = Rect2()) -> void:
 	_seed.visible = false
 	_primary.text = "Done for today" if played else "Launch daily"
 	_primary.disabled = played
+	_board.visible = true
+	_board.modulate.a = 0.0
+	create_tween().tween_property(_board, "modulate:a", 1.0, 0.2).set_delay(0.18)
+	_board.show_date(str(d["date"]))
 
 ## A saved run: where it is, and Continue / Abandon.
 func open_continue(summary: Dictionary) -> void:
@@ -271,6 +284,7 @@ func open_continue(summary: Dictionary) -> void:
 	_threat_row.visible = false
 	_threat_info.visible = false
 	_seed.visible = false
+	_board.visible = false
 	_primary.text = "Continue"
 	_secondary.text = "Abandon (eject)"
 	_set_compact(true)
@@ -323,6 +337,22 @@ func _show(anchor: Rect2) -> void:
 ## Beside the marker (right of it, or left if there's no room), level
 ## with it, the beam leaving from that side; centered without a marker.
 func _place() -> void:
+	_place_panel()
+	_place_board()
+
+## Today's leaderboard: on the far side of the panel from the beam (the right
+## when centered), level with its top; the other side if there's no room.
+func _place_board() -> void:
+	if _board == null or not _board.visible:
+		return
+	_board.min_h = _panel.size.y
+	var right := _anchor == Vector2.INF or _attach.x <= _panel.position.x + 1.0
+	var x := _panel.position.x + _panel.size.x + BOARD_GAP if right else _panel.position.x - BOARD_GAP - _board.size.x
+	if x < 12.0 or x + _board.size.x > size.x - 12.0:
+		x = _panel.position.x - BOARD_GAP - _board.size.x if right else _panel.position.x + _panel.size.x + BOARD_GAP
+	_board.position = Vector2(x, clampf(_panel.position.y, TOP_MARGIN, size.y - _board.size.y - 12.0)).floor()
+
+func _place_panel() -> void:
 	if _from.size == Vector2.ZERO:
 		_anchor = Vector2.INF
 		_panel.position = ((size - _panel.size) / 2.0).floor()
