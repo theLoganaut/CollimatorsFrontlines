@@ -10,6 +10,10 @@ reading and the encoding. Run it with Python 3.10+ that has numpy and Pillow, fr
 The shot list (JSON) - the top level:
   fps, size [w, h] (9:16 crops each shot to that shape), audio (wav), audio_in (s), audio_fade_out (s), footage (folder of <name>.mkv + <name>.events.json from record.sh),
   font (ttf), out (mp4), shots [...]
+  sfx         the game's own sounds under the footage: {"dir": "build/trailer/sfx", "gain": 0.4, "keys": [...prefixes],
+              "music_gain": 1.0}. The sounds come from <footage>/<name>.sfx.json (art_src/trailer/sfx_align.py, from
+              an events-only replay; sounds dumped by sfx_dump.gd); each shot plays the ones its stretch of source
+              shows, at its speed (slow motion pitches them down a little)
 
 A shot:
   name        a label for messages
@@ -32,6 +36,9 @@ A shot:
   text        {"text": "BUILD YOUR MECH", "at": 0, "dur": 1.5, "pos": "lower|center|top|bottom", "y": 0.87,
               "style": "outline", "size": 150}: "outline" is big white letters with a black outline, else the
               glass panel; "y" (0..1) overrides "pos"; a "dur" longer than the shot keeps it up over the next shots
+  sfx_gain    this shot's sounds louder or quieter (x); "sfx": false mutes them; "sfx_pre": s = also play the
+              sounds up to s before the in-point at the cut (a freeze frame's boom); "sfx_cues": [[t, key, gain]]
+              adds sounds by hand
   overlays    [{"image": path, "at": 0, "dur": 2, "x": 0.5, "y": 0.45, "width": 0.6, "slam": true, "fade_in": 0.3}]
               or {"text": "...", "style": "plain|panel", "size": 48, ...} for text (end card)
               or {"video": "operator", "in": 0.4, "at": 0, "dur": 3, "fade_out": 0.4}: footage recorded on
@@ -74,6 +81,8 @@ class Footage:
             raise FileNotFoundError(f"no footage {self.path} (record it with record.sh)")
         ev = os.path.join(folder, name + ".events.json")
         self.meta = json.load(open(ev)) if os.path.exists(ev) else {"events": []}
+        sx = os.path.join(folder, name + ".sfx.json")
+        self.sfx = json.load(open(sx))["events"] if os.path.exists(sx) else []
         probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries",
                                 "stream=width,height,r_frame_rate", "-of", "csv=p=0", self.path],
                                capture_output=True, text=True).stdout.strip().split(",")
@@ -129,6 +138,7 @@ class Still:
         self.h, self.w = arr.shape[:2]
         self.fps = 60.0
         self.meta = {"events": []}
+        self.sfx = []
     def events(self, types=None, match=None): return []
     def frame(self, idx): return self.arr
     def close(self): pass
@@ -186,6 +196,46 @@ class Shot:
         if u < 0:
             t += u * self.ramps[0][1]
         return t
+
+    def speed_at(self, u):
+        sp = self.ramps[0][1]
+        for start, speed in self.ramps:
+            if u >= start:
+                sp = speed
+        return sp
+
+    def sounds(self, keys):
+        """[(trailer time, key, pitch factor, gain)] for the game sounds this shot shows."""
+        if self.s.get("sfx") is False:
+            return []
+        g = float(self.s.get("sfx_gain", 1.0))
+        out = []
+        pre = float(self.s.get("sfx_pre", 0.0))
+        for e in getattr(self.src, "sfx", []):
+            k = e["key"]
+            if not any(k == p or (p.endswith("*") and k.startswith(p[:-1])) for p in keys):
+                continue
+            st = e["t"]
+            pitch, db = float(e.get("pitch", 1.0)), float(e.get("db", 0.0))
+            gain = g * 10 ** (db / 20)
+            if self.t_in - pre <= st < self.t_in:
+                out.append((self.at, k, pitch, gain))
+                continue
+            for i, (start, speed) in enumerate(self.ramps):
+                end = self.ramps[i + 1][0] if i + 1 < len(self.ramps) else self.dur
+                end = min(end, self.dur)
+                if speed <= 0 or end <= start:
+                    continue
+                a = self.src_time(start)
+                b = a + (end - start) * speed
+                if a <= st < b:
+                    u = start + (st - a) / speed
+                    slow = max(0.75, min(1.0, speed) ** 0.25)
+                    out.append((self.at + u, k, pitch * slow, gain))
+                    break
+        for c in self.s.get("sfx_cues", []):
+            out.append((self.at + float(c[0]), c[1], 1.0, float(c[2]) if len(c) > 2 else 1.0))
+        return out
 
     def _build_follow(self):
         f = self.follow
@@ -621,6 +671,76 @@ class Edit:
         for s in self.sources.values():
             s.close()
 
+# ---------- sound ----------
+
+SR = 48000
+
+def read_wav(path):
+    import wave
+    w = wave.open(path)
+    sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+    raw = w.readframes(n)
+    a = np.frombuffer(raw, {1: np.uint8, 2: np.int16, 4: np.int32}[sw]).astype(np.float32)
+    a = (a - 128) / 128 if sw == 1 else a / float(2 ** (8 * sw - 1))
+    a = a.reshape(-1, ch).mean(1) if ch > 1 else a
+    return a, sr
+
+def decode(path, t0, length):
+    """Stereo float32 at SR, from t0 for length seconds (ffmpeg reads mp3/wav alike)."""
+    raw = subprocess.run([FFMPEG, "-v", "error", "-ss", f"{t0:.4f}", "-t", f"{length:.4f}", "-i", path, "-f", "f32le",
+                          "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+def mix_audio(ed, t0, t1, out_wav):
+    """The music (from audio_in) plus the game's sounds, t0..t1 of the trailer, to a 48 kHz wav."""
+    import wave
+    n = int(round((t1 - t0) * SR))
+    mix = np.zeros((n, 2), np.float32)
+    audio = ed.spec.get("audio")
+    sx = ed.spec.get("sfx", {})
+    if audio:
+        m = decode(audio, float(ed.spec.get("audio_in", 0.0)) + t0, t1 - t0) * float(sx.get("music_gain", 1.0))
+        mix[:min(n, len(m))] += m[:n]
+    if sx:
+        folder = sx.get("dir", "build/trailer/sfx")
+        keys = sx.get("keys", ["fire_*", "hit*", "destroyed", "shield", "miss", "overheat", "boss_phase"])
+        gain = float(sx.get("gain", 0.4))
+        cache, placed = {}, 0
+        for shot in ed.shots:
+            for at, key, pitch, g in shot.sounds(keys):
+                if not (t0 - 1.0 <= at < t1):
+                    continue
+                if key not in cache:
+                    p = os.path.join(folder, key + ".wav")
+                    cache[key] = read_wav(p) if os.path.exists(p) else None
+                if cache[key] is None:
+                    print(f"  (no sound {key})")
+                    continue
+                a, sr = cache[key]
+                step = sr / SR * pitch
+                idx = np.arange(0, len(a) - 1, step)
+                y = np.interp(idx, np.arange(len(a)), a) * gain * g
+                i0 = int(round((at - t0) * SR))
+                if i0 < 0:
+                    y, i0 = y[-i0:], 0
+                y = y[:max(0, n - i0)]
+                mix[i0:i0 + len(y)] += y[:, None]
+                placed += 1
+        print(f"  {placed} game sounds")
+    if ed.spec.get("audio_fade_out"):
+        fo = float(ed.spec["audio_fade_out"])
+        k = int(fo * SR)
+        end = int(round((ed.length - t0) * SR))
+        if 0 < end <= n + k:
+            ramp = np.clip((end - np.arange(n)) / k, 0, 1).astype(np.float32)
+            mix *= ramp[:, None]
+    # a soft limiter: loud moments stay under full scale without clipping
+    mix = np.where(np.abs(mix) > 0.8, np.sign(mix) * (0.8 + 0.2 * np.tanh((np.abs(mix) - 0.8) / 0.2)), mix)
+    w = wave.open(out_wav, "wb")
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
+    w.close()
+
 def main():
     ap = argparse.ArgumentParser(description="Builds the trailer from a shot list.")
     ap.add_argument("shotlist")
@@ -631,6 +751,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="list the shots and check the timeline")
     ap.add_argument("--out", help="override the output path")
     ap.add_argument("--no-audio", action="store_true")
+    ap.add_argument("--audio-only", action="store_true", help="write just the mixed sound (<out>.wav)")
     a = ap.parse_args()
     find_ffmpeg()
     ed = Edit(a.shotlist, a.preview)
@@ -654,14 +775,13 @@ def main():
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     cmd = [FFMPEG, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ed.W}x{ed.H}",
            "-r", str(ed.fps), "-i", "-"]
-    audio = ed.spec.get("audio")
-    if audio and not a.no_audio:
-        a_in = float(ed.spec.get("audio_in", 0.0))  # seconds into the music where the video starts
-        cmd += ["-ss", f"{a_in + a.t0:.3f}", "-t", f"{t1 - a.t0:.3f}", "-i", audio, "-map", "0:v", "-map", "1:a",
-                "-c:a", "aac", "-b:a", "320k"]
-        if ed.spec.get("audio_fade_out"):  # fade the music out over the last N seconds
-            fo = float(ed.spec["audio_fade_out"])
-            cmd += ["-af", f"afade=t=out:st={max(0.0, t1 - a.t0 - fo):.3f}:d={fo:.3f}"]
+    if not a.no_audio and (ed.spec.get("audio") or ed.spec.get("sfx")):
+        mixed = os.path.splitext(out)[0] + ".mix.wav"
+        mix_audio(ed, a.t0, t1, mixed)
+        if a.audio_only:
+            print(f"wrote {mixed}")
+            return
+        cmd += ["-i", mixed, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "320k"]
     if a.preview:
         cmd += ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23"]
     else:  # Steam: H.264, high bitrate, yuv420p

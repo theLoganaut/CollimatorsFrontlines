@@ -1,11 +1,11 @@
 {
- "_note": "The trailer, from the vault note 'Frontlines Trailer Edit Plan'. Timed to frontlines_war.wav (120 bpm: a beat is 0.5 s, a bar 2 s). Fix pass 1 (2026-11-13) follows Logan's notes on the first preview; see the note's Log.",
+ "_note": "The trailer, from the vault note 'Frontlines Trailer Edit Plan'. Timed to custom_trailer_music.mp3 from 5 s in (about 95 bpm: a beat 0.6315 s, a bar 2.526 s, the first beat at 0.06 s); built by retime_custom.py from the 120 bpm cut. Game sounds: sfx_dump.gd + sfx_align.py (see README).",
  "fps": 60,
  "size": [
   1920,
   1080
  ],
- "audio": "art_src/trailer_music/frontlines_war_select.wav",
+ "audio": "art_src/trailer_music/custom_trailer_music.mp3",
  "footage": "build/trailer/footage",
  "font": "assets/fonts/VT323-Scaled.ttf",
  "out": "build/trailer/trailer.mp4",
@@ -13,7 +13,7 @@
   {
    "name": "1a beam blows a part off anchor",
    "at": 0.0,
-   "dur": 2.0,
+   "dur": 2.586,
    "src": "anchor",
    "in": 20.6,
    "trans": {
@@ -22,29 +22,29 @@
    },
    "speed": [
     [
-     0,
+     0.0,
      1.0
     ],
     [
-     0.12,
+     0.155,
      0.28
     ]
    ],
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 1.6,
      "x": 0.47,
      "y": 0.4
     },
     {
-     "t": 1.0,
+     "t": 1.293,
      "zoom": 1.45,
      "x": 0.47,
      "y": 0.4
     },
     {
-     "t": 2.0,
+     "t": 2.586,
      "zoom": 1.05,
      "x": 0.5,
      "y": 0.48,
@@ -53,29 +53,29 @@
    ],
    "shake": [
     [
-     0.1,
+     0.129,
      22
     ]
    ],
    "punch": [
-    0.1
+    0.129
    ]
   },
   {
    "name": "1b push toward anchor",
-   "at": 2.0,
-   "dur": 2.0,
+   "at": 2.586,
+   "dur": 2.526,
    "src": "anchor",
    "in": 36.4,
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 1.0,
      "x": 0.5,
      "y": 0.5
     },
     {
-     "t": 2.0,
+     "t": 2.526,
      "zoom": 1.3,
      "x": 0.47,
      "y": 0.35,
@@ -83,19 +83,19 @@
     }
    ],
    "punch": [
-    3.0
+    2.3
    ],
    "shake": [
     [
-     3.0,
+     2.3,
      14
     ]
    ]
   },
   {
    "name": "1c choose your mech",
-   "at": 4.0,
-   "dur": 6.0,
+   "at": 5.112,
+   "dur": 5.052,
    "src": "hangar_swap",
    "in": 1.78,
    "cursor": true,
@@ -106,15 +106,15 @@
    "text": {
     "text": "CHOOSE YOUR MECH",
     "at": 0.0,
-    "dur": 6.0,
+    "dur": 5.052,
     "pos": "bottom",
     "size": 130
    }
   },
   {
    "name": "2 customize your parts",
-   "at": 10.0,
-   "dur": 8.0,
+   "at": 10.164,
+   "dur": 7.578,
    "src": "refit",
    "in": 2.0,
    "cursor": true,
@@ -170,15 +170,15 @@
    "text": {
     "text": "CUSTOMIZE YOUR PARTS",
     "at": 0.0,
-    "dur": 8.0,
+    "dur": 7.578,
     "pos": "bottom",
     "size": 130
    }
   },
   {
    "name": "3 your turn",
-   "at": 18.0,
-   "dur": 4.0,
+   "at": 17.742,
+   "dur": 5.052,
    "src": "shipyard_pair",
    "in": 6.85,
    "speed": 0.4,
@@ -188,19 +188,19 @@
    },
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 2.0,
      "x": 0.5,
      "y": 0.53
     },
     {
-     "t": 1.4,
+     "t": 1.768,
      "zoom": 1.9,
      "x": 0.5,
      "y": 0.53
     },
     {
-     "t": 2.5,
+     "t": 3.157,
      "zoom": 1.0,
      "x": 0.5,
      "y": 0.5,
@@ -216,8 +216,8 @@
   },
   {
    "name": "4a spike 'em on the warden",
-   "at": 22.0,
-   "dur": 2.0,
+   "at": 22.794,
+   "dur": 1.894,
    "src": "shipyard_pair",
    "in": 9.85,
    "trans": {
@@ -246,15 +246,15 @@
    "text": {
     "text": "ASSAULT THE ENEMY",
     "at": 0.0,
-    "dur": 2.0,
+    "dur": 1.894,
     "pos": "top",
     "size": 130
    }
   },
   {
    "name": "4b redline takes a hit",
-   "at": 24.0,
-   "dur": 2.0,
+   "at": 24.688,
+   "dur": 1.895,
    "src": "redline",
    "in": 32.6,
    "cam": [
@@ -274,8 +274,8 @@
   },
   {
    "name": "4c jackal whiplash",
-   "at": 26.0,
-   "dur": 2.0,
+   "at": 26.583,
+   "dur": 1.894,
    "src": "jackal",
    "in": 7.35,
    "cam": [
@@ -295,8 +295,8 @@
   },
   {
    "name": "4d victory",
-   "at": 28.0,
-   "dur": 2.0,
+   "at": 28.477,
+   "dur": 1.895,
    "src": "shipyard_pair",
    "in": 106.55,
    "cam": [
@@ -332,8 +332,8 @@
   },
   {
    "name": "5a mining grounds",
-   "at": 30.0,
-   "dur": 2.0,
+   "at": 30.372,
+   "dur": 2.526,
    "src": "mining",
    "trans": {
     "type": "flash"
@@ -341,15 +341,15 @@
    "in": {
     "event": "impact",
     "n": 2,
-    "before": 1.4
+    "before": 1.263
    },
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 1.0
     },
     {
-     "t": 2.0,
+     "t": 2.526,
      "zoom": 1.25,
      "x": 0.45,
      "y": 0.4
@@ -364,8 +364,8 @@
   },
   {
    "name": "5b redline attacks",
-   "at": 32.0,
-   "dur": 2.0,
+   "at": 32.898,
+   "dur": 1.894,
    "src": "redline",
    "trans": {
     "type": "pixelize"
@@ -373,13 +373,13 @@
    "in": 11.0,
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 1.1,
      "x": 0.5,
      "y": 0.55
     },
     {
-     "t": 2.0,
+     "t": 1.894,
      "zoom": 1.2,
      "x": 0.5,
      "y": 0.5
@@ -394,13 +394,13 @@
   },
   {
    "name": "5c jackal takes a hit",
-   "at": 34.0,
-   "dur": 1.0,
+   "at": 34.792,
+   "dur": 0.632,
    "src": "jackal",
    "in": 16.0,
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 1.25,
      "x": 0.48,
      "y": 0.7
@@ -409,19 +409,19 @@
    "punch": [],
    "shake": [
     [
-     0.27,
+     0.171,
      16
     ],
     [
-     0.65,
+     0.411,
      12
     ]
    ]
   },
   {
    "name": "5d close hit 2",
-   "at": 35.0,
-   "dur": 1.0,
+   "at": 35.424,
+   "dur": 0.632,
    "src": "mining",
    "in": {
     "event": "impact",
@@ -446,8 +446,8 @@
   },
   {
    "name": "5e three enemies",
-   "at": 36.0,
-   "dur": 1.0,
+   "at": 36.056,
+   "dur": 0.631,
    "src": "triple",
    "in": {
     "event": "turn",
@@ -457,8 +457,8 @@
   },
   {
    "name": "5f flash 1",
-   "at": 37.0,
-   "dur": 0.25,
+   "at": 36.687,
+   "dur": 0.316,
    "src": "anchor",
    "in": {
     "event": "impact",
@@ -476,8 +476,8 @@
   },
   {
    "name": "5f flash 2",
-   "at": 37.25,
-   "dur": 0.25,
+   "at": 37.003,
+   "dur": 0.316,
    "src": "mining",
    "in": {
     "event": "boom",
@@ -495,8 +495,8 @@
   },
   {
    "name": "5f flash 3",
-   "at": 37.5,
-   "dur": 0.25,
+   "at": 37.319,
+   "dur": 0.315,
    "src": "archives",
    "in": {
     "event": "boom",
@@ -514,8 +514,8 @@
   },
   {
    "name": "5f flash 4",
-   "at": 37.75,
-   "dur": 0.25,
+   "at": 37.634,
+   "dur": 0.316,
    "src": "triple",
    "in": {
     "event": "boom",
@@ -533,8 +533,8 @@
   },
   {
    "name": "6a heat climbs",
-   "at": 38.0,
-   "dur": 4.0,
+   "at": 37.95,
+   "dur": 4.073,
    "src": "heat",
    "trans": {
     "type": "flash"
@@ -545,13 +545,13 @@
    },
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 2.2,
      "x": 0.354,
      "y": 0.657
     },
     {
-     "t": 4.0,
+     "t": 4.073,
      "zoom": 2.6
     }
    ],
@@ -564,15 +564,15 @@
    "text": {
     "text": "RIDE THE HEAT",
     "at": 0.0,
-    "dur": 4.0,
+    "dur": 4.073,
     "y": 0.7,
     "size": 120
    }
   },
   {
    "name": "6b overheat",
-   "at": 42.0,
-   "dur": 2.0,
+   "at": 42.023,
+   "dur": 2.242,
    "src": "heat",
    "in": 11.75,
    "speed": [
@@ -611,8 +611,8 @@
   },
   {
    "name": "6c the operator",
-   "at": 44.0,
-   "dur": 4.0,
+   "at": 44.265,
+   "dur": 3.789,
    "src": "operator",
    "trans": {
     "type": "crt"
@@ -621,8 +621,8 @@
   },
   {
    "name": "7a war room walls",
-   "at": 48.0,
-   "dur": 2.0,
+   "at": 48.054,
+   "dur": 2.526,
    "src": "walls",
    "in": {
     "event": "start",
@@ -636,7 +636,7 @@
    "text": {
     "text": "PUSH THE FRONT",
     "at": 0.0,
-    "dur": 5.5,
+    "dur": 5.683,
     "pos": "bottom",
     "size": 130,
     "fade_out": 0.5
@@ -644,8 +644,8 @@
   },
   {
    "name": "7b war table",
-   "at": 50.0,
-   "dur": 2.0,
+   "at": 50.58,
+   "dur": 1.894,
    "src": "table",
    "in": {
     "event": "zoom",
@@ -657,19 +657,19 @@
   },
   {
    "name": "7c sector map",
-   "at": 52.0,
-   "dur": 1.0,
+   "at": 52.474,
+   "dur": 1.263,
    "src": "map",
    "in": 1.5,
    "cam": [
     {
-     "t": 0,
+     "t": 0.0,
      "zoom": 1.3,
      "x": 0.5,
      "y": 0.75
     },
     {
-     "t": 1.0,
+     "t": 1.263,
      "zoom": 1.3,
      "x": 0.5,
      "y": 0.35
@@ -678,8 +678,8 @@
   },
   {
    "name": "7d event",
-   "at": 53.0,
-   "dur": 1.0,
+   "at": 53.737,
+   "dur": 0.632,
    "src": "event",
    "in": 1.5,
    "cam": [
@@ -691,8 +691,8 @@
   },
   {
    "name": "7e shop",
-   "at": 54.0,
-   "dur": 1.0,
+   "at": 54.369,
+   "dur": 0.631,
    "src": "shop",
    "in": 1.5,
    "punch": [
@@ -702,142 +702,252 @@
   {
    "name": "7f hangar",
    "at": 55.0,
-   "dur": 1.0,
+   "dur": 0.632,
    "src": "hangar",
    "in": 1.5,
    "punch": [
     0.0,
-    0.5
+    0.316
    ]
   },
   {
-   "name": "8a anchor",
-   "at": 56.0,
-   "dur": 1.0,
-   "src": "anchor",
-   "in": 0.0,
-   "trans": {
-    "type": "flash"
-   },
+   "name": "8a anchor, their line",
+   "src": "anchor_tf",
+   "in": 5.6,
    "cam": [
     {
      "t": 0,
-     "zoom": 1.4,
+     "zoom": 1.2,
      "x": 0.5,
      "y": 0.3
     },
     {
-     "t": 0.3,
-     "zoom": 1.0,
+     "t": 1.894,
+     "zoom": 1.45,
      "x": 0.5,
-     "y": 0.5,
-     "ease": "out"
+     "y": 0.3,
+     "ease": "linear"
     }
    ],
    "shake": [
     [
-     0.3,
-     14
+     0.0,
+     8
     ]
    ],
-   "speed": 0.2,
+   "trans": {
+    "type": "flash",
+    "dur": 0.15
+   },
    "text": {
     "text": "CONFRONT DEAD ALLIES",
     "at": 0.0,
-    "dur": 3.0,
+    "dur": 5.684,
     "pos": "bottom",
     "size": 130
-   }
+   },
+   "at": 55.632,
+   "dur": 1.894
   },
   {
-   "name": "8b cipher",
-   "at": 57.0,
-   "dur": 1.0,
-   "src": "cipher",
-   "in": 0.0,
+   "name": "8b cipher, their line",
+   "src": "cipher_tf",
+   "in": 5.6,
    "cam": [
     {
      "t": 0,
-     "zoom": 1.4,
+     "zoom": 1.2,
      "x": 0.5,
      "y": 0.3
     },
     {
-     "t": 0.3,
-     "zoom": 1.0,
+     "t": 1.894,
+     "zoom": 1.45,
      "x": 0.5,
-     "y": 0.5,
-     "ease": "out"
+     "y": 0.3,
+     "ease": "linear"
     }
    ],
    "shake": [
     [
-     0.3,
-     14
+     0.0,
+     8
     ]
    ],
-   "speed": 0.2
+   "trans": {
+    "type": "dip",
+    "dur": 0.3
+   },
+   "at": 57.526,
+   "dur": 1.895
   },
   {
-   "name": "8c bedrock",
-   "at": 58.0,
-   "dur": 1.0,
-   "src": "bedrock",
-   "in": 0.0,
+   "name": "8c bedrock, their line",
+   "src": "bedrock_tf",
+   "in": 5.6,
    "cam": [
     {
      "t": 0,
-     "zoom": 1.4,
+     "zoom": 1.2,
      "x": 0.5,
      "y": 0.3
     },
     {
-     "t": 0.3,
-     "zoom": 1.0,
+     "t": 1.894,
+     "zoom": 1.45,
      "x": 0.5,
-     "y": 0.5,
-     "ease": "out"
+     "y": 0.3,
+     "ease": "linear"
     }
    ],
    "shake": [
     [
-     0.3,
-     14
+     0.0,
+     8
     ]
    ],
-   "speed": 0.2
+   "trans": {
+    "type": "dip",
+    "dur": 0.3
+   },
+   "at": 59.421,
+   "dur": 1.895
   },
   {
-   "name": "8d anchor's turn",
-   "at": 59.0,
-   "dur": 3.0,
-   "src": "anchor",
-   "in": 49.35,
-   "punch": {
-    "events": [
-     "boom"
-    ],
-    "amp": 0.04
+   "name": "8p anchor phase 2",
+   "src": "anchor_p2",
+   "in": 61.7,
+   "trans": {
+    "type": "flash",
+    "dur": 0.15
    },
    "cam": [
     {
      "t": 0,
-     "zoom": 1.1,
+     "zoom": 1.55,
      "x": 0.5,
-     "y": 0.55
+     "y": 0.3
+    },
+    {
+     "t": 0.63,
+     "zoom": 1.4,
+     "x": 0.5,
+     "y": 0.32,
+     "ease": "out"
     }
    ],
-   "shake": {
-    "events": [
-     "impact"
+   "shake": [
+    [
+     0.0,
+     18
+    ]
+   ],
+   "punch": [
+    0.0
+   ],
+   "sfx_cues": [
+    [
+     0.0,
+     "hit_heavy",
+     0.8
     ],
-    "px": 16
-   }
+    [
+     0.0,
+     "boss_phase",
+     0.9
+    ]
+   ],
+   "at": 61.316,
+   "dur": 0.631
+  },
+  {
+   "name": "8p cipher phase 2",
+   "src": "cipher_tf",
+   "in": 12.4,
+   "trans": {
+    "type": "flash",
+    "dur": 0.15
+   },
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.55,
+     "x": 0.5,
+     "y": 0.36
+    },
+    {
+     "t": 0.63,
+     "zoom": 1.4,
+     "x": 0.5,
+     "y": 0.38,
+     "ease": "out"
+    }
+   ],
+   "shake": [
+    [
+     0.0,
+     18
+    ]
+   ],
+   "punch": [
+    0.0
+   ],
+   "sfx_cues": [
+    [
+     0.0,
+     "hit_heavy",
+     0.8
+    ]
+   ],
+   "at": 61.947,
+   "dur": 0.631
+  },
+  {
+   "name": "8p bedrock phase 2",
+   "src": "bedrock_tf",
+   "in": 12.8,
+   "trans": {
+    "type": "flash",
+    "dur": 0.15
+   },
+   "cam": [
+    {
+     "t": 0,
+     "zoom": 1.55,
+     "x": 0.5,
+     "y": 0.36
+    },
+    {
+     "t": 0.63,
+     "zoom": 1.4,
+     "x": 0.5,
+     "y": 0.38,
+     "ease": "out"
+    }
+   ],
+   "shake": [
+    [
+     0.0,
+     18
+    ]
+   ],
+   "punch": [
+    0.0
+   ],
+   "sfx_cues": [
+    [
+     0.0,
+     "hit_heavy",
+     0.8
+    ]
+   ],
+   "at": 62.578,
+   "dur": 0.632
   },
   {
    "name": "8e the killing blow",
-   "at": 62.0,
-   "dur": 2.0,
+   "at": 63.21,
+   "dur": 1.263,
    "src": "anchor",
    "in": {
     "event": "game_over",
@@ -860,8 +970,8 @@
   },
   {
    "name": "9a stab 1",
-   "at": 64.0,
-   "dur": 0.5,
+   "at": 64.473,
+   "dur": 0.316,
    "src": "anchor",
    "in": {
     "event": "boom",
@@ -882,12 +992,13 @@
    ],
    "punch": [
     0.0
-   ]
+   ],
+   "sfx_pre": 0.15
   },
   {
    "name": "9a stab 2",
-   "at": 64.5,
-   "dur": 0.5,
+   "at": 64.789,
+   "dur": 0.316,
    "src": "shipyard_pair",
    "in": {
     "event": "boom",
@@ -908,12 +1019,13 @@
    ],
    "punch": [
     0.0
-   ]
+   ],
+   "sfx_pre": 0.15
   },
   {
    "name": "9a stab 3",
-   "at": 65.0,
-   "dur": 0.5,
+   "at": 65.105,
+   "dur": 0.315,
    "src": "mining",
    "in": {
     "event": "boom",
@@ -934,12 +1046,13 @@
    ],
    "punch": [
     0.0
-   ]
+   ],
+   "sfx_pre": 0.15
   },
   {
    "name": "9a victory",
-   "at": 65.5,
-   "dur": 0.5,
+   "at": 65.42,
+   "dur": 0.316,
    "src": "anchor",
    "in": {
     "event": "game_over",
@@ -951,12 +1064,13 @@
    },
    "punch": [
     0.0
-   ]
+   ],
+   "sfx_pre": 0.15
   },
   {
    "name": "9b title",
-   "at": 66.0,
-   "dur": 2.0,
+   "at": 65.736,
+   "dur": 6.584,
    "src": "image:art_src/steam_capsules/library_hero_3840x1240.png",
    "trans": {
     "type": "flash",
@@ -970,9 +1084,9 @@
    ],
    "overlays": [
     {
-     "image": "art_src/steam_capsules/library_logo.png",
+     "image": "art_src/steam_capsules/old/library_logo_1262x346.png",
      "at": 0.0,
-     "dur": 2.0,
+     "dur": 6.584,
      "width": 0.94,
      "y": 0.27,
      "slam": true,
@@ -981,12 +1095,28 @@
     {
      "text": "Wishlist now on Steam",
      "at": 0.8,
-     "dur": 1.2,
+     "dur": 5.784,
      "y": 0.8,
      "size": 96,
      "style": "panel"
     }
    ]
   }
- ]
+ ],
+ "audio_in": 5.0,
+ "audio_fade_out": 1.2,
+ "sfx": {
+  "dir": "build/trailer/sfx",
+  "gain": 0.3,
+  "music_gain": 2.0,
+  "keys": [
+   "fire_*",
+   "hit*",
+   "destroyed",
+   "shield",
+   "miss",
+   "overheat",
+   "boss_phase"
+  ]
+ }
 }

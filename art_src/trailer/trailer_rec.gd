@@ -23,7 +23,8 @@ extends SceneTree
 ##
 ## Events: {"fps", "size", "frames", "events": [{"frame", "t", "type", ...}]}. Positions are
 ## "x"/"y" in 0..1 of the frame, so they hold at any resolution. Types: scene, hit, destroyed,
-## card, overheat, vent, turn, enemy_turn, game_over, heat (value), pick, drop, pan, zoom, end.
+## card, overheat, vent, turn, enemy_turn, game_over, heat (value), pick, drop, pan, zoom, sfx (key, pitch, db: a
+## sound the game played), end.
 ## hit / destroyed are when the rules decide (an enemy turn's all land on one frame); impact / boom
 ## are when the player SEES them (the floating number, DESTROYED), with "who" it landed on:
 ## sync cuts and the camera to impact / boom.
@@ -83,8 +84,29 @@ func _tick() -> void:
 		if h != _last_heat:
 			_last_heat = h
 			_event("heat", {"value": h, "max": scene.combat.player_mech.heat_capacity()})
+	_log_sfx()
 	if _stop_at > 0 and frame >= _stop_at:
 		_finish()
+
+## Every sound the Sfx autoload started this frame ("sfx": key, pitch, db), so the editor can lay the
+## game's own sounds under the footage (Movie Maker's audio is thrown away with the frames).
+## Sfx.play hands each sound the next voice in a ring, so the ring's index says how many started.
+var _sfx_next := 0
+var _sfx_keys := {}
+func _log_sfx() -> void:
+	var sfx := root.get_node_or_null("Sfx")
+	if sfx == null or not ("_next" in sfx):
+		return
+	var nxt: int = sfx._next
+	var n: int = sfx._players.size()
+	while _sfx_next != nxt:
+		var p: AudioStreamPlayer = sfx._players[_sfx_next]
+		if _sfx_keys.size() != sfx._streams.size():
+			_sfx_keys.clear()
+			for k in sfx._streams:
+				_sfx_keys[sfx._streams[k]] = k
+		_event("sfx", {"key": _sfx_keys.get(p.stream, "?"), "pitch": snappedf(p.pitch_scale, 0.001), "db": p.volume_db})
+		_sfx_next = (_sfx_next + 1) % n
 
 ## What a Steam viewer shouldn't see: the Feedback buttons, the build label, and in a fight the
 ## speed / settings / map / log buttons.
