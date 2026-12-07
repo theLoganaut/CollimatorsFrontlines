@@ -32,5 +32,8 @@ static func run_all(t: TestContext) -> void:
 	t.assert_true(run.parts_seen.has(some_id), "a part gained is seen")
 	run.see_parts([some_id])
 	t.assert_eq(run.parts_seen.count(some_id), 1, "noted once")
+	RunShop.stock_shop(run)
+	var stock: Array = run.shop["parts"].filter(func(id): return id != RunData.NO_STOCK)
+	t.assert_true(not stock.is_empty() and stock.all(func(id): return run.parts_seen.has(id)), "an autonomous bay's stock is seen without buying")
 	var back := RunSave.from_dict(RunSave.to_dict(run), all[0], _mission())
 	t.assert_eq(back.parts_seen, run.parts_seen, "saved and loaded with the run")
