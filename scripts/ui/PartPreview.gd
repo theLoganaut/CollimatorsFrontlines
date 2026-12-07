@@ -53,9 +53,14 @@ func _layout() -> void:
 	_hint.position = Vector2(PAD, PAD)
 	_hint.size = size - Vector2(PAD, PAD) * 2.0
 
+## Shown grayed with a lock (the demo Hangar's unseen parts).
+var locked: bool = false
+
 ## Shows a part (an installed one keeps its HP); null shows the hint.
-func show_part(part: ComponentData) -> void:
+## `p_locked`: not seen yet, so it can be read but not mounted.
+func show_part(part: ComponentData, p_locked: bool = false) -> void:
 	component = part
+	locked = p_locked and part != null
 	_hint.visible = part == null
 	_scroll.visible = part != null
 	for c in _info.get_children():
@@ -77,6 +82,8 @@ func show_part(part: ComponentData) -> void:
 	head.add_child(UIKit.label("·  %s" % ComponentLibrary.weight_class_of(part.library_id).capitalize(), 10, Color("b9d8d4")))
 	_info.add_child(head)
 	_info.add_child(UIKit.label(part.name, 18, Color("dffcf8"), true))
+	if locked:
+		_info.add_child(UIKit.label("LOCKED  ·  find it in a run to mount it", 11, Palette.LOCKED_INK))
 	var hp := "%d HP" % part.max_hp if part.current_hp == part.max_hp else "%d / %d HP" % [part.current_hp, part.max_hp]
 	_info.add_child(UIKit.label("%s  ·  %d cells" % [hp, part.cells.size()], 12, Palette.WARNING if part.current_hp < part.max_hp else Color("b9d8d4")))
 	_info.add_child(_rule())
@@ -89,6 +96,7 @@ func show_part(part: ComponentData) -> void:
 			var sub := _card_details(card)
 			if sub != "":
 				_info.add_child(UIKit.rich_label(sub, 11, Color("9fb9b6")))
+	_info.modulate = Color(0.72, 0.74, 0.76) if locked else Color.WHITE
 	_shape.queue_redraw()
 	queue_redraw()
 
@@ -136,3 +144,7 @@ func _draw_shape() -> void:
 	for c in _shape_part.placed_cells:
 		var r := Rect2(origin + Vector2(c.y, c.x) * (cell + GAP), Vector2(cell, cell))
 		PartArt.draw_part_cell(_shape, r, _shape_part, c)
+		if locked:
+			_shape.draw_rect(r, Palette.LOCKED_WASH, true)
+	if locked: # a lock over the middle of the shape
+		Palette.draw_lock(_shape, SHAPE_BOX / 2.0, minf(56.0, SHAPE_BOX.y * 0.4))

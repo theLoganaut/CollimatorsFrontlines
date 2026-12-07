@@ -262,11 +262,16 @@ func _on_part_hovered(_g: PackingGrid, part: ComponentData) -> void:
 
 func _show_detail_id(id: String) -> void:
 	if _drag == null:
-		_preview.show_part(ComponentLibrary.make(id))
+		_preview.show_part(ComponentLibrary.make(id), not Profile.part_unlocked(id))
 
 # ---------- placing parts ----------
 
 func _pick_from_armory(id: String) -> void:
+	if not Profile.part_unlocked(id): # the demo: only parts seen in a run (or a starting loadout's) can be mounted
+		_end_drag()
+		_preview.show_part(ComponentLibrary.make(id), true)
+		UIKit.set_prompt(_message, "%s is locked. Find it in a salvage crate or a deployment order to unlock it." % ComponentLibrary.definition(id).get("name", id))
+		return
 	_end_drag()
 	_drag = ComponentLibrary.make(id)
 	_drag_steps = 0

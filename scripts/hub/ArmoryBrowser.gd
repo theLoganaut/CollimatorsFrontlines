@@ -153,14 +153,23 @@ func _rebuild() -> void:
 	for id in _ids:
 		if _matches(id):
 			shown.append(id)
-	for id in _sorted(shown):
+	var sorted := _sorted(shown)
+	var open := sorted.filter(func(id): return Profile.part_unlocked(id))
+	var locked := sorted.filter(func(id): return not Profile.part_unlocked(id))
+	for id in open + locked: # parts the pilot can mount first, the locked ones after
 		var row := ArmoryRow.new()
 		row.custom_minimum_size = Vector2(0, ROW_H)
 		row.setup(id)
+		row.locked = locked.has(id)
 		row.mouse_entered.connect(func(): part_hovered.emit(id))
 		row.pressed.connect(func(): part_picked.emit(id))
 		_list.add_child(row)
-	_header.text = "ARMORY  ·  %d of %d Surplus parts for a %s chassis" % [shown.size(), _ids.size(), weight_class.capitalize()]
+	var unlocked := _ids.filter(func(id): return Profile.part_unlocked(id)).size()
+	if unlocked < _ids.size(): # the demo's locks: how many can be mounted
+		_header.text = "ARMORY  ·  %s  ·  %d of %d unlocked%s" % [weight_class.capitalize(), unlocked, _ids.size(),
+			"" if shown.size() == _ids.size() else "  ·  %d shown" % shown.size()]
+	else:
+		_header.text = "ARMORY  ·  %d of %d Surplus parts for a %s chassis" % [shown.size(), _ids.size(), weight_class.capitalize()]
 	_empty.visible = shown.is_empty()
 
 
@@ -176,6 +185,12 @@ class ArmoryRow extends Control:
 	## A price (the Autonomous Bay's stock), drawn as a chip on the right.
 	var price_text: String = ""
 	var price_color: Color = Palette.SCRAPS
+	## Not seen yet (the demo Hangar): grayed, with a lock; it can be inspected, not mounted.
+	var locked: bool = false:
+		set(v):
+			locked = v
+			mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if v else Control.CURSOR_POINTING_HAND
+			queue_redraw()
 	var _hover := false
 	var _summary := ""
 	var _class_tag := ""
@@ -200,7 +215,7 @@ class ArmoryRow extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if locked else Control.CURSOR_POINTING_HAND
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		mouse_entered.connect(func(): _hover = true; queue_redraw())
 		mouse_exited.connect(func(): _hover = false; queue_redraw())
@@ -247,3 +262,6 @@ class ArmoryRow extends Control:
 			draw_rect(tag, Color(Palette.WARNING, 0.15), true)
 			draw_rect(tag, Color(Palette.WARNING, 0.7), false, 1.0)
 			draw_string(font, tag.position + Vector2(5, 11), _class_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Palette.WARNING)
+		if locked: # grayed over, a lock where the shape is
+			draw_rect(r, Palette.LOCKED_WASH, true)
+			Palette.draw_lock(self, Vector2(8.0 + box / 2.0, size.y / 2.0), box * 0.62)

@@ -4,6 +4,8 @@ Turn-based, Slay-the-Spire-style mech combat game in **Godot 4.7 / GDScript**. Y
 components into a chassis grid. Each component grants cards, and you spend **Heat** to play them against
 individual enemy components. A mech is destroyed once all of its hardpoints are, or (enemies) once its HP falls to its threshold.
 
+**Demo branch** (`demo`, the Steam demo): `data/demo.json` / `Demo` hide locations (`GameData.sectors()` filters them; `all_sectors()` doesn't) and lock Hangar parts the pilot hasn't seen (`RunData.parts_seen` → `Profile.seen_parts`, `Profile.part_unlocked`). Hermes: `Frontlines Demo Branch`.
+
 **Scene flow:** War Room (main scene) → War Table → sector map (3 locations, each with a rolled mission type) →
 pop-up (optional seed) → Launch → `LocationMap` (Slay-the-Spire-style stops: fights, elites, events, repair bays,
 autonomous bays, boss) → the stop's screen (`CombatScene`, `RewardScreen`, `RefitScreen`, `RepairBayScreen`,

@@ -38,6 +38,7 @@ func _initialize() -> void:
 	TestSaves.run_all(t)
 	TestThreat.run_all(t)
 	TestTurnVariety.run_all(t)
+	TestDemo.run_all(t)
 
 	t.summary()
 	quit(1 if t.failed > 0 else 0)

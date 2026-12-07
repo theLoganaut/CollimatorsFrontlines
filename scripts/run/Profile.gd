@@ -56,6 +56,9 @@ var mech_record: Dictionary = {}
 ## The Info Bay codex: enemy ids met in a fight, deployment order ids offered.
 var seen_enemies: Array = []
 var seen_orders: Array = []
+## Part library ids the pilot has come across in runs (RunData.parts_seen):
+## with every mech's starting loadout, what the demo's Hangar lets them mount.
+var seen_parts: Array = []
 var enemy_record: Dictionary = {}
 var lifetime: Dictionary = {}
 var achievements: Dictionary = {}
@@ -126,6 +129,11 @@ func load_profile() -> void:
 		lifetime = total.to_dict()
 	seen_orders = d.get("seen_orders", [])
 	seen_enemies = d.get("seen_enemies", [])
+	seen_parts = d.get("seen_parts", [])
+	for mid in loadouts: # parts already in a saved loadout or on the Hangar bench stay usable
+		for e in loadouts[mid] + hangar_bench.get(mid, []):
+			if not seen_parts.has(str(e.get("id", ""))):
+				seen_parts.append(str(e.get("id", "")))
 	for id in bosses_faced + enemy_record.keys(): # from before the codex
 		if not seen_enemies.has(id):
 			seen_enemies.append(id)
@@ -150,9 +158,32 @@ func save() -> void:
 		"directives": directives, "directives_done_total": directives_done_total, "weekly": weekly, "streak": streak,
 		"history": history, "boss_record": boss_record, "tutorial_done": tutorial_done, "base_name": base_name, "seen_hints": seen_hints,
 		"memorial_points": memorial_points, "daily": daily, "mech_record": mech_record, "enemy_record": enemy_record,
-		"seen_enemies": seen_enemies, "seen_orders": seen_orders, "lifetime": lifetime, "achievements": achievements,
+		"seen_enemies": seen_enemies, "seen_orders": seen_orders, "seen_parts": seen_parts, "lifetime": lifetime, "achievements": achievements,
 		"threat": threat,
 	})
+
+## Takes a run's seen parts (RunData.parts_seen); saves if any were new.
+func learn_parts(ids: Array) -> void:
+	var fresh := false
+	for id in ids:
+		if not seen_parts.has(str(id)):
+			seen_parts.append(str(id))
+			fresh = true
+	if fresh:
+		save()
+
+var _starting_parts: Dictionary = {}
+
+## Whether the Hangar lets the pilot mount `id`: always, unless the demo
+## locks unseen parts; then only a mech's starting part or one seen in a run.
+func part_unlocked(id: String) -> bool:
+	if not Demo.lock_unseen_parts():
+		return true
+	if _starting_parts.is_empty():
+		for mid in GameData.PLAYER_MECHS:
+			for c in GameData.player_mech(mid, []).components:
+				_starting_parts[c.library_id] = true
+	return _starting_parts.has(id) or seen_parts.has(id)
 
 func reroll_sector() -> void:
 	sector_seed = randi() % 1000000000 + 1

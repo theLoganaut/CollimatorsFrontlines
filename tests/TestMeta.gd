@@ -31,7 +31,9 @@ static func run_all(t: TestContext) -> void:
 	t.assert_eq(w, Meta.weeklies_for("2026-W40"), "the same week rolls the same weeklies")
 	t.assert_eq(w.size(), Balance.get_int("meta", "weekly_per_week", 2), "weekly_per_week of them")
 	t.assert_true(w.all(func(id): return not Meta.directive(id).is_empty()), "each one exists")
-	t.assert_eq(Meta.directive_defs().size(), 30, "30 dailies in the pool")
+	var hidden: int = JSON.parse_string(FileAccess.get_file_as_string("res://data/directives.json"))["directives"].filter(func(d): return Demo.location_hidden(str(d.get("location", "")))).size()
+	t.assert_eq(Meta.directive_defs().size(), 30 - hidden, "30 dailies in the pool (less the demo's hidden locations')")
+	t.assert_true(Meta.directive_defs().all(func(d): return not Demo.location_hidden(str(d.get("location", "")))), "none at a location the demo hides")
 
 	t.group("meta: directive filters")
 	var ship := RunData.new(GameData_sector("shipyard"), DataLoader.load_mech_from_file("res://data/mechs/bastion.json"), 3, {})

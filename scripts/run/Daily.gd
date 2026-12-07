@@ -12,7 +12,7 @@ extends RefCounted
 static func setup(date: String) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("daily:" + date)
-	var sectors: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/sectors.json"))["locations"]
+	var sectors: Array = Demo.visible_locations(JSON.parse_string(FileAccess.get_file_as_string("res://data/sectors.json"))["locations"])
 	var missions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missions.json"))["missions"]
 	var mission_ids: Array = missions.keys().filter(func(id): return not missions[id].get("training", false))
 	mission_ids.sort()

@@ -1,0 +1,5 @@
+{
+  "_note": "The demo branch (Logan, 2026-12-07): a smaller spinoff of the game for the Steam demo. `hidden_locations`: locations kept in sectors.json (so merges from main stay clean) but never offered: not on the War Table, not in the daily run, not in directives or the codex. `lock_unseen_parts`: the Hangar's armory only lets a pilot mount parts they've seen (a mech's starting loadout, or offered in a salvage crate, a deployment order's pick, or gained in a run); the rest show grayed with a lock.",
+  "hidden_locations": ["mining_grounds"],
+  "lock_unseen_parts": true
+}

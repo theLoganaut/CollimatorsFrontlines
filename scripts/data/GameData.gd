@@ -70,7 +70,12 @@ func boss_ids() -> Array:
 			out.append(d["id"])
 	return out
 
+## The locations a pilot can go to (the demo holds some back: Demo.hidden_locations).
 func sectors() -> Array:
+	return Demo.visible_locations(all_sectors())
+
+## Every location in sectors.json, hidden ones included (a saved run's location).
+func all_sectors() -> Array:
 	if _sectors.is_empty():
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(SECTORS_PATH))
 		if typeof(parsed) == TYPE_DICTIONARY:
@@ -80,7 +85,7 @@ func sectors() -> Array:
 	return _sectors
 
 func sector(id: String) -> Dictionary:
-	for s in sectors():
+	for s in all_sectors():
 		if s.get("id", "") == id:
 			return s
 	return {}

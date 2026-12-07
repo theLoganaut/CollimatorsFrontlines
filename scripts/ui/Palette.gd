@@ -64,6 +64,27 @@ const STATUS_COLORS_SAFE := {
 static func status_color(status: String) -> Color:
 	return (STATUS_COLORS_SAFE if colorblind else STATUS_COLORS).get(status, Color.WHITE)
 
+## Locked things (the demo Hangar's unseen parts): a gray wash over them.
+const LOCKED_WASH := Color(0.16, 0.18, 0.2, 0.5)
+const LOCKED_INK := Color("c9d2d6")
+
+## A padlock `h` tall centred on `c`: a shackle arc over a body with a keyhole.
+static func draw_lock(ci: CanvasItem, c: Vector2, h: float, col: Color = LOCKED_INK) -> void:
+	var bw := h * 0.72
+	var bh := h * 0.56
+	var body := Rect2(c + Vector2(-bw / 2.0, h / 2.0 - bh), Vector2(bw, bh))
+	var sr := bw * 0.3
+	var w := maxf(1.5, h * 0.11)
+	var top := body.position.y
+	ci.draw_line(Vector2(c.x - sr, top), Vector2(c.x - sr, top - h * 0.12), col, w, true)
+	ci.draw_line(Vector2(c.x + sr, top), Vector2(c.x + sr, top - h * 0.12), col, w, true)
+	ci.draw_arc(Vector2(c.x, top - h * 0.12), sr, PI, TAU, 16, col, w, true)
+	ci.draw_rect(body.grow(1.0), Color(0.02, 0.03, 0.05, 0.9), true)
+	ci.draw_rect(body, col, true)
+	var k := body.get_center()
+	ci.draw_circle(k - Vector2(0, bh * 0.08), maxf(1.2, bh * 0.14), Color(0.05, 0.06, 0.08))
+	ci.draw_line(k - Vector2(0, bh * 0.04), k + Vector2(0, bh * 0.24), Color(0.05, 0.06, 0.08), maxf(1.0, bh * 0.1))
+
 ## One status marker of radius `r` at `c` (Logan, 2026-10-13: code-drawn
 ## glyphs): a dark chip edged in the status's color with its symbol on it.
 ## Bolt Shock, drop Acid, fire Burn, bubble Absorb, shield Deflect,

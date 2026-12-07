@@ -63,6 +63,7 @@ func advance() -> void:
 	if run == null:
 		SceneRouter.go(SceneRouter.WAR_ROOM)
 		return
+	Profile.learn_parts(run.parts_seen) # the Hangar unlocks them now, even if the run is never finished
 	if run.is_over():
 		var cleared := run.result == RunData.Result.CLEARED
 		end_run()
@@ -72,6 +73,8 @@ func advance() -> void:
 	SceneRouter.go(PHASE_SCENES.get(run.phase, SceneRouter.LOCATION_MAP))
 
 func end_run() -> void:
+	if run != null:
+		Profile.learn_parts(run.parts_seen)
 	if run != null and not run.mission.get("training", false): # training doesn't count
 		Profile.record_run(run)
 		PlaytestReport.write(PlaytestReport.for_run(run, Profile.history[0]), "%s_%s" % [run.player_mech.id, run.location.get("id", "")])

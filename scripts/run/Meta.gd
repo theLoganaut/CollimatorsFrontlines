@@ -55,6 +55,7 @@ static func directive_defs() -> Array:
 	if _directives.is_empty():
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(DIRECTIVES_PATH))
 		_directives = parsed.get("directives", []) if typeof(parsed) == TYPE_DICTIONARY else []
+		_directives = _directives.filter(func(d): return not Demo.location_hidden(str(d.get("location", ""))))
 	return _directives
 
 ## The weekly tier: bigger goals, a few a week.
@@ -62,6 +63,7 @@ static func weekly_defs() -> Array:
 	if _weekly.is_empty():
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(DIRECTIVES_PATH))
 		_weekly = parsed.get("weekly", []) if typeof(parsed) == TYPE_DICTIONARY else []
+		_weekly = _weekly.filter(func(d): return not Demo.location_hidden(str(d.get("location", ""))))
 	return _weekly
 
 static func directive(id: String) -> Dictionary:

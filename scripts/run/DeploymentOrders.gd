@@ -275,6 +275,8 @@ static func pick_category(run: RunData, category: String) -> Array:
 	if step["category"] == "":
 		step["category"] = category
 		step["options"] = Economy.roll_options(category, run.rng, int(step.get("rolls", 1)), run.player_mech.weight_class, step["rarity"], int(step.get("count", -1)))
+		if not step.get("blind", false): # sealed crates show only the one opened (seen as it's taken)
+			run.see_parts(step["options"])
 	return step["options"]
 
 ## A pick step's Surprise me (as on the salvage screen): a random category,

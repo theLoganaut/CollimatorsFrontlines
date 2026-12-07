@@ -121,6 +121,10 @@ func _ready() -> void:
 		if args.size() > 3 and "_tab" in station:
 			station._tab = args[3]
 			station._rebuild() if station.has_method("_rebuild") else station._fill()
+		elif args.size() > 3 and station.has_method("_show_detail_id"): # hub_hangar <out> <s> <part id>: inspect it, armory scrolled to the end (the demo's locked parts)
+			station._show_detail_id(args[3])
+			await get_tree().process_frame
+			station._armory._scroll.scroll_vertical = 100000
 		if "--open-stats" in OS.get_cmdline_user_args(): # the Pilot Log: open the first run's Stats
 			await get_tree().process_frame
 			for b in station.find_children("*", "Button", true, false):

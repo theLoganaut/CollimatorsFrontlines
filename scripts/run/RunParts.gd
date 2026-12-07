@@ -13,6 +13,7 @@ static func new_part(run: RunData, library_id: String) -> ComponentData:
 		id = "%s_%d" % [library_id, n]
 		n += 1
 	comp.set_instance_id(id)
+	run.see_parts([library_id])
 	return comp
 
 static func id_in_use(run: RunData, id: String) -> bool:

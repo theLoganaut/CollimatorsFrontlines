@@ -108,6 +108,10 @@ var fight_rolls: Dictionary = {}
 var encounter_history: Array = []
 ## Event ids this run has had (RunEvents.pick doesn't repeat them).
 var events_seen: Array = []
+## Part library ids this run has shown the pilot: a salvage crate's parts once
+## opened, a deployment order pick's options, every part gained. Profile.learn_parts
+## takes them for the Hangar (the demo locks parts not seen yet: Demo).
+var parts_seen: Array = []
 ## Every fight this run, for the Pilot Log: [{enemies: [ids], kind, won, turns,
 ## damage_taken, hp_left, hp_max, replay (its Replays file, if recorded)}].
 var fight_log: Array = []
@@ -549,6 +553,7 @@ func choose_reward_category(category: String) -> Array:
 		return []
 	if reward["category"] == "":
 		reward["category"] = category
+	see_parts(reward["options"].get(reward["category"], []))
 	return reward["options"].get(reward["category"], [])
 
 ## Surprise me (Logan, 2026-11-12): a random crate and a random part in it,
@@ -572,6 +577,7 @@ func surprise_reward() -> String:
 	var opts: Array = reward["options"][cat]
 	reward["category"] = cat
 	reward["surprise"] = opts[pick.randi() % opts.size()]
+	see_parts([reward["surprise"]])
 	return reward["surprise"]
 
 ## Takes one of the chosen category's parts into Cargo. Returns the new
@@ -627,6 +633,12 @@ func finish_reward() -> void:
 ## A fresh copy of a Refit Bay part with an id unique on this run.
 func new_part(library_id: String) -> ComponentData:
 	return RunParts.new_part(self, library_id)
+
+## Notes parts as shown to the pilot (parts_seen).
+func see_parts(ids: Array) -> void:
+	for id in ids:
+		if str(id) != "" and not parts_seen.has(str(id)):
+			parts_seen.append(str(id))
 
 func discard_from_cargo(comp: ComponentData) -> void:
 	RunParts.discard_from_cargo(self, comp)
