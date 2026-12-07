@@ -7,7 +7,7 @@ extends Node
 ## plays on as normal.
 
 const APP_ID_SETTING := "steam/initialization/app_data/app_id"
-const DEFAULT_APP_ID := 5441720
+const DEFAULT_APP_ID := 5832670 # the demo app (the demo branch; main: 5441720)
 
 ## Steam initialised and the user logged on.
 var available: bool = false
