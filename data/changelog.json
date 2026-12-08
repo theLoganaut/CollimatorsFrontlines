@@ -625,14 +625,58 @@
     "in_demo": {
       "title": "DEMO FEATURES",
       "items": [
-        "All three mechs, light to heavy, each with its own grid and starting loadout",
-        "Over 100 parts to find, fit and combine; find one in a run to unlock it in the Hangar",
-        "Two locations, each with its own enemies, elites, conditions and boss",
-        "Threat levels 1 to 5 on every location",
-        "Three mission modes that change how a run plays: Assault, Rescue and Deep Recon",
-        "24 events with tradeoff choices",
-        "A seeded daily run, the same for every pilot, with a Steam leaderboard",
-        "Playable on Steam Deck"
+        {
+          "label": "Three mechs:",
+          "text": "Redline, Bastion and Jackal, light to heavy, each with its own grid and starting loadout."
+        },
+        {
+          "label": "Over 100 parts:",
+          "text": "hardpoints, reactors and protocols to find, fit and combine. Every part you come across in a run unlocks in the Hangar."
+        },
+        {
+          "label": "Two locations:",
+          "text": "the Shipyard and the Data Archives, each with its own enemies, elites, conditions and boss."
+        },
+        {
+          "label": "45 enemies,",
+          "text": "including roamers that turn up anywhere and bosses that transform at half HP."
+        },
+        {
+          "label": "Three mission modes:",
+          "text": "Assault, Rescue and Deep Recon, each changing how a run plays."
+        },
+        {
+          "label": "Threat levels 1 to 5",
+          "text": "on every location, for harder runs and bigger Chip rewards."
+        },
+        {
+          "label": "Deployment orders:",
+          "text": "pick a head start before every mission: parts, crates, upgrades or a gamble."
+        },
+        {
+          "label": "Salvage crates:",
+          "text": "after every win, pick a crate and a part, or let Surprise me pick both."
+        },
+        {
+          "label": "24 events",
+          "text": "with tradeoff choices, plus repair bays, autonomous bays and refits along the way."
+        },
+        {
+          "label": "The Daily Operation:",
+          "text": "a seeded run, the same for every pilot, with a Steam leaderboard."
+        },
+        {
+          "label": "The War Room:",
+          "text": "daily and weekly directives, the Pilot Log with replays of your fights, the Memorial Wall, the Info Bay and the Livery Bay."
+        },
+        {
+          "label": "Training:",
+          "text": "a short guided mission that walks you through the War Table, combat and refits."
+        },
+        {
+          "label": "Steam Deck",
+          "text": "and full controller support."
+        }
       ]
     },
     "on_release": {
@@ -640,27 +684,40 @@
       "items": [
         {
           "label": "The Mining Grounds:",
-          "text": "a third location, with its own enemies, conditions and boss"
+          "text": "a third location, open-pit mines with their own enemies, conditions and boss."
         },
         {
           "label": "The Airbase:",
-          "text": "a fourth location, with new enemies, crosswinds and a new corrupted Collimator to face"
+          "text": "a fourth location, with new enemies, crosswinds and a new corrupted Collimator to face."
         },
         {
-          "label": "Harrier,",
-          "text": "a fourth mech, unlocked by clearing Research Runs"
+          "label": "Harrier:",
+          "text": "a fourth mech, unlocked by clearing Research Runs."
         },
         {
           "label": "The Research Bay:",
-          "text": "50+ new parts to find and unlock, not found in the demo"
+          "text": "50+ new parts to find and unlock, none of them in the demo."
         },
         {
           "label": "Backline Blitz:",
-          "text": "a new mission mode featuring a gauntlet of elites and a boss"
+          "text": "a new mission mode, a gauntlet of elites and a boss."
         },
-        "Unlock liveries (skins) with earned in-game currency",
-        "Steam achievements and Steam Cloud saves",
-        "Background music, boss music and better sound effects"
+        {
+          "label": "More liveries",
+          "text": "to unlock with the Chips you earn."
+        },
+        {
+          "label": "Steam achievements",
+          "text": "and Steam Cloud saves."
+        },
+        {
+          "label": "Music and sound:",
+          "text": "background music, boss music and better sound effects."
+        },
+        {
+          "label": "And more,",
+          "text": "including your ideas from the demo."
+        }
       ]
     }
   }
