@@ -6,6 +6,8 @@ extends CanvasLayer
 ## updates, in order). It pops up on the first War Room visit after an
 ## update (a brand-new pilot skips it); opening it marks this version as read
 ## (Profile.seen_hints). The War Room's version stamp (bottom right) reopens it.
+## The demo build (changelog.json has "demo") shows two tabs instead: In the
+## Demo (what this build has) and On Release (what the full game adds).
 
 const PATH := "res://data/changelog.json"
 const PANEL_SIZE := Vector2(620, 540)
@@ -21,6 +23,8 @@ var _swap: Button
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _showing_next: bool = false
+## The demo's two tabs (In the Demo, On Release); empty outside the demo.
+var _tabs: Array[Button] = []
 
 static func data() -> Dictionary:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -80,7 +84,17 @@ func _ready() -> void:
 	_title = UIKit.label("", 20, LEAD)
 	top.add_child(_title)
 	top.add_child(UIKit.spacer())
+	if data().has("demo"):
+		for i in range(2):
+			var tab := GlassPanel.button(["In the Demo", "On Release"][i], 13)
+			tab.custom_minimum_size = Vector2(130, 34)
+			tab.pressed.connect(func():
+				_showing_next = i == 1
+				_fill())
+			top.add_child(tab)
+			_tabs.append(tab)
 	_swap = GlassPanel.button("", 13, true, Palette.LINK)
+	_swap.visible = _tabs.is_empty()
 	_swap.custom_minimum_size = Vector2(150, 34)
 	_swap.pressed.connect(func():
 		_showing_next = not _showing_next
@@ -113,6 +127,9 @@ func _fill() -> void:
 	for c in _list.get_children():
 		c.queue_free()
 	var d := data()
+	if d.has("demo"):
+		_fill_demo(d["demo"])
+		return
 	_title.text = "WHAT'S NEXT?!" if _showing_next else "WHAT'S NEW?!"
 	_swap.text = "What's New?!" if _showing_next else "What's Next?!"
 	if _showing_next:
@@ -138,6 +155,18 @@ func _fill() -> void:
 				_add_note(r["note"])
 			for item in r.get("items", []):
 				_add_item(item, 0)
+	_scroll.scroll_vertical = 0
+
+## The demo's board: what the demo has, or what release adds.
+func _fill_demo(demo: Dictionary) -> void:
+	_title.text = "ON RELEASE" if _showing_next else "IN THE DEMO"
+	for i in range(_tabs.size()):
+		GlassPanel.style_button(_tabs[i], (i == 1) == _showing_next, Palette.LINK)
+	var page: Dictionary = demo.get("on_release" if _showing_next else "in_demo", {})
+	_list.add_child(UIKit.label(str(page.get("intro", "")), 13, Palette.TEXT_MUTED))
+	_list.add_child(_gap(4))
+	for item in page.get("items", []):
+		_add_item(item, 0)
 	_scroll.scroll_vertical = 0
 
 func _add_release_head(r: Dictionary) -> void:

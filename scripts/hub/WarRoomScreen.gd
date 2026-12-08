@@ -190,7 +190,7 @@ func _ready() -> void:
 	_build_label = UIKit.label(BuildInfo.label(), 10, Color(Palette.TEXT_MUTED, 0.7))
 	_build_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_build_label.tooltip_text = "What's new in this update, and what's coming next"
+	_build_label.tooltip_text = "What's in the demo, and what the full game adds" if WhatsNewDialog.data().has("demo") else "What's new in this update, and what's coming next"
 	_build_label.mouse_entered.connect(func(): _build_label.add_theme_color_override("font_color", Palette.LINK))
 	_build_label.mouse_exited.connect(func(): _build_label.add_theme_color_override("font_color", Color(Palette.TEXT_MUTED, 0.7)))
 	_build_label.gui_input.connect(func(e: InputEvent):
@@ -682,11 +682,11 @@ func _build_top_bar() -> void:
 	_on_base_named()
 	# the update notes and roadmap (WhatsNewDialog; Logan, 2026-10-16: the
 	# version stamp alone was too easy to miss)
-	var notes := GlassPanel.button("Patch Notes", 12, false, Palette.LINK)
+	var notes := GlassPanel.button("Demo Notes" if WhatsNewDialog.data().has("demo") else "Patch Notes", 12, false, Palette.LINK)
 	notes.custom_minimum_size = Vector2(110, TopBar.CHIP_H)
 	notes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	notes.focus_mode = Control.FOCUS_NONE
-	notes.tooltip_text = "What's new in this update, and what's coming next"
+	notes.tooltip_text = "What's in the demo, and what the full game adds" if WhatsNewDialog.data().has("demo") else "What's new in this update, and what's coming next"
 	notes.pressed.connect(func():
 		if not Tutorial.active:
 			Audio.play("ui")

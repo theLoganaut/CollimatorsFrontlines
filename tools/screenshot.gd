@@ -175,8 +175,12 @@ func _ready() -> void:
 			Tutorial._root.visible = false
 		if what == "continue" and SaveGame.has_save():
 			wr.popup.open_continue(SaveGame.summary())
-		if what == "whats_new": # the What's New?! board, read or not
+		if what == "whats_new": # the What's New?! board, read or not ([tab]: "next" swaps to What's Next?! / On Release)
 			WhatsNewDialog.open(get_tree())
+			if args.size() > 3 and args[3] == "next":
+				await get_tree().process_frame
+				WhatsNewDialog._open._showing_next = true
+				WhatsNewDialog._open._fill()
 		await get_tree().create_timer(wait).timeout
 		get_viewport().get_texture().get_image().save_png(out)
 		print("saved ", out)

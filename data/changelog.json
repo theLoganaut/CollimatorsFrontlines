@@ -619,5 +619,79 @@
       "Week of Dec 28: holiday break, fixes only.",
       "And much more, including your ideas!"
     ]
+  },
+  "demo": {
+    "_note": "Demo branch only (Logan, 2026-12-08): with this key the What's New?! board becomes two tabs, In the Demo and On Release, in place of the patch notes and the roadmap.",
+    "in_demo": {
+      "intro": "Everything in this free demo:",
+      "items": [
+        {
+          "label": "Two locations:",
+          "text": "the Shipyard and the Data Archives, each with its own enemies and its own boss, Anchor and Cipher."
+        },
+        {
+          "label": "45 enemies,",
+          "text": "including roamers that turn up anywhere, elites, and bosses that transform at half HP."
+        },
+        {
+          "label": "Three mechs:",
+          "text": "Redline, Bastion and Jackal, each with its own chassis and starting loadout."
+        },
+        {
+          "label": "112 parts",
+          "text": "to find in salvage crates, deployment orders and autonomous bays: hardpoints, reactors and protocols."
+        },
+        {
+          "label": "The Hangar:",
+          "text": "every part you come across in a mission unlocks, so you can fit it into your starting loadout."
+        },
+        {
+          "label": "Three mission types:",
+          "text": "Assault, Deep Recon and Rescue, each opened with a deployment order."
+        },
+        {
+          "label": "Threat levels",
+          "text": "for harder runs and bigger Chip rewards."
+        },
+        {
+          "label": "The Daily Operation:",
+          "text": "the same mission for every pilot, one scored attempt, with a Steam leaderboard."
+        },
+        "Events, repair bays, autonomous bays and refits along the way",
+        {
+          "label": "The War Room:",
+          "text": "directives, the Pilot Log with replays of your fights, the Memorial Wall, the Info Bay and the Livery Bay."
+        },
+        "17 achievements",
+        "Full controller support and Steam Deck"
+      ]
+    },
+    "on_release": {
+      "intro": "Everything in the demo, plus:",
+      "items": [
+        {
+          "label": "The Mining Grounds:",
+          "text": "a third location, open-pit mines on the mountain flank, with 12 enemies of its own and its boss, Bedrock."
+        },
+        {
+          "label": "The whole armory in the Hangar",
+          "text": "from the start: no parts to find before you can fit them."
+        },
+        {
+          "label": "Research Runs:",
+          "text": "a new mission type to unlock new mechs."
+        },
+        {
+          "label": "Backline Blitz:",
+          "text": "elites and bosses only, for bigger Chip rewards."
+        },
+        {
+          "label": "A new sector:",
+          "text": "new locations, enemies, events and battlegrounds."
+        },
+        "New events and liveries",
+        "And much more, including your ideas from the demo!"
+      ]
+    }
   }
 }
