@@ -448,6 +448,7 @@ func _follow_tutorial() -> void:
 	var v: int = _station_view.get(st[1], 0)
 	if v == _view:
 		return
+	Tutorial.away() # no box at the old spot while the camera turns
 	var tw := _pan_to(v)
 	if tw != null:
 		await tw.finished

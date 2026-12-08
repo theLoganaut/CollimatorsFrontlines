@@ -585,6 +585,7 @@ func take_reward_part(component_id: String) -> ComponentData:
 	if not cargo.add(comp):
 		return null
 	reward["part_taken"] = true
+	reward["taken"] = component_id # the salvage screen shows only this one after
 	stats.add("parts_acquired")
 	return comp
 

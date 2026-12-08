@@ -243,7 +243,7 @@ func _build_pick(step: Dictionary) -> void:
 		_body.add_child(under)
 		var surprise := GlassPanel.button("SURPRISE ME", 14, false, Palette.LINK)
 		surprise.custom_minimum_size = Vector2(200, 38)
-		surprise.tooltip_text = "A random crate, and a random part from it."
+		surprise.tooltip_text = "Picks the crate type AND the part from it for you, at random."
 		surprise.pressed.connect(_surprise_pick)
 		under.add_child(surprise)
 		return

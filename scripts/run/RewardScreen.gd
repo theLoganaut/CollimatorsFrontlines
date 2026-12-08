@@ -225,7 +225,7 @@ func _build_categories() -> void:
 	_pick_area.add_child(under)
 	_surprise = GlassPanel.button("SURPRISE ME", 15, false, Palette.LINK)
 	_surprise.custom_minimum_size = Vector2(220, 42)
-	_surprise.tooltip_text = "A random crate, and a random part from it."
+	_surprise.tooltip_text = "Picks the crate type AND the part from it for you, at random."
 	_surprise.pressed.connect(_on_surprise)
 	under.add_child(_surprise)
 
@@ -276,7 +276,10 @@ func _build_parts() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	_pick_area.add_child(row)
+	var taken: String = run.reward.get("taken", "") if run.reward["part_taken"] else ""
 	for id in run.reward["options"].get(cat, []):
+		if taken != "" and id != taken: # once one is taken, it stands alone in the middle
+			continue
 		var slot := CenterContainer.new()
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(slot)
@@ -285,6 +288,8 @@ func _build_parts() -> void:
 		card.selectable = not run.reward["part_taken"] and surprise in ["", id] and not _opening # not while Surprise me's light runs
 		slot.add_child(card)
 		card.setup(id)
+		if id == taken:
+			card.set_footer("Taken", Palette.OK)
 		if surprise not in ["", id]: # a surprise pick: only the part it landed on stays (in its place)
 			card.modulate.a = 0.0
 			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -407,17 +412,7 @@ func _on_surprise() -> void:
 		if c.component_id == id:
 			target = c
 	await _roll_light(_cards, _cards.find(target), func(n, on): n.spotlight = on)
-	var fade := create_tween().set_parallel(true)
-	for c in _cards:
-		if c != target:
-			fade.tween_property(c, "modulate:a", 0.0, 0.15 if GameSettings.reduce_motion else 0.4)
-	if target != null and not GameSettings.reduce_motion:
-		var slot: Control = target.get_parent()
-		slot.pivot_offset = slot.size / 2.0
-		var pop := create_tween()
-		pop.tween_property(slot, "scale", Vector2(1.06, 1.06), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		pop.tween_property(slot, "scale", Vector2.ONE, 0.2)
-	await fade.finished
+	await _center_chosen(target)
 	if target != null:
 		target.spotlight = false
 	_unlock()
@@ -427,13 +422,26 @@ func _on_surprise() -> void:
 		Audio.play("shop_buy")
 		_message.text = "Surprise: %s stowed in Cargo." % comp.name
 		_message.add_theme_color_override("font_color", Palette.OK)
-		for c in _cards:
-			if c.component_id == id:
-				c.set_footer("Taken", Palette.OK)
 	else:
 		_message.text = "No room in Cargo for %s. Click a stored part twice to scrap it, then take it, or skip." % ComponentLibrary.make(id).name
 		_message.add_theme_color_override("font_color", Palette.WARNING)
 		_show_cargo()
+
+## The chosen part slides to the middle of the row while the others fade
+## away (Logan, 2026-12-08); _build_parts then shows it alone, in the same spot.
+func _center_chosen(target: PartCardUI) -> void:
+	var time := 0.15 if GameSettings.reduce_motion else 0.45
+	var tw := create_tween().set_parallel(true)
+	for c in _cards:
+		if c != target:
+			tw.tween_property(c, "modulate:a", 0.0, time * 0.8)
+	if target != null and is_instance_valid(target):
+		var row: Control = target.get_parent().get_parent()
+		var dx := row.get_global_rect().get_center().x - target.get_global_rect().get_center().x
+		dx /= maxf(0.01, target.get_global_transform().get_scale().x / target.get_transform().get_scale().x) # in the card's parent's units
+		if not GameSettings.reduce_motion:
+			tw.tween_property(target, "position:x", target.position.x + dx, time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
 
 ## A light runs over `nodes` (lit with `light.call(node, on)`) like a reel: fast,
 ## then slowing, a tick per step, stopping on nodes[stop] with a thunk.
@@ -462,14 +470,19 @@ func _build_reels(cat: String) -> Array:
 func _on_card_pressed(card: PartCardUI) -> void:
 	if run.reward["part_taken"]:
 		return
+	if _opening:
+		return
 	var comp := run.take_reward_part(card.component_id)
 	if comp != null:
 		_message.text = "%s stowed in Cargo." % comp.name
 		_message.add_theme_color_override("font_color", Palette.OK)
 		_hide_cargo()
-		_refresh()
+		_lock()
 		for c in _cards:
-			c.set_footer("Taken" if c.component_id == comp.library_id else "", Palette.OK)
+			c.selectable = false
+		await _center_chosen(card)
+		_unlock()
+		_refresh()
 		return
 	_message.text = "No room in Cargo for %s. Click a stored part twice to scrap it, or skip." % card.component.name
 	_message.add_theme_color_override("font_color", Palette.WARNING)

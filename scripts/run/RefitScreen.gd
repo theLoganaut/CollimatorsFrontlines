@@ -38,6 +38,7 @@ var _scrapped: Array[String] = []
 
 func _build_left() -> void:
 	_scrapped = run.scrap_destroyed()
+	_fit_at_start = _fit_signature()
 	_mech_title = UIKit.label("CHASSIS  ·  %s  ·  %s" % [run.player_mech.name.to_upper(), run.player_mech.weight_class.to_upper()], 11, Color("b9d8d4"))
 	_mech_title.position = Vector2(12, 10)
 	_left.add_child(_mech_title)
@@ -143,11 +144,24 @@ func _centre_on(grid: PackingGrid, cells: Array[Vector2i]) -> Vector2:
 	return grid.global_position - _stage.global_position + (lo + hi) / 2.0
 
 func _tutorial_targets() -> Dictionary:
-	return {"mech": _mech_grid, "cargo": _cargo_grid, "leave": _leave, "keep_clear": [_mech_grid, _cargo_grid, _leave]}
+	# "coach": the gap between the side panels, over the footer (the Finish step's box sits there)
+	var coach := Rect2(_stage.global_position + Vector2(LEFT.end.x, PREVIEW.end.y), Vector2(RIGHT.position.x - LEFT.end.x, FOOTER.position.y - PREVIEW.end.y))
+	return {"mech": _mech_grid, "cargo": _cargo_grid, "leave": _leave, "coach": coach, "keep_clear": [_mech_grid, _cargo_grid, _leave]}
+
+## How the frame is fitted (part, place, turn), to tell whether the refit changed it.
+func _fit_signature() -> Array:
+	var out: Array = []
+	for c in run.player_mech.components:
+		out.append("%s@%s/%d" % [c.library_id, c.offset, c.rotation_steps])
+	out.sort()
+	return out
+
+var _fit_at_start: Array = []
 
 func _on_leave() -> void:
 	if SceneRouter.is_busy() or not _confirm_leave():
 		return
+	Tutorial.note("refit_unchanged", _fit_signature() == _fit_at_start) # training's next line
 	Tutorial.event("refit_done")
 	if not run.finish_refit():
 		return

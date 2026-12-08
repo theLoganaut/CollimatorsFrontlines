@@ -33,6 +33,9 @@ var _mech_id: String = "bastion"
 var _mech: MechData
 var _bench_parts: Array[ComponentData] = []
 var _stage: Control
+## The bay art and the hologram, scaled to cover the whole screen (no bars at
+## the sides on a wide screen; Logan, 2026-12-08). The panels stay in _stage.
+var _backdrop: Control
 var _bay: Texture2D
 var _holo: TextureRect
 var _tabs: HBoxContainer
@@ -67,7 +70,12 @@ func _ready() -> void:
 	_stage.size = BASE
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_stage.draw.connect(func(): _stage.draw_texture_rect(_bay, Rect2(Vector2.ZERO, BASE), false))
+	_backdrop = Control.new()
+	_backdrop.size = BASE
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop.draw.connect(func(): _backdrop.draw_texture_rect(_bay, Rect2(Vector2.ZERO, BASE), false))
+	add_child(_backdrop)
 	add_child(_stage)
 
 	_holo = TextureRect.new()
@@ -75,7 +83,7 @@ func _ready() -> void:
 	_holo.stretch_mode = TextureRect.STRETCH_SCALE
 	_holo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_holo.material = MechArt.hologram_material(0.95, 0.55)
-	_stage.add_child(_holo)
+	_backdrop.add_child(_holo)
 
 	_build_left()
 	_preview = PartPreview.new()
@@ -158,6 +166,9 @@ func _layout() -> void:
 	size = screen
 	_stage.position = ((screen - Vector2(0, 0) - BASE) / 2.0).floor()
 	_stage.position.y = maxf(0.0, _stage.position.y)
+	var k := maxf(screen.x / BASE.x, screen.y / BASE.y)
+	_backdrop.scale = Vector2(k, k)
+	_backdrop.position = ((screen - BASE * k) / 2.0).floor()
 	queue_redraw()
 
 func _draw() -> void:
