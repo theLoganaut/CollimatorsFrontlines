@@ -11,6 +11,10 @@ extends Control
 signal finished
 
 @export_file("*.tscn") var next_scene: String = "res://scenes/WarRoom.tscn"
+## The boot splash (`splash.png`, made from the pieces' opening pose) already
+## shows the logo while the engine starts, so the intro starts with it lit
+## rather than fading in from the background (no blank screen at launch).
+@export var starts_lit: bool = true
 @export_dir var pieces_dir: String = "res://assets/intro/trismeg"
 ## Replays forever instead of moving on (also `-- --loop-intro` on the
 ## command line). Space restarts, Esc quits.
@@ -73,7 +77,12 @@ func _ready() -> void:
 	add_child(_black)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
-	_pose(0.0)
+	if starts_lit and not loop:
+		_t = float(_tl.fade_in[1])
+	_pose(_t)
+	# the next screen loads while the logo plays, so it opens without a wait
+	if not loop and next_scene != "":
+		ResourceLoader.load_threaded_request(next_scene)
 
 ## A piece as a Sprite2D whose position is its pivot, given in its parent's
 ## space (`origin` is the parent's position on the 1920×1080 canvas).
@@ -325,7 +334,11 @@ func _finish() -> void:
 		get_tree().reload_current_scene()
 		return
 	finished.emit()
-	get_tree().change_scene_to_file(next_scene)
+	var packed := ResourceLoader.load_threaded_get(next_scene) as PackedScene
+	if packed != null:
+		get_tree().change_scene_to_packed(packed)
+	else:
+		get_tree().change_scene_to_file(next_scene)
 
 func _vec(a: Array) -> Vector2:
 	return Vector2(float(a[0]), float(a[1]))

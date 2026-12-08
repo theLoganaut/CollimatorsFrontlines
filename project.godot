@@ -16,6 +16,7 @@ run/main_scene="res://scenes/TrismegIntro.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/branding/collimators-frontline-icon.png"
 boot_splash/bg_color=Color(0.043137256, 0.039215688, 0.07058824, 1)
+boot_splash/image="res://assets/intro/trismeg/splash.png"
 run/flush_stdout_on_print=true
 
 [autoload]
