@@ -159,12 +159,13 @@ func _fill() -> void:
 
 ## The demo's board: what the demo has, or what release adds.
 func _fill_demo(demo: Dictionary) -> void:
-	_title.text = "ON RELEASE" if _showing_next else "IN THE DEMO"
+	var page: Dictionary = demo.get("on_release" if _showing_next else "in_demo", {})
+	_title.text = str(page.get("title", "ON RELEASE" if _showing_next else "IN THE DEMO"))
 	for i in range(_tabs.size()):
 		GlassPanel.style_button(_tabs[i], (i == 1) == _showing_next, Palette.LINK)
-	var page: Dictionary = demo.get("on_release" if _showing_next else "in_demo", {})
-	_list.add_child(UIKit.label(str(page.get("intro", "")), 13, Palette.TEXT_MUTED))
-	_list.add_child(_gap(4))
+	if str(page.get("intro", "")) != "":
+		_list.add_child(UIKit.label(str(page["intro"]), 13, Palette.TEXT_MUTED))
+		_list.add_child(_gap(4))
 	for item in page.get("items", []):
 		_add_item(item, 0)
 	_scroll.scroll_vertical = 0
