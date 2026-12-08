@@ -683,42 +683,59 @@
       "title": "PLANNED FOR 1.0",
       "items": [
         {
+          "label": "Co-op:",
+          "text": "bring a friend into the cockpit. Fight the front together, with enemies that scale to your squad. Always optional, and anything you unlock together is yours to keep."
+        },
+        {
           "label": "The Mining Grounds:",
-          "text": "a third location, open-pit mines with their own enemies, conditions and boss."
+          "text": "open-pit mines on the mountain flank, where the digging never stopped. New enemies, new conditions and Bedrock, a boss waiting underground."
         },
         {
           "label": "The Airbase:",
-          "text": "a fourth location, with new enemies, crosswinds and a new corrupted Collimator to face."
+          "text": "a fourth location, with new enemies, crosswinds that push your fights around and a new corrupted Collimator to face."
         },
         {
           "label": "Harrier:",
-          "text": "a fourth mech, unlocked by clearing Research Runs."
+          "text": "a fourth mech with its own chassis and starting loadout, earned by clearing Research Runs."
+        },
+        {
+          "label": "Research Runs:",
+          "text": "a new mission mode that pushes into enemy territory to bring back new tech."
         },
         {
           "label": "The Research Bay:",
-          "text": "50+ new parts to find and unlock, none of them in the demo."
+          "text": "50+ new parts to find and unlock, none of them in the demo, for builds the demo can't make."
         },
         {
           "label": "Backline Blitz:",
-          "text": "a new mission mode, a gauntlet of elites and a boss."
+          "text": "a gauntlet of elites and a boss, back to back, for the biggest Chip rewards."
+        },
+        {
+          "label": "Bigger fights:",
+          "text": "bosses that make an entrance and shake the ground, and elite fights with cinematic moments of their own."
+        },
+        {
+          "label": "More of everything:",
+          "text": "new events, deployment orders, weekly directives and achievements."
         },
         {
           "label": "More liveries",
-          "text": "to unlock with the Chips you earn."
-        },
-        {
-          "label": "Steam achievements",
-          "text": "and Steam Cloud saves."
+          "text": "to unlock with the Chips you earn, so your mech looks like a veteran's."
         },
         {
           "label": "Music and sound:",
-          "text": "background music, boss music and better sound effects."
+          "text": "a soundtrack for the War Room and the front, boss music, and better sound effects."
+        },
+        {
+          "label": "Steam achievements",
+          "text": "and Steam Cloud saves, so your progress follows you between PCs and your Steam Deck."
         },
         {
           "label": "And more,",
-          "text": "including your ideas from the demo."
+          "text": "including your ideas from the demo. Tell us on Discord or with the Feedback button."
         }
-      ]
+      ],
+      "intro": "The demo is the first stretch of the front. The full game goes all the way:"
     }
   }
 }
