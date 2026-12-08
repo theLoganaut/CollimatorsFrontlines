@@ -19,7 +19,11 @@ const TRAINING_MISSION := "training"
 ## (the step just waits). A wait starting "?" is optional: the next step's wait also passes it.
 ## Options: "hover" (the target of that name is shown hovered: a hand card, an intent,
 ## an enemy part; the step is skipped if there's none), "side" ("right": the box keeps
-## to that half of the screen), "button" (the Next button's label).
+## to that half of the screen), "button" (the Next button's label), "need" (a target
+## that must be on screen, else the step is skipped), "dim" (false: no shade, only the
+## ring, so the pilot can keep working), "place" (a target rect the box sits in:
+## centered, at its bottom), "alt" ([flag, text]: says `text` instead when the
+## screen set that flag with note()). {analysis_mult} is the analyzed part's multiplier.
 const STEPS := [
 	# a quick tour of the War Room first (center, then the left wall, the right wall, back to the table) (Logan, 2026-10-16: pilots didn't know there was more to click than the table)
 	["war_room", "hangar", "Welcome aboard, pilot: let me show you around. {y}This is the Hangar.{/y} Pick your mech and its starting loadout here before a mission.", "next"],
@@ -39,6 +43,7 @@ const STEPS := [
 	["combat", "protocol_card", "Protocols are Purple, they give free cards that augment the game in some manner. Only one protocol affects the next play at a time.", "next", {"hover": "protocol_card"}],
 	["combat", "heat", "{y}Cards cost heat{/y}, Overheating {r}damages{/r} your mech in proportion to your current health and ends your turn.", "next"],
 	["combat", "first_intent+description+intent_part", "These are the enemy Intents: what it will do this turn, in order. Hover over one to see the card and its aim. They change as its parts are hit, and aiming a card at a part marks what that card would change.", "next", {"hover": "first_intent"}],
+	["combat", "analyzed", "{y}The outlined part is Analyzed.{/y} The Operator finds one weak point on the enemy each turn: your hits on it deal ×{analysis_mult} damage. A new one is picked every turn.", "next", {"need": "analyzed"}],
 	["combat", "first_card+enemy", "{y}To win, destroy all the enemy's Hardpoints. With no weapons left it explodes or retreats.{/y} Drag a card from your hand to an enemy part to attack now.", "?keyword_card_hovered", {"hover": "enemy_part", "side": "right"}],
 	["combat", "keyword", "{plain}Cards may have Keywords. Hover over the keyword now to view its description. When applied to a part, they show on the augments bar above your health.", "card_played"],
 	["combat", "enemy", "Any part that reaches 0 health is destroyed for the mission, permanently. Any cards and passives for it are gone.", "next"],
@@ -48,8 +53,8 @@ const STEPS := [
 	["reward", "reward", "Salvage comes after every win. Your scraps are already banked. Pick a category, then one part for your Cargo (or skip it for a few scraps), then Continue.", "reward_done"],
 	["refit", "mech", "A refit lets you rebuild your mech. Click a part to pick it up, then click where it goes. {key:rotate} or {key:inspect} rotates it. Lit squares show where it fits.", "next"],
 	["refit", "cargo", "Yellow arrows are links. A part with arrows affects whatever part they point at. Parts in Cargo wait here until you fit them.", "next"],
-	["refit", "leave", "Finish the refit when you're happy with the build.", "refit_done"],
-	["combat", "", "One more fight with your new setup.", "next"],
+	["refit", "leave", "Finish the refit when you're happy with the build.", "refit_done", {"dim": false, "place": "coach"}],
+	["combat", "", "One more fight with your new setup.", "next", {"alt": ["refit_unchanged", "Finish this one off with what you've learned."]}],
 	["debrief", "", "Training complete. Pick a location on the War Table for a real mission. The Hangar lets you change mechs and loadouts.", "next"],
 ]
 
@@ -61,6 +66,8 @@ signal base_named()
 
 var active: bool = false
 var step: int = 0
+## Flags screens set for steps' "alt" text (note()).
+var _flags: Dictionary = {}
 var _point: String = ""
 var _targets: Dictionary = {}
 var _screen_targets: Dictionary = {} # what the screen last passed to reached() (notes and offers clear _targets)
@@ -249,6 +256,7 @@ func _accept_offer() -> void:
 func start() -> void:
 	active = true
 	step = 0
+	_flags = {}
 	_place_skip()
 	_skip_corner.visible = true
 
@@ -283,6 +291,18 @@ func reached(point: String, targets: Dictionary) -> void:
 				step = i
 				break
 	_refresh()
+
+## A screen tells training something about what the pilot did (a step's "alt").
+func note(flag: String, on: bool) -> void:
+	_flags[flag] = on
+
+## The screen is changing under the coach (the War Room's camera turning):
+## the box and rings go until the screen calls reached() again.
+func away() -> void:
+	_point = ""
+	_set_spotlight(null)
+	if active:
+		_root.visible = false
 
 ## Something happened; a step waiting on it moves on.
 func event(name: String) -> void:
@@ -327,6 +347,13 @@ func _refresh() -> void:
 		_root.visible = false
 		return
 	var spot: Object = null
+	if opts.has("need") and _rects_of(_targets.get(opts["need"], null)).is_empty(): # nothing to point at (analysis off): on to the next step
+		step += 1
+		if step >= STEPS.size():
+			_finish()
+		else:
+			_refresh()
+		return
 	if opts.has("hover"):
 		var found := _rects_of(_targets.get(opts["hover"], null))
 		spot = _spot_of(_targets.get(opts["hover"], null))
@@ -341,7 +368,11 @@ func _refresh() -> void:
 	if s[2] == "":
 		_root.visible = false
 		return
-	_show(s[2], s[1], s[3] == "next", opts.get("button", ""))
+	var text: String = s[2]
+	if opts.has("alt") and _flags.get(opts["alt"][0], false):
+		text = opts["alt"][1]
+	text = text.replace("{analysis_mult}", AnalysisOverlay._fmt(Balance.get_num("analysis", "damage_mult", 1.5)))
+	_show(text, s[1], s[3] == "next", opts.get("button", ""))
 
 func _refresh_spot() -> void:
 	if step >= STEPS.size() or STEPS[step][0] != _point:
@@ -389,6 +420,10 @@ func _show(text: String, target: String, wait_next: bool, button: String = "") -
 	_current_target = target
 	_t = 0.0
 	_place_box()
+
+## The current training step's options ({} outside training or for a hint).
+func _step_opts() -> Dictionary:
+	return STEPS[step][4] if active and not _hinting and step < STEPS.size() and STEPS[step].size() > 4 else {}
 
 ## Whether this step waits on "Next" (a darker dim) rather than an action.
 var _hold: bool = false
@@ -558,8 +593,21 @@ func _place_box() -> void:
 			for o in _rects_of(_targets[key]):
 				if merged.size == Vector2.ZERO or not o.encloses(merged):
 					soft.append(o)
-	var opts: Dictionary = STEPS[step][4] if active and not _hinting and step < STEPS.size() and STEPS[step].size() > 4 else {}
+	var opts: Dictionary = _step_opts()
 	var side: String = opts.get("side", "")
+	var place := _rects_of(_targets.get(opts.get("place", ""), null))
+	if not place.is_empty(): # the screen says where: centered in that rect, at its bottom
+		var room: Rect2 = place[0]
+		_text.custom_minimum_size.x = minf(BOX_WIDTHS[1], room.size.x - 140.0) # less the portrait and margins
+		_box.reset_size()
+		await get_tree().process_frame
+		if gen != _place_gen:
+			return
+		_box.position = Vector2(room.get_center().x - _box.size.x / 2.0, room.end.y - _box.size.y - 10.0).floor()
+		_box.modulate.a = 1.0
+		_placed = true
+		_speak()
+		return
 	var anchor := merged.get_center() if merged.size != Vector2.ZERO else Vector2(screen.x / 2.0, screen.y * 0.45)
 	var best_cost := INF
 	var best_pos := Vector2.ZERO
@@ -653,6 +701,11 @@ func _draw_dim() -> void:
 	var screen: Vector2 = _root.get_viewport_rect().size
 	var shade := Color(0, 0, 0, 0.45 if _hold else 0.22)
 	var holes := _target_rects()
+	if _step_opts().get("dim", true) == false: # the pilot keeps working: just the ring
+		var p := 0.6 + 0.4 * sin(_t * 5.0)
+		for h in holes:
+			_dim.draw_rect(h, Color(Palette.LINK, p), false, 3.0)
+		return
 	if holes.is_empty():
 		_dim.draw_rect(Rect2(Vector2.ZERO, screen), Color(0, 0, 0, 0.35), true)
 		return

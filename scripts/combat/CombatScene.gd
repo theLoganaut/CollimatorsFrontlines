@@ -714,6 +714,7 @@ func _end_passive_reveal() -> void:
 		"description": description_box,
 		"enemy_part": _enemy_part_spot,
 		"keyword": func(): return CardUI.raised().keyword_rect() if CardUI.raised() != null else Rect2(),
+		"analyzed": _analyzed_rect,
 		"intents": enemy_panels[0]._intent_row if not enemy_panels.is_empty() else null,
 		"enemy": enemy_panels[0] if not enemy_panels.is_empty() else null, "end_turn": turn_panel,
 		"keep_clear": [turn_panel, settings_button, speed_controls, map_button, log_button, description_box.shown_rect, hand_tray]}) # never over a button
@@ -1579,6 +1580,17 @@ func _enemy_blows_up(panel: EnemyPanel) -> void:
 		if gen != _generation:
 			return
 	hit_fx.sparks(r.get_center(), Color.WHITE, 40, 2.0)
+
+## Training's ring around the analyzed part (an empty Rect2 if there's none).
+func _analyzed_rect() -> Rect2:
+	var out := Rect2()
+	for m in combat.analyzed:
+		var g := _grid_for(m)
+		if g == null:
+			continue
+		for r in g.component_rects_global(combat.analyzed[m]):
+			out = r if not out.has_area() else out.merge(r)
+	return out
 
 func _grid_for(mech: MechData) -> ChassisGridUI:
 	if mech == player_mech:
