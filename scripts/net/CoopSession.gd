@@ -7,7 +7,8 @@ extends Node
 ## Connection: Steam (a friends-only lobby; a friend joins from an invite or
 ## the friends list, heard here as Steam's join_requested) or, for working on
 ## it, LocalTransport between two windows on one computer:
-## FRONTLINES_COOP_LOCAL=host or =join (FRONTLINES_COOP_NAME names the pilot).
+## FRONTLINES_COOP_LOCAL=host or =join (FRONTLINES_COOP_NAME names the pilot;
+## FRONTLINES_COOP_AUTO=<location id> readies both and launches there).
 ##
 ## Lobby messages (before the run): a guest sends {"t": "pick", "mech",
 ## "loadout", "ready"}; the host keeps the seats and sends everyone
@@ -28,6 +29,9 @@ var sync: CoopSync
 var lobby: Array = []
 ## The host continues a saved co-op run (its pilots' keys), or [] for a new one.
 var continuing: Array = []
+## What the host is looking at on the War Table, shown to the guests:
+## {location, mission, threat} names, or {} while they haven't picked.
+var plan: Dictionary = {}
 var my_key: String = ""
 var my_name: String = ""
 
@@ -37,6 +41,10 @@ func _ready() -> void:
 		host_local.call_deferred()
 	elif local == "join":
 		join_local.call_deferred()
+	if OS.get_environment("FRONTLINES_COOP_AUTO") != "": # two-window testing: ready up, and the host launches (at FRONTLINES_COOP_AUTO's location) once everyone is
+		lobby_changed.connect(_auto)
+		Profile.saving_off = true # both windows share one profile: nothing saved, nothing Deployed
+		SaveGame.disabled = true
 	var steam := SteamService.api()
 	if steam != null:
 		steam.join_requested.connect(func(lobby_id, _friend): join_steam(lobby_id))
@@ -79,6 +87,25 @@ func invite() -> void:
 	if transport is SteamTransport:
 		(transport as SteamTransport).invite_friends()
 
+## Whether friends can be invited (a Steam lobby; a local one can't).
+func can_invite() -> bool:
+	return transport is SteamTransport
+
+## The host sends a guest away (before the run).
+func kick(seat: int) -> void:
+	if not is_host() or in_run() or seat <= 0 or seat >= lobby.size():
+		return
+	var id := int(lobby[seat]["id"])
+	transport.send(id, {"t": "kick"})
+	lobby.remove_at(seat)
+	_send_lobby()
+
+## The host shows the guests what it's picking on the War Table.
+func set_plan(p: Dictionary) -> void:
+	if is_host() and not in_run():
+		plan = p
+		_send_lobby()
+
 func leave() -> void:
 	if transport != null:
 		transport.close()
@@ -94,6 +121,7 @@ func _open(t: CoopTransport, key: String, name: String) -> void:
 	my_key = key
 	my_name = name
 	sync = CoopSync.new(t, key)
+	sync.ui = true # the combat screen steps fights
 	sync.save_run = func(r): SaveGame.save(r)
 	sync.ended.connect(_on_ended)
 	sync.started.connect(_on_started)
@@ -119,6 +147,8 @@ func _reset(why: String) -> void:
 	sync = null
 	lobby = []
 	continuing = []
+	plan = {}
+	SteamService.update_presence()
 	if had:
 		session_ended.emit(why)
 
@@ -126,7 +156,7 @@ func _reset(why: String) -> void:
 
 ## This pilot's mech and loadout for the run, and whether they're ready.
 func pick(mech: String, loadout: Array, ready: bool) -> void:
-	if transport == null:
+	if transport == null or (Profile.is_deployed(mech) and continuing.is_empty()):
 		return
 	if is_host():
 		lobby[0].merge({"mech": mech, "loadout": loadout, "ready": ready}, true)
@@ -140,7 +170,7 @@ func launch_blocker() -> String:
 	if lobby.size() < 2:
 		return "Waiting for another pilot"
 	for s in lobby:
-		if not s["ready"]:
+		if not s.get("ready", false):
 			return "Waiting for %s" % s["name"]
 	if not continuing.is_empty():
 		var keys := lobby.map(func(s): return str(s["key"]))
@@ -179,10 +209,23 @@ func launch(location_id: String, seed_value: int = -1, mission_id: String = "", 
 		run.pilots[k].name = str(lobby[k]["name"]) if k < lobby.size() else run.pilots[k].name
 	sync.host_start(run, keys)
 
+var _auto_ready := false
+
+func _auto() -> void:
+	if in_run() or lobby.is_empty():
+		return
+	if not _auto_ready:
+		_auto_ready = true
+		pick(Profile.mech, Profile.loadouts.get(Profile.mech, []), true)
+	elif is_host() and lobby.size() >= 2 and launch_blocker() == "":
+		var where := OS.get_environment("FRONTLINES_COOP_AUTO")
+		launch.call_deferred(where if GameData.sector(where).size() > 0 else "shipyard")
+
 func _send_lobby() -> void:
 	if is_host():
-		transport.broadcast({"t": "lobby", "seats": lobby, "continuing": continuing})
+		transport.broadcast({"t": "lobby", "seats": lobby, "continuing": continuing, "plan": plan})
 		lobby_changed.emit()
+		SteamService.update_presence()
 
 func _on_lobby_msg(from: int, m: Dictionary) -> void:
 	match str(m.get("t", "")):
@@ -207,7 +250,13 @@ func _on_lobby_msg(from: int, m: Dictionary) -> void:
 			if not is_host():
 				lobby = m.get("seats", [])
 				continuing = m.get("continuing", [])
+				plan = m.get("plan", {})
 				lobby_changed.emit()
+				SteamService.update_presence()
+		"kick":
+			if from == transport.host_id:
+				leave()
+				failed.emit("kicked")
 
 func _on_started() -> void:
 	var r := sync.run
@@ -215,12 +264,16 @@ func _on_started() -> void:
 	var mine: MechData = r.pilot(sync.my_seat).mech
 	Profile.deploy(mine.id, transport.host_id, sync.pilot_name(0))
 	CrashLog.crumb("Co-op run: %s, %d pilots, seat %d" % [r.location.get("name", ""), r.pilot_count(), sync.my_seat])
+	print("co-op run started: %s, %d pilots, seat %d" % [r.location.get("name", ""), r.pilot_count(), sync.my_seat])
 	run_started.emit()
+	RunState.advance.call_deferred() # everyone to the run's first screen
 
 func _on_ended(why: String) -> void:
 	CrashLog.crumb("Co-op session ended: " + why)
 	if in_run() and sync.run.is_over():
 		Profile.release(sync.run.pilot(sync.my_seat).mech.id)
+	if in_run() and RunState.run == sync.run:
+		RunState.run = null # the host's save has it
 	_reset(why)
 
 ## For crash reports and feedback: who's in the session and where it is.

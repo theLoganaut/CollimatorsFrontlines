@@ -24,6 +24,7 @@ extends Node
 ## "whats_new" opens the War Room with the What's New?! board up.
 ## "warroom_left" / "warroom_right" [station id | arrow_left | arrow_right] turn the War Room to a side wall (hovering that);
 ## "warroom_pan" catches the pan to the right wall halfway.
+## "coop_lobby" / "coop_guest" / "coop_start": the War Room's co-op lobby (hosting with two made-up guests, as a guest, before hosting).
 ## "threat" <out> [seconds] [level] opens the War Table with the Shipyard's pop-up at
 ## that threat level (the levels below it cleared; the profile isn't saved).
 ## "daily" opens the War Room, zooms into the War Table and opens the Daily
@@ -162,6 +163,34 @@ func _ready() -> void:
 			await get_tree().create_timer(wait).timeout
 		get_viewport().get_texture().get_image().save_png(out)
 		print("saved ", out)
+		get_tree().quit()
+		return
+	if what in ["coop_lobby", "coop_guest", "coop_start"]: # the War Room's co-op lobby: hosting with 2 made-up guests (coop_guest: as a guest sees it; coop_start: before hosting)
+		var wl: Node = load(SceneRouter.WAR_ROOM).instantiate()
+		get_tree().root.add_child.call_deferred(wl)
+		get_tree().set_deferred("current_scene", wl)
+		await get_tree().create_timer(1.5).timeout
+		Tutorial._root.visible = false
+		Profile.saving_off = true
+		if what != "coop_start":
+			CoopSession.host_local()
+			await get_tree().create_timer(0.3).timeout
+			CoopSession.lobby.append({"key": "vex", "id": 2, "name": "Vex", "mech": "redline", "loadout": [], "ready": true})
+			CoopSession.lobby.append({"key": "kaito", "id": 3, "name": "Kaito", "mech": "jackal", "loadout": [], "ready": false})
+			CoopSession.plan = {"location": "Shipyard", "mission": "Assault"}
+			if what == "coop_guest": # seen from Vex's seat
+				CoopSession.transport.my_id = 2
+				CoopSession.transport.host_id = 1
+				CoopSession.my_key = "vex"
+			CoopSession.lobby_changed.emit()
+		wl._coop_panel.visible = true
+		wl._coop_panel._rebuild()
+		await get_tree().process_frame
+		wl._place_coop_panel()
+		await get_tree().create_timer(wait).timeout
+		get_viewport().get_texture().get_image().save_png(out)
+		print("saved ", out)
+		CoopSession.leave()
 		get_tree().quit()
 		return
 	if what == "continue" or what == "warroom" or what == "warroom_name" or what == "whats_new": # the War Room (its Operator line); "continue" opens a saved run's box (read only); warroom_name: the Operator asking for the base's name (never saved)

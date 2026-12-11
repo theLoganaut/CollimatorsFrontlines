@@ -4,6 +4,7 @@
 	"Tokens"
 	{
 		"#Base"		"In the War Room"
+		"#CoopLobby"	"In a co-op lobby (%pilots%)"
 		"#Mission"	"%mission% at %location%"
 		"#Fight"	"%fight% · %mission% at %location%"
 	}

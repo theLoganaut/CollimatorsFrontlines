@@ -67,7 +67,7 @@ func api() -> Object:
 	return _steam if available else null
 
 ## Rich Presence: what friends see in their Steam list. The tokens
-## (#Base, #Mission, #Fight) are in tools/steam/rich_presence.vdf, uploaded
+## (#Base, #CoopLobby, #Mission, #Fight) are in tools/steam/rich_presence.vdf, uploaded
 ## in Steamworks (Community → Rich Presence); %fight%, %mission% and
 ## %location% fill them in. Called on every screen change.
 func update_presence() -> void:
@@ -75,6 +75,10 @@ func update_presence() -> void:
 	if steam == null:
 		return
 	var run: RunData = RunState.run if RunState.is_active() else null
+	if run == null and CoopSession.active(): # "In a co-op lobby (2/4)"
+		steam.setRichPresence("pilots", "%d/%d" % [CoopSession.lobby.size(), CoopSession.MAX_PILOTS])
+		steam.setRichPresence("steam_display", "#CoopLobby")
+		return
 	if run == null:
 		steam.setRichPresence("steam_display", "#Base")
 		return

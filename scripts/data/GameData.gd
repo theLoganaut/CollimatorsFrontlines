@@ -60,6 +60,14 @@ const SECTORS_PATH := "res://data/sectors.json"
 var _sectors: Array = []
 
 ## Every boss's mech id (data/mechs/ files with tier "boss").
+## Whether co-op is offered: off on the demo branch (data/demo.json
+## "coop": false; main has no demo.json).
+func coop_enabled() -> bool:
+	if not FileAccess.file_exists("res://data/demo.json"):
+		return true
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/demo.json"))
+	return not (d is Dictionary and d.get("coop", true) == false)
+
 func boss_ids() -> Array:
 	var out := []
 	for f in DirAccess.get_files_at("res://data/mechs"):

@@ -103,6 +103,8 @@ var _label_owner: Hotspot
 var _room_tex: Texture2D
 var _floors: Array[Texture2D] = []
 var _top_bar: TopBar
+var _coop_button: Button
+var _coop_panel: CoopLobbyPanel
 var _settings_button: SettingsButton
 var _build_label: Label # which build this is (BuildInfo), bottom right
 ## Said instead of the usual line (a saved run closed after an update).
@@ -223,6 +225,14 @@ func _ready() -> void:
 	_daily_button.tooltip_text = "Today's mission: the same for every pilot, one scored attempt."
 	_daily_button.pressed.connect(_on_daily)
 	add_child(_daily_button)
+	_coop_panel = CoopLobbyPanel.new()
+	_coop_panel.visible = CoopSession.active() # back in the War Room with a lobby open
+	_coop_panel.pick_location.connect(func():
+		_coop_panel.visible = false
+		_zoom_in())
+	add_child(_coop_panel)
+	CoopSession.lobby_changed.connect(_on_coop_lobby)
+	CoopSession.session_ended.connect(func(_why): _on_coop_lobby())
 
 	for dir in [-1, 1]:
 		var arrow := GlassPanel.button("", 18)
@@ -296,6 +306,7 @@ func _layout() -> void:
 	_dim.position = Vector2(0, TOP_BAR_H)
 	_dim.size = Vector2(screen.x, screen.y - TOP_BAR_H)
 	_back_button.position = Vector2(16, TOP_BAR_H + 12)
+	_place_coop_panel()
 	_daily_button.position = Vector2(16, TOP_BAR_H + 56)
 	var mid := TOP_BAR_H + (screen.y - TOP_BAR_H) / 2.0
 	for dir in _arrows.keys():
@@ -694,8 +705,20 @@ func _build_top_bar() -> void:
 	row.add_child(notes)
 	row.add_child(FeedbackDialog.button())
 	row.add_child(UIKit.spacer())
+	# the co-op lobby (Phase 21.7; hidden on the demo, demo.json "coop": false)
+	if GameData.coop_enabled():
+		_coop_button = GlassPanel.button("Co-op", 12, false, Palette.LINK)
+		_coop_button.custom_minimum_size = Vector2(96, TopBar.CHIP_H)
+		_coop_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_coop_button.focus_mode = Control.FOCUS_NONE
+		_coop_button.tooltip_text = "Play a run with up to 3 friends"
+		_coop_button.pressed.connect(func():
+			if not Tutorial.active:
+				Audio.play("ui")
+				_coop_panel.toggle()
+				_place_coop_panel())
+		row.add_child(_coop_button)
 	row.add_child(TopBar.chip(_bar_label("%s Chips" % HubScreen._thousands(Profile.chips), 14, Palette.SCRAPS), Palette.SCRAPS))
-	# (the co-op lobby button comes back once co-op exists; Logan, 2026-10-13)
 	_settings_button = SettingsButton.new()
 	_settings_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_settings_button)
@@ -847,7 +870,9 @@ func _open_discord() -> void:
 
 ## With a saved run, the table offers to continue it instead of a new one.
 func _on_table_pressed() -> void:
-	if SaveGame.has_save():
+	if CoopSession.active(): # a co-op lobby: the host picks a new location (the saved run goes from the lobby)
+		_zoom_in()
+	elif SaveGame.has_save():
 		popup.open_continue(SaveGame.summary())
 	else:
 		_zoom_in()
@@ -876,6 +901,9 @@ func _on_location_chosen(location: Dictionary) -> void:
 	sector_map.selected_id = location["id"]
 	var uv: Vector2 = war_map.sites.get(location["id"], Vector2(0.5, 0.5))
 	popup.open(location, mission, sector_map.anchor_for(location["id"]), WarMap.grid_ref(uv))
+	if CoopSession.active():
+		CoopSession.set_plan({"location": location.get("name", ""), "mission": mission.get("name", "")})
+		_coop_popup()
 	Tutorial.event("location_opened")
 	Tutorial.reached("popup", {"launch": popup._primary, "keep_clear": [popup._panel]})
 
@@ -894,6 +922,39 @@ func _on_daily_launch() -> void:
 func _on_launch(location: Dictionary) -> void:
 	if SceneRouter.is_busy():
 		return
+	if CoopSession.active(): # the group's run: CoopSession starts it on every machine
+		if CoopSession.is_host() and CoopSession.launch_blocker() == "":
+			CoopSession.launch(location.get("id", ""), popup.seed_value(), "", popup.threat_value())
+		return
 	RunState.start_run(location.get("id", ""), popup.seed_value(), Tutorial.TRAINING_MISSION if Tutorial.active else "", popup.threat_value())
 	Tutorial.event("launched")
 	RunState.advance()
+
+# ---------- co-op lobby ----------
+
+func _place_coop_panel() -> void:
+	if _coop_panel == null:
+		return
+	_coop_panel.reset_size()
+	var screen := get_viewport_rect().size
+	_coop_panel.position = Vector2(screen.x - _coop_panel.size.x - 16, TOP_BAR_H + 10)
+
+func _on_coop_lobby() -> void:
+	if _coop_button != null:
+		_coop_button.text = "Co-op (%d/%d)" % [CoopSession.lobby.size(), CoopSession.MAX_PILOTS] if CoopSession.active() else "Co-op"
+	_place_coop_panel.call_deferred()
+	if popup != null and popup.visible:
+		_coop_popup()
+
+## The pop-up in a co-op lobby: the host's Launch starts the group's run once
+## everyone's ready; a guest only looks.
+func _coop_popup() -> void:
+	if not CoopSession.active() or popup._continue_mode or popup._daily_mode:
+		return
+	var blocker := CoopSession.launch_blocker()
+	if CoopSession.is_host():
+		popup._primary.text = "Launch co-op" if blocker == "" else blocker
+		popup._primary.disabled = blocker != ""
+	else:
+		popup._primary.text = "The host launches"
+		popup._primary.disabled = true
