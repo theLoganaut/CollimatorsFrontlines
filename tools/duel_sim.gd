@@ -36,7 +36,10 @@ func _run() -> void:
 	builder = false
 	var sectors = JSON.parse_string(FileAccess.get_file_as_string("res://data/sectors.json"))["locations"]
 	var tiers := {}
+	var regs_of := {} # enemy id -> its location's regulars (co-op extras)
 	for loc in sectors:
+		for id in loc["regulars"] + loc["elites"] + [loc["boss"]]:
+			regs_of[id] = loc["regulars"]
 		for id in loc["regulars"]:
 			tiers[id] = "regular"
 		for id in loc["elites"]:
@@ -60,14 +63,20 @@ func _run() -> void:
 			for i in range(N):
 				var p := DataLoader.load_mech_from_file("res://data/mechs/%s.json" % pilot)
 				var ws: Array[MechData] = []
-				for one in id.split("+"):
+				var enc := CoopScaling.encounter(Array(id.split("+")), _pilots, tier == "boss", regs_of.get(id.split("+")[0], []), i + seed_start)
+				for one in enc["enemies"]:
 					ws.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % one))
+				var reserve: Array[MechData] = []
+				for one in enc["reserve"]:
+					reserve.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % one))
 				_apply_mech_overrides(ws)
+				CoopScaling.apply_to_enemies(ws + reserve, _pilots)
 				var cm := CombatManager.new(p, ws, 7919 * (i + seed_start))
 				var team: Array[MechData] = [p]
 				for k in range(1, _pilots):
 					team.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % pilot))
 					cm.add_pilot(team[k])
+				cm.reserve = reserve
 				var dealt := {"d": 0}
 				cm.enemy_action.connect(func(e): dealt["d"] += int(e["damage"]))
 				var loud := _verbose and i == 0

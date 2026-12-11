@@ -322,5 +322,13 @@
     "per_boss": 100,
     "clear_bonus": 200,
     "damage_per_point": 50
+  },
+  "coop": {
+    "_why": "Co-op (Frontlines Co-op, Phase 21.3; Logan 2026-12-11: more enemies plus some HP, reinforcements, up to 4 pilots). Starting numbers (Proposed), tuned with duel_sim/balance_sim --pilots=N in Phase 21.9. Each extra pilot adds extra_enemies_per_pilot regulars from the location (an elite fight's extras are regulars too, its escort); they fill the 3 enemy slots first, the rest wait in reserve and walk into an empty slot as the next round starts. Every enemy's parts get hp_per_pilot more HP per extra pilot; a boss also plays boss_cards_per_pilot more cards a turn and calls boss_reinforcements_per_pilot regulars per extra pilot.",
+    "extra_enemies_per_pilot": 1,
+    "hp_per_pilot": 0.15,
+    "boss_cards_per_pilot": 1,
+    "boss_reinforcements_per_pilot": 1,
+    "slots": 3
   }
 }

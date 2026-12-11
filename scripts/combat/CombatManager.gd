@@ -218,6 +218,16 @@ var _aggro: Dictionary = {}
 var _flagged: Array = []
 ## A partner's part took a support card (the playing pilot's seat, the part's mech, the part).
 signal support_played(seat: int, mech: MechData, component: ComponentData)
+## Co-op reinforcements (CoopScaling): enemies waiting off screen. As a round
+## starts (from round 2), they walk into slots whose enemy is down, or empty
+## ones (a boss calling help); if every enemy on the field falls they come at
+## once. The fight is won only once the reserve is empty too.
+var reserve: Array[MechData] = []
+var slots: int = 3
+## Enemies that fell and gave up their slot (counted at the end).
+var _fallen: Array[MechData] = []
+## A reinforcement walked into slot `slot` (enemies[slot]).
+signal reinforcement_arrived(mech: MechData, slot: int)
 
 func _init(p_player: MechData, p_enemies: Array[MechData], seed_value: int = -1) -> void:
 	player_mech = p_player
@@ -399,7 +409,7 @@ func start_combat() -> void:
 	_threats = enemies.filter(func(w): return w.has_threat_left())
 	spent.clear()
 	venting.clear()
-	for m in players() + enemies:
+	for m in players() + enemies + reserve:
 		for c in m.components:
 			c.set_meta("save_used", 0) # Reinforced Bulkhead: saves used this fight
 	turn_number = 1
@@ -1189,6 +1199,8 @@ func _finish_enemy_turn() -> void:
 ## clears, Burn heats it, turn-start passives, repeats and Standby fire.
 func _start_player_turn() -> void:
 	var was := _active
+	if turn_number > 1:
+		_reinforce(false)
 	for w in enemies:
 		if not w.is_defeated():
 			CombatHeat.vent(self, w)
@@ -1344,8 +1356,46 @@ func _check_game_over() -> bool:
 	for w in enemies:
 		if not w.is_defeated():
 			return false
+	if not reserve.is_empty():
+		_reinforce(phase == Phase.PLAYER_TURN)
+		return false
 	_end_game(Result.WIN)
 	return true
+
+## Reinforcements walk into fallen or empty slots. `plan_now`: mid player
+## turn, so they show a plan for the coming enemy turn at once.
+func _reinforce(plan_now: bool) -> void:
+	var arrived: Array[MechData] = []
+	for i in range(enemies.size()):
+		if reserve.is_empty():
+			break
+		if enemies[i].is_defeated():
+			_fallen.append(enemies[i])
+			enemies[i] = reserve.pop_front()
+			arrived.append(enemies[i])
+			reinforcement_arrived.emit(enemies[i], i)
+	while not reserve.is_empty() and enemies.size() < slots:
+		enemies.append(reserve.pop_front())
+		arrived.append(enemies[-1])
+		reinforcement_arrived.emit(enemies[-1], enemies.size() - 1)
+	var was := _active
+	for w in arrived:
+		if w.has_cards_left():
+			_armed.append(w)
+		if w.has_threat_left():
+			_threats.append(w)
+		enemy_target[w] = _first_living_seat()
+		if plan_now:
+			EnemyAI.replan(self, w)
+	if plan_now and not arrived.is_empty():
+		_assign_spikes()
+	_use(was)
+
+func _first_living_seat() -> int:
+	for i in range(seats.size()):
+		if not seats[i].mech.is_defeated():
+			return i
+	return 0
 
 func _end_game(r: Result) -> void:
 	result = r
@@ -1363,7 +1413,7 @@ func _end_pilot_stats(r: Result) -> void:
 	# Counted from the final state, however the parts were lost.
 	stats.add("turns_taken", turn_number)
 	stats.add("parts_lost", _player_parts_at_start - player_mech.non_destroyed_components().size())
-	for w in enemies:
+	for w in enemies + _fallen:
 		if w.is_defeated():
 			stats.add("enemies_destroyed")
 		for c in w.components:

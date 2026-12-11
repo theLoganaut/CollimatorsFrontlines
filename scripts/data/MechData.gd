@@ -27,6 +27,8 @@ var phase2_reached: bool = false
 ## (EnemyAI.apply_openers).
 var threat: int = 0
 var threat_openers: Array = []
+## Co-op: more cards a turn than its tier's cap (a boss facing several pilots; CoopScaling).
+var extra_cards: int = 0
 var cells: Array[Vector2i] = []   # chassis cells
 var max_heat: int
 ## Share of heat vented at max heat; < 0 = balance.json heat.vent_at_max

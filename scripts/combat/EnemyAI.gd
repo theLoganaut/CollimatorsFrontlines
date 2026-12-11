@@ -504,7 +504,8 @@ static func plan_turn(warden: MechData, rng: RandomNumberGenerator, cm: CombatMa
 ## turn by its tier (balance.json enemy_ai.max_cards; protocols and a charged
 ## shot don't count). 0 = no cap.
 static func max_cards(mech: MechData) -> int:
-	return int(Balance.get_dict("enemy_ai", "max_cards").get(mech.tier, 0))
+	var cap := int(Balance.get_dict("enemy_ai", "max_cards").get(mech.tier, 0))
+	return cap + mech.extra_cards if cap > 0 else 0
 
 ## Steps that count against max_cards (a Salvo counts once: its relay step).
 static func _counts(step: Dictionary) -> bool:

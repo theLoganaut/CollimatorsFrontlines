@@ -11,14 +11,15 @@ extends RefCounted
 ##   after start_combat,
 ## - the player's commands (CombatManager.command_log).
 ## Co-op (Phase 21): "partners" holds seats 1.. (the player is seat 0), their
-## commands name their "pilot", and "opening" lists them after the enemies.
+## commands name their "pilot", and "opening" lists them after the enemies;
+## "reserve" holds the reinforcements waiting off screen (CombatManager.reserve).
 ## replay() runs it headless; CombatScene's replay mode plays it on screen.
 ## Plain dictionaries throughout, so it saves as JSON.
 
 const VERSION := 2 # 2: the card pass and Phase 6 enemy AI (2026-10-13); v1 fights replay differently
 
 ## A new record for a fight about to start: call before start_combat().
-static func begin(player: MechData, enemies: Array[MechData], seed_value: int, labels: Array = [], background: Dictionary = {}, partners: Array = []) -> Dictionary:
+static func begin(player: MechData, enemies: Array[MechData], seed_value: int, labels: Array = [], background: Dictionary = {}, partners: Array = [], reserve: Array = []) -> Dictionary:
 	var foes := []
 	for m in enemies:
 		foes.append(mech_to_dict(m))
@@ -30,6 +31,8 @@ static func begin(player: MechData, enemies: Array[MechData], seed_value: int, l
 	}
 	if not partners.is_empty():
 		rec["partners"] = partners.map(func(m): return mech_to_dict(m))
+	if not reserve.is_empty():
+		rec["reserve"] = reserve.map(func(m): return mech_to_dict(m))
 	return rec
 
 ## Once the fight-start effects are on: the statuses and heat they left.
@@ -65,7 +68,7 @@ static func mech_to_dict(m: MechData) -> Dictionary:
 		"id": m.id, "name": m.name, "cells": m.cells.map(func(c): return [c.x, c.y]),
 		"max_heat": m.max_heat, "vent_at_max": m.vent_at_max, "turn_heat": m.turn_heat, "heat": m.current_heat,
 		"phase2": m.phase2_reached, "statuses": _statuses_to_list(m.mech_statuses), "parts": parts,
-		"threat": m.threat, "threat_openers": m.threat_openers.duplicate(true),
+		"threat": m.threat, "threat_openers": m.threat_openers.duplicate(true), "extra_cards": m.extra_cards,
 	}
 
 ## The mech a record names, as it stood: its file's AI, lines and rules,
@@ -93,6 +96,7 @@ static func mech_from_dict(d: Dictionary) -> MechData:
 	m.phase2_reached = bool(d.get("phase2", false))
 	m.threat = int(d.get("threat", 0))
 	m.threat_openers = d.get("threat_openers", []).duplicate(true)
+	m.extra_cards = int(d.get("extra_cards", 0))
 	m.mech_statuses = _statuses_from_list(d.get("statuses", []))
 	return m
 
@@ -114,7 +118,13 @@ static func mechs(rec: Dictionary) -> Dictionary:
 		if p == null:
 			return {}
 		partners.append(p)
-	return {"player": player, "enemies": enemies, "partners": partners}
+	var reserve: Array[MechData] = []
+	for d in rec.get("reserve", []):
+		var r := mech_from_dict(d)
+		if r == null:
+			return {}
+		reserve.append(r)
+	return {"player": player, "enemies": enemies, "partners": partners, "reserve": reserve}
 
 static func status_state(m: MechData) -> Dictionary:
 	var parts := {}
@@ -160,6 +170,7 @@ static func replay(rec: Dictionary) -> Dictionary:
 	var cm := CombatManager.new(ms["player"], ms["enemies"], int(rec["seed"]))
 	for p in ms["partners"]:
 		cm.add_pilot(p)
+	cm.reserve = ms["reserve"]
 	cm.start_combat()
 	apply_opening(rec, ms["player"], ms["enemies"], ms["partners"])
 	var refused := 0

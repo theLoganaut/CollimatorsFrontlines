@@ -17,6 +17,8 @@ static func run_all(t: TestContext) -> void:
 	_replays(t)
 	_four_pilots(t)
 	_record(t)
+	_scaling(t)
+	_reinforcements(t)
 
 static func _mech(id: String) -> MechData:
 	return DataLoader.load_mech_from_file("res://data/mechs/%s.json" % id)
@@ -259,3 +261,77 @@ static func _record(t: TestContext) -> void:
 	t.assert_eq((back.get("pilot_stats", []) as Array).size(), 2, "and each pilot's stats")
 	var r := FightRecord.replay(back)
 	t.assert_true(r["ok"] and r["matches"], "a co-op record replays the same fight (%s in %d turns)" % [r.get("result", "?"), r.get("turns", 0)])
+
+static func _scaling(t: TestContext) -> void:
+	t.group("co-op: scaling")
+	var regs := ["scrap_warden", "needle_drone", "rivet_brute"]
+	var solo := CoopScaling.encounter(["rivet_brute"], 1, false, regs, 5)
+	t.assert_eq(solo, {"enemies": ["rivet_brute"], "reserve": []}, "one pilot: the encounter as rolled")
+	var two := CoopScaling.encounter(["rivet_brute"], 2, false, regs, 5)
+	t.assert_eq((two["enemies"] as Array).size(), 2, "two pilots: one more enemy, in a free slot")
+	var four := CoopScaling.encounter(["rivet_brute", "needle_drone"], 4, false, regs, 5)
+	t.assert_eq((four["enemies"] as Array).size(), 3, "four pilots: the 3 slots fill")
+	t.assert_eq((four["reserve"] as Array).size(), 2, "and the rest wait in reserve")
+	t.assert_eq(CoopScaling.encounter(["rivet_brute", "needle_drone"], 4, false, regs, 5), four, "the same draw on every machine")
+	var boss := CoopScaling.encounter(["anchor"], 3, true, regs, 5)
+	t.assert_eq(boss["enemies"], ["anchor"], "a boss starts alone")
+	t.assert_eq((boss["reserve"] as Array).size(), 2, "with reinforcements for each extra pilot")
+	var m := _mech("anchor")
+	var hp := m.max_hp()
+	CoopScaling.apply_to_enemies([m], 3)
+	t.assert_true(m.max_hp() > hp, "more HP with more pilots (%d -> %d)" % [hp, m.max_hp()])
+	t.assert_eq(m.extra_cards, 1 * 2, "a boss plays more cards a turn")
+	var one := _mech("anchor")
+	CoopScaling.apply_to_enemies([one], 1)
+	t.assert_eq(one.max_hp(), hp, "one pilot: unchanged")
+
+static func _reinforcements(t: TestContext) -> void:
+	t.group("co-op: reinforcements")
+	var ws: Array[MechData] = [_mech("needle_drone")]
+	var cm := CombatManager.new(_mech("bastion"), ws, 41)
+	cm.add_pilot(_mech("redline"))
+	var waiting := _mech("scrap_warden")
+	cm.reserve = [waiting] as Array[MechData]
+	var arrived := []
+	cm.reinforcement_arrived.connect(func(mm, slot): arrived.append([mm, slot]))
+	cm.start_combat()
+	t.assert_eq(cm.enemies.size(), 1, "the reserve waits off screen")
+	cm.apply({"type": "end_turn", "pilot": 0})
+	cm.apply({"type": "end_turn", "pilot": 1})
+	t.assert_eq(cm.enemies.size(), 2, "round 2: it walks into an empty slot")
+	t.assert_true(arrived.size() == 1 and arrived[0][0] == waiting and arrived[0][1] == 1, "the arrival is announced with its slot")
+	t.assert_true(cm.enemy_plans.has(waiting), "it plans like the others")
+	# a full field: a reinforcement waits for a slot to fall
+	var ws2: Array[MechData] = [_mech("needle_drone"), _mech("needle_drone"), _mech("needle_drone")]
+	var cm2 := CombatManager.new(_mech("bastion"), ws2, 43)
+	cm2.add_pilot(_mech("jackal"))
+	var w2 := _mech("rivet_brute")
+	cm2.reserve = [w2] as Array[MechData]
+	cm2.start_combat()
+	for w in ws2:
+		_down(w)
+	cm2.apply({"type": "end_turn", "pilot": 0})
+	cm2.apply({"type": "end_turn", "pilot": 1})
+	t.assert_eq(cm2.result, CombatManager.Result.NONE, "the field falls but the reserve waits: not won yet")
+	t.assert_true(cm2.enemies.has(w2), "the reinforcement walked into a fallen slot")
+	t.assert_true(cm2.enemy_plans.has(w2), "and shows its plan")
+	_down(w2)
+	cm2.apply({"type": "end_turn", "pilot": 0})
+	cm2.apply({"type": "end_turn", "pilot": 1})
+	t.assert_eq(cm2.result, CombatManager.Result.WIN, "the reserve empty and the field down: won")
+	t.assert_eq(cm2.pilot_stats(0).get_stat("enemies_destroyed"), 4, "every fallen enemy counts")
+	# a record with a reserve replays
+	var ws3: Array[MechData] = [_mech("rivet_brute")]
+	var p0 := _mech("bastion")
+	var p1 := _mech("bastion")
+	var res: Array[MechData] = [_mech("needle_drone"), _mech("scrap_warden")]
+	var rec := FightRecord.begin(p0, ws3, 47, [], {}, [p1], res)
+	var cm3 := CombatManager.new(p0, ws3, 47)
+	cm3.add_pilot(p1)
+	cm3.reserve = res
+	cm3.start_combat()
+	FightRecord.set_opening(rec, p0, ws3, [p1])
+	_drive(cm3)
+	FightRecord.finish(rec, cm3, FightRecord.result_name(cm3.result))
+	var r := FightRecord.replay(JSON.parse_string(JSON.stringify(rec)))
+	t.assert_true(r["ok"] and r["matches"], "a fight with reinforcements replays the same (%s, %d turns)" % [r.get("result", "?"), r.get("turns", 0)])
