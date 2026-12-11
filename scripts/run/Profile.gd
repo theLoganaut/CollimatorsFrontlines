@@ -59,6 +59,11 @@ var seen_orders: Array = []
 ## Part library ids the pilot has come across in runs (RunData.parts_seen):
 ## with every mech's starting loadout, what the Hangar lets them mount.
 var seen_parts: Array = []
+## Mechs out in an unfinished co-op run (Logan, 2026-12-11: to keep the
+## world straight, a mech deployed with a group can't go on another run
+## until that one ends or its host releases the pilot). mech id -> {"host":
+## host id, "host_name", "since"}. Solo runs use any other mech.
+var deployed: Dictionary = {}
 var enemy_record: Dictionary = {}
 var lifetime: Dictionary = {}
 var achievements: Dictionary = {}
@@ -130,6 +135,7 @@ func load_profile() -> void:
 	seen_orders = d.get("seen_orders", [])
 	seen_enemies = d.get("seen_enemies", [])
 	seen_parts = d.get("seen_parts", [])
+	deployed = d.get("deployed", {})
 	for mid in loadouts: # parts already in a saved loadout or on the Hangar bench stay usable
 		for e in loadouts[mid] + hangar_bench.get(mid, []):
 			if not seen_parts.has(str(e.get("id", ""))):
@@ -158,11 +164,29 @@ func save() -> void:
 		"directives": directives, "directives_done_total": directives_done_total, "weekly": weekly, "streak": streak,
 		"history": history, "boss_record": boss_record, "tutorial_done": tutorial_done, "base_name": base_name, "seen_hints": seen_hints,
 		"memorial_points": memorial_points, "daily": daily, "mech_record": mech_record, "enemy_record": enemy_record,
-		"seen_enemies": seen_enemies, "seen_orders": seen_orders, "seen_parts": seen_parts, "lifetime": lifetime, "achievements": achievements,
+		"seen_enemies": seen_enemies, "seen_orders": seen_orders, "seen_parts": seen_parts, "deployed": deployed, "lifetime": lifetime, "achievements": achievements,
 		"threat": threat,
 	})
 
 ## Takes a run's seen parts (RunData.parts_seen); saves if any were new.
+## Marks a mech Deployed with a co-op group (saved at once).
+func deploy(mech_id: String, host_id: int, host_name: String) -> void:
+	deployed[mech_id] = {"host": host_id, "host_name": host_name, "since": Time.get_date_string_from_system()}
+	save()
+
+## The co-op run ended, or the host released the pilot: the mech is free.
+func release(mech_id: String) -> void:
+	if deployed.erase(mech_id):
+		save()
+
+## Whether a mech is out with a co-op group, and which host's.
+func is_deployed(mech_id: String) -> bool:
+	return deployed.has(mech_id)
+
+## Every mech this pilot has deployed with that host's group.
+func deployed_with(host_id: int) -> Array:
+	return deployed.keys().filter(func(k): return int(deployed[k].get("host", 0)) == host_id)
+
 func learn_parts(ids: Array) -> void:
 	var fresh := false
 	for id in ids:

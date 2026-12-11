@@ -135,3 +135,13 @@ static func run_all(t: TestContext) -> void:
 	t.assert_eq([back.pilots[1].id, back.pilot_name(1)], [101, "P2"], "and who they are")
 	t.assert_eq(back.as_pilot(2, func(): return back.rng.randi()), sv.as_pilot(2, func(): return sv.rng.randi()), "their dice carry on where they were")
 	t.assert_true(not RunSave.to_dict(solo).has("pilots"), "a solo save is as it was")
+
+	t.group("Co-op runs: Deployed mechs")
+	var prof = load("res://scripts/run/Profile.gd").new()
+	prof.saving_off = true
+	prof.deploy("redline", 555, "Host")
+	t.assert_true(prof.is_deployed("redline") and not prof.is_deployed("bastion"), "a mech in a co-op run is Deployed, the others free")
+	t.assert_eq(prof.deployed_with(555), ["redline"], "with that host's group")
+	prof.release("redline")
+	t.assert_true(not prof.is_deployed("redline"), "released when the run ends or the host lets the pilot go")
+	prof.free()
