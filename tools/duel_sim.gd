@@ -8,10 +8,12 @@ extends "res://tools/balance_sim.gd"
 ## Usage: Godot --headless --path . -s tools/duel_sim.gd -- [fights per enemy, default 100]
 ##        [--pilot=bastion] [--mech=<id>.<key>=<v> ...] [--set=section.key=value ...] [--only=a,b]
 ##        [--bot=smart|focused|casual] [--verbose]  (--only=a+b runs a squad)
+##        [--pilots=N (co-op: N copies of the pilot mech fight together, each played by the bot)]
 
 var _only: Array = []
 var _bot := "smart"
 var _verbose := false
+var _pilots := 1
 
 func _initialize() -> void:
 	super._initialize()
@@ -25,6 +27,8 @@ func _initialize() -> void:
 			_verbose = true # turn by turn, first fight of each enemy
 		elif a.begins_with("--bot="):
 			_bot = a.trim_prefix("--bot=")
+		elif a.begins_with("--pilots="):
+			_pilots = clampi(int(a.trim_prefix("--pilots=")), 1, 4)
 
 func _run() -> void:
 	casual = _bot == "casual"
@@ -38,7 +42,7 @@ func _run() -> void:
 		for id in loc["elites"]:
 			tiers[id] = "elite"
 		tiers[loc["boss"]] = "boss"
-	print("Duels: %d fights each, fresh %s, %s bot%s" % [N, pilot, _bot, ("; " + ", ".join(_overrides)) if not _overrides.is_empty() else ""])
+	print("Duels: %d fights each, fresh %s%s, %s bot%s" % [N, pilot, (" ×%d pilots" % _pilots) if _pilots > 1 else "", _bot, ("; " + ", ".join(_overrides)) if not _overrides.is_empty() else ""])
 	print("tier|enemy|player won|turns|player dmg taken|enemy dealt/fight|enemy dealt/turn|player parts lost")
 	for tier in ["regular", "elite", "boss"]:
 		var ids: Array = tiers.keys().filter(func(k): return tiers[k] == tier)
@@ -60,6 +64,10 @@ func _run() -> void:
 					ws.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % one))
 				_apply_mech_overrides(ws)
 				var cm := CombatManager.new(p, ws, 7919 * (i + seed_start))
+				var team: Array[MechData] = [p]
+				for k in range(1, _pilots):
+					team.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % pilot))
+					cm.add_pilot(team[k])
 				var dealt := {"d": 0}
 				cm.enemy_action.connect(func(e): dealt["d"] += int(e["damage"]))
 				var loud := _verbose and i == 0
@@ -78,14 +86,19 @@ func _run() -> void:
 						for st in cm.enemy_plans.get(ws[0], []):
 							plan_names.append((st["card"] as CardData).name)
 						print("   plan (%s): %s" % [cm.enemy_theme.get(ws[0], "?"), ", ".join(plan_names)])
-					_player_turn(cm, p, ws)
-					if not cm.is_game_over() and cm.is_player_turn():
-						cm.apply({"type": "end_turn"})
+					for k in range(team.size()):
+						if cm.is_game_over() or cm.phase != CombatManager.Phase.PLAYER_TURN or cm.pilot_done(k):
+							continue
+						cm.as_pilot(k, func(): _player_turn(cm, team[k], ws))
+						if not cm.is_game_over() and cm.phase == CombatManager.Phase.PLAYER_TURN and not cm.pilot_done(k):
+							cm.apply({"type": "end_turn", "pilot": k})
 				won += 1 if cm.result == CombatManager.Result.WIN else 0
 				turns_sum += turns
-				taken += cm.stats.get_stat("damage_taken")
+				for k in range(team.size()):
+					taken += cm.pilot_stats(k).get_stat("damage_taken")
 				dealt_sum += int(dealt["d"])
-				lost += p.components.filter(func(c): return c.destroyed).size()
+				for m in team:
+					lost += m.components.filter(func(c): return c.destroyed).size()
 			print("%s|%s|%.0f%%|%.1f|%.0f|%.0f|%.1f|%.2f" % [tier, id, 100.0 * won / N, float(turns_sum) / N,
 				float(taken) / N, float(dealt_sum) / N, float(dealt_sum) / maxf(1.0, turns_sum), float(lost) / N])
 

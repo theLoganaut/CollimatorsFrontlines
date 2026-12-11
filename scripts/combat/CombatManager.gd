@@ -168,9 +168,56 @@ var _min_roll_next: bool = false
 var _bank_next: int = 0
 ## Analyzed parts (balance.json analysis): this turn's one weak point among
 ## the regular / elite enemies (MechData -> ComponentData), with its own RNG so
-## the rest of the fight rolls the same with it on or off.
+## the rest of the fight rolls the same with it on or off. In co-op each pilot
+## has their own (Logan, 2026-12-11).
 var analyzed: Dictionary = {}
 var analysis_rng := RandomNumberGenerator.new()
+
+# ---------- pilots (co-op, Phase 21) ----------
+## A fight has 1 to 4 pilots (Frontlines Co-op). Each one's own turn state
+## lives in a PilotSeat; the active seat's is swapped into the fields above
+## (player_mech, primed, stats...), so every rule reads "the player" as the
+## pilot acting, or the pilot an enemy is going after. Solo has one seat that
+## never swaps. Public entry points put the seat back when they return; the
+## seat left active between calls is `home` (whose screen this is).
+
+class PilotSeat:
+	var mech: MechData
+	var primed: Array = []
+	var bonus_cards: Array[CardData] = []
+	var standby: Dictionary = {}
+	var recalled: Array = []
+	var cards_this_turn := 0
+	var attacks_this_turn := 0
+	var last_played: Dictionary = {}
+	var recycle_bonus := 0
+	var turn_damage := 0
+	var parts_at_start := 0
+	var refund_next := false
+	var last_card := false
+	var deferred_heat := 0
+	var min_roll_next := false
+	var bank_next := 0
+	var heat_last := 0.0
+	var stats := RunStats.new()
+	var analyzed: Dictionary = {}
+	var analysis_rng := RandomNumberGenerator.new()
+
+var seats: Array[PilotSeat] = []
+var _active: int = 0
+## The pilot whose screen this is: the seat active between calls.
+var home: int = 0
+## Pilots that ended this player turn (seat -> true; co-op only).
+var _ended: Dictionary = {}
+## Which pilot each enemy goes after this round (MechData -> seat).
+var enemy_target: Dictionary = {}
+## Damage each pilot did to each enemy this round (MechData -> {seat: damage}):
+## an enemy leans toward whoever hurt it most.
+var _aggro: Dictionary = {}
+## Parts carrying the analyzed mark now (the active pilot's).
+var _flagged: Array = []
+## A partner's part took a support card (the playing pilot's seat, the part's mech, the part).
+signal support_played(seat: int, mech: MechData, component: ComponentData)
 
 func _init(p_player: MechData, p_enemies: Array[MechData], seed_value: int = -1) -> void:
 	player_mech = p_player
@@ -182,26 +229,191 @@ func _init(p_player: MechData, p_enemies: Array[MechData], seed_value: int = -1)
 	else:
 		rng.randomize()
 		analysis_rng.randomize()
+	var s := PilotSeat.new()
+	s.mech = p_player
+	seats.append(s)
+
+## Adds a co-op pilot (before start_combat). Returns their seat.
+func add_pilot(mech: MechData) -> int:
+	var s := PilotSeat.new()
+	s.mech = mech
+	s.analysis_rng.seed = analysis_rng.seed + 104729 * seats.size()
+	seats.append(s)
+	return seats.size() - 1
+
+## Every pilot's mech, by seat.
+func players() -> Array[MechData]:
+	var out: Array[MechData] = []
+	for s in seats:
+		out.append(s.mech)
+	return out
+
+func pilot_count() -> int:
+	return seats.size()
+
+func coop() -> bool:
+	return seats.size() > 1
+
+## The seat flying `mech`, or -1 (an enemy).
+func seat_of(mech: MechData) -> int:
+	for i in range(seats.size()):
+		if seats[i].mech == mech:
+			return i
+	return -1
+
+func is_pilot(mech: MechData) -> bool:
+	return seat_of(mech) >= 0
+
+## The seat whose mech has `part`, or -1.
+func seat_of_part(part: ComponentData) -> int:
+	for i in range(seats.size()):
+		if seats[i].mech.components.has(part):
+			return i
+	return -1
+
+## The pilot acting now (or being attacked, on the enemy turn).
+func active_seat() -> int:
+	return _active
+
+## A pilot's fight stats (RunData merges each pilot's into their own run stats).
+func pilot_stats(seat: int) -> RunStats:
+	return stats if seat == _active else seats[seat].stats
+
+## Whose screen this is: queries (hand_cards, can_play, effective_cost...)
+## answer for this pilot between calls.
+func set_home(seat: int) -> void:
+	home = clampi(seat, 0, seats.size() - 1)
+	_use(home)
+
+## Runs `f` with `seat` active (a screen reading a partner's hand), then puts the seat back.
+func as_pilot(seat: int, f: Callable):
+	var was := _active
+	_use(seat)
+	var out = f.call()
+	_use(was)
+	return out
+
+## Whether this pilot has ended their turn (or is downed).
+func pilot_done(seat: int) -> bool:
+	return _ended.has(seat) or seats[seat].mech.is_defeated()
+
+## Swaps `seat`'s turn state in.
+func _use(seat: int) -> void:
+	if seat == _active or seat < 0 or seat >= seats.size():
+		return
+	_store(seats[_active])
+	_active = seat
+	_load(seats[seat])
+	_mark_analyzed()
+
+func _store(s: PilotSeat) -> void:
+	s.primed = primed; s.bonus_cards = bonus_cards; s.standby = standby; s.recalled = recalled
+	s.cards_this_turn = _cards_this_turn; s.attacks_this_turn = _attacks_this_turn
+	s.last_played = _last_played; s.recycle_bonus = _recycle_bonus; s.turn_damage = _turn_damage
+	s.parts_at_start = _player_parts_at_start; s.refund_next = _refund_next; s.last_card = _last_card
+	s.deferred_heat = deferred_heat; s.min_roll_next = _min_roll_next; s.bank_next = _bank_next
+	s.heat_last = player_heat_last; s.stats = stats; s.analyzed = analyzed; s.analysis_rng = analysis_rng
+
+func _load(s: PilotSeat) -> void:
+	player_mech = s.mech
+	primed = s.primed; bonus_cards = s.bonus_cards; standby = s.standby; recalled = s.recalled
+	_cards_this_turn = s.cards_this_turn; _attacks_this_turn = s.attacks_this_turn
+	_last_played = s.last_played; _recycle_bonus = s.recycle_bonus; _turn_damage = s.turn_damage
+	_player_parts_at_start = s.parts_at_start; _refund_next = s.refund_next; _last_card = s.last_card
+	deferred_heat = s.deferred_heat; _min_roll_next = s.min_roll_next; _bank_next = s.bank_next
+	player_heat_last = s.heat_last; stats = s.stats; analyzed = s.analyzed; analysis_rng = s.analysis_rng
+
+## The analyzed mark (×1.5, CardResolver) sits on the active pilot's parts only.
+func _mark_analyzed() -> void:
+	for c in _flagged:
+		(c as ComponentData).analyzed = false
+	_flagged = analyzed.values()
+	for c in _flagged:
+		(c as ComponentData).analyzed = true
+
+## The seat the pending attack belongs to: its pilot, or the pilot it's aimed at.
+func _attack_seat() -> int:
+	if _attack.has("attacker_mech"):
+		var s := seat_of(_attack["attacker_mech"])
+		if s >= 0:
+			return s
+		s = seat_of(_attack["defender_mech"])
+		if s >= 0:
+			return s
+	return _active
+
+## Turns to the pilot `w` is going after (another living one if theirs is down).
+func _focus_enemy(w: MechData) -> void:
+	var s: int = enemy_target.get(w, 0)
+	if seats[s].mech.is_defeated():
+		for i in range(seats.size()):
+			if not seats[i].mech.is_defeated():
+				s = i
+				enemy_target[w] = i
+				break
+	_use(s)
+
+## Each living enemy picks the pilot it goes after this round: one at random,
+## weighted toward whoever hurt it most last round. A lone pilot draws no RNG.
+func _pick_targets() -> void:
+	var living: Array = []
+	for i in range(seats.size()):
+		if not seats[i].mech.is_defeated():
+			living.append(i)
+	for w in enemies:
+		if living.size() <= 1:
+			enemy_target[w] = living[0] if not living.is_empty() else 0
+			continue
+		var hurt: Dictionary = _aggro.get(w, {})
+		var weights: Array = living.map(func(i): return 1.0 + float(hurt.get(i, 0)) / 10.0)
+		var total := 0.0
+		for x in weights:
+			total += x
+		var roll := rng.randf() * total
+		var pick: int = living[-1]
+		for k in range(living.size()):
+			roll -= weights[k]
+			if roll <= 0.0:
+				pick = living[k]
+				break
+		enemy_target[w] = pick
+	_aggro.clear()
+
+## A pilot's hit on an enemy (CombatAttack._count_hit).
+func _note_aggro(enemy: MechData, dealt: int) -> void:
+	if not coop() or dealt <= 0:
+		return
+	var d: Dictionary = _aggro.get(enemy, {})
+	d[_active] = int(d.get(_active, 0)) + dealt
+	_aggro[enemy] = d
 
 func start_combat() -> void:
-	_player_parts_at_start = player_mech.non_destroyed_components().size()
+	var was := _active
+	for i in range(seats.size()):
+		_use(i)
+		_player_parts_at_start = player_mech.non_destroyed_components().size()
+		_bank_next = 0
+		player_mech.banked_heat = 0
+	_use(0)
 	_armed = enemies.filter(func(w): return w.has_cards_left())
 	_threats = enemies.filter(func(w): return w.has_threat_left())
 	spent.clear()
 	venting.clear()
-	_bank_next = 0
-	player_mech.banked_heat = 0
-	for m in [player_mech] + enemies:
+	for m in players() + enemies:
 		for c in m.components:
 			c.set_meta("save_used", 0) # Reinforced Bulkhead: saves used this fight
 	turn_number = 1
 	result = Result.NONE
 	phase = Phase.PLAYER_TURN
+	_pick_targets()
 	EnemyAI.apply_openers(self)
 	_start_player_turn()
+	_use(was)
 
+## Whether the active pilot can act now (in co-op: not ended, not downed).
 func is_player_turn() -> bool:
-	return phase == Phase.PLAYER_TURN and result == Result.NONE and _attack.is_empty()
+	return phase == Phase.PLAYER_TURN and result == Result.NONE and _attack.is_empty() \
+		and not (coop() and pilot_done(_active))
 
 func has_pending_attack() -> bool:
 	return not _attack.is_empty()
@@ -256,7 +468,21 @@ func living_enemies() -> Array[MechData]:
 var command_log: Array = []
 
 ## Runs one command. Returns what the call it maps to returns ({"ok", ...}).
+## Co-op: "pilot" names the seat playing it (the active seat when left out;
+## the log always names it).
+## A self card's "options" can hold {"ally": seat, "part": "<part id>"} to
+## play a support card on a partner's part.
 func apply(cmd: Dictionary) -> Dictionary:
+	var was := _active
+	var seat := int(cmd.get("pilot", _active))
+	if seat < 0 or seat >= seats.size():
+		return {"ok": false, "reason": "no_pilot"}
+	_use(seat)
+	var res := _apply(cmd)
+	_use(was)
+	return res
+
+func _apply(cmd: Dictionary) -> Dictionary:
 	var paced: bool = cmd.get("paced", false)
 	var res := {}
 	match str(cmd.get("type", "")):
@@ -287,6 +513,8 @@ func apply(cmd: Dictionary) -> Dictionary:
 	if res.get("ok", false):
 		var entry := cmd.duplicate(true)
 		entry.erase("paced")
+		if coop():
+			entry["pilot"] = _active
 		command_log.append(entry)
 	return res
 
@@ -316,14 +544,21 @@ func mech_at(i: int) -> MechData:
 func mech_index(mech: MechData) -> int:
 	return 0 if mech == player_mech else enemies.find(mech) + 1
 
-## A play command for `card` (at `target` on `mech` for an attack).
+## A play command for `card` (at `target` on `mech` for an attack), by the
+## active pilot (named in co-op).
 func play_command(card: CardData, mech: MechData = null, target: ComponentData = null, options: Dictionary = {}) -> Dictionary:
 	var cmd := {"type": "play", "card": card_key(card)}
 	if mech != null and target != null:
 		cmd["target"] = [mech_index(mech), target.id]
 	if not options.is_empty():
 		cmd["options"] = options
+	if coop():
+		cmd["pilot"] = _active
 	return cmd
+
+## A support play: `card` on `part` of the pilot in `ally`'s seat.
+func support_command(card: CardData, ally: int, part: ComponentData) -> Dictionary:
+	return play_command(card, null, null, {"ally": ally, "part": part.id})
 
 # ---------- cards: cost, playability, the hand ----------
 
@@ -400,10 +635,9 @@ static func analysis_on() -> bool:
 ## there's another. Bosses never have one.
 func _analyze() -> void:
 	var before: Array = analyzed.values()
-	for m in analyzed:
-		(analyzed[m] as ComponentData).analyzed = false
 	analyzed.clear()
 	if not analysis_on():
+		_mark_analyzed()
 		return
 	var pool: Array = [] # [mech, part]
 	for w in enemies:
@@ -415,15 +649,16 @@ func _analyze() -> void:
 		pool = pool.filter(func(e): return not before.has(e[1]))
 	if not pool.is_empty():
 		var pick: Array = pool[analysis_rng.randi() % pool.size()]
-		(pick[1] as ComponentData).analyzed = true
 		analyzed[pick[0]] = pick[1]
+	_mark_analyzed()
 	analyzed_changed.emit()
 
-## Clears every analyzed mark (the fight is over).
+## Clears every pilot's analyzed marks (the fight is over).
 func _clear_analysis() -> void:
-	for m in analyzed:
-		(analyzed[m] as ComponentData).analyzed = false
 	analyzed.clear()
+	for s in seats:
+		s.analyzed.clear()
+	_mark_analyzed()
 
 # ---------- the Vent action ----------
 ## Proposed default (the vent itself is Decided; its details are the open
@@ -605,12 +840,23 @@ func begin_attack(card: CardData, target_mech: MechData, target_component: Compo
 ## Resolves the pending attack's next hit (CombatAttack.next_hit). Empty
 ## once every hit is done, or once the target is destroyed.
 func next_hit() -> Dictionary:
-	return CombatAttack.next_hit(self)
+	var was := _active
+	_use(_attack_seat())
+	var out := CombatAttack.next_hit(self)
+	_use(was)
+	return out
 
 ## Finishes the pending attack (resolving any hits not yet stepped through).
 ## Player attacks return like play_attack_card; enemy attacks return the
 ## enemy_action log entry.
 func finish_attack() -> Dictionary:
+	var was := _active
+	_use(_attack_seat())
+	var out := _finish_attack()
+	_use(was)
+	return out
+
+func _finish_attack() -> Dictionary:
 	if _attack.has("card"):
 		while not next_hit().is_empty():
 			pass
@@ -630,7 +876,7 @@ func finish_attack() -> Dictionary:
 	CombatAttack.finish_statuses(self, a)
 	var res := {"total_damage": a["total"], "hits_landed": a["hits_landed"], "target_destroyed": target.destroyed}
 
-	if a["attacker_mech"] != player_mech:
+	if not is_pilot(a["attacker_mech"]):
 		_in_flight = {}
 		var entry := {
 			"mech": a["attacker_mech"], "component": a["attacker_component"].id, "card": card.id,
@@ -668,6 +914,8 @@ func play_self_card(card: CardData, options: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "reason": "spent"}
 	if _last_card:
 		return {"ok": false, "reason": "last_card"}
+	if options.has("ally"):
+		return _play_support(card, owner_component, options)
 	var proto := card.protocol()
 	if proto == "replay":
 		return CombatProtocols.play_replay(self, card, owner_component)
@@ -709,6 +957,65 @@ func play_self_card(card: CardData, options: Dictionary = {}) -> Dictionary:
 		return {"ok": true, "overheated": true}
 	return {"ok": true, "overheated": false}
 
+## Whether `card` can go on a partner's part now (co-op, a support card, a
+## living partner other than the active pilot).
+func can_support(card: CardData, ally: int = -1) -> bool:
+	if not coop() or not card.can_support() or not can_play(card):
+		return false
+	if ally < 0:
+		for i in range(seats.size()):
+			if i != _active and not seats[i].mech.is_defeated():
+				return true
+		return false
+	return ally != _active and ally < seats.size() and not seats[ally].mech.is_defeated()
+
+## Plays a support card on a partner's part (Logan, 2026-12-11): its
+## support statuses, heal and cleanse go to that part (Deflect / Absorb to
+## the partner's mech); its costs on its own part stay home. Protocol mods
+## (Catalyze) and heat are as for any self card.
+func _play_support(card: CardData, owner_component: ComponentData, options: Dictionary) -> Dictionary:
+	var ally := int(options.get("ally", -1))
+	if not can_support(card, ally):
+		return {"ok": false, "reason": "no_support"}
+	var ally_mech: MechData = seats[ally].mech
+	var part := ally_mech.get_component(str(options.get("part", "")))
+	if part == null or part.destroyed:
+		return {"ok": false, "reason": "no_target"}
+	var cost := CombatProtocols.defer_heat(self, card, effective_cost(card))
+	_pay_heat(player_mech, card, cost, true)
+	CombatProtocols.used_cost_mods(self, card)
+	_count_card(card, cost)
+	CombatProtocols.any_card_protocols(self, card, cost, null, null)
+	var played := CombatProtocols.player_granted(self, card)
+	var mods := CombatProtocols.player_mods(self, played)
+	for s in CardResolver.statuses_with_mods(played, mods):
+		if CardData.is_support_status(s):
+			if CardResolver.MECH_STATUSES.has(s.status):
+				ally_mech.add_mech_status(s.status, s.stacks)
+			else:
+				CardResolver.add_status_to(ally_mech, part, s.status, s.stacks, false)
+		else:
+			CardResolver.apply_card_status(s, player_mech, owner_component, null, null)
+	if int(played.rule.get("heal_lowest", 0)) > 0:
+		stats.add("damage_healed", part.heal(int(played.rule["heal_lowest"])))
+	if played.rule.has("cleanse"):
+		CardResolver.cleanse(ally_mech, played.rule["cleanse"])
+	var heavy: Dictionary = played.rule.get("if_heavy_incoming", {})
+	if not heavy.is_empty() and CombatAttack.heavy_incoming(self):
+		if CardResolver.MECH_STATUSES.has(str(heavy["status"])):
+			ally_mech.add_mech_status(str(heavy["status"]), int(heavy.get("stacks", 0)))
+		else:
+			CardResolver.add_status_to(ally_mech, part, str(heavy["status"]), int(heavy.get("stacks", 0)), false)
+	stats.add("support_played")
+	_note_played(card, owner_component, null, null)
+	_after_use(owner_component)
+	_repair_enemy_plans()
+	card_played.emit(player_mech, card)
+	support_played.emit(_active, ally_mech, part)
+	if _check_game_over():
+		return {"ok": true, "overheated": false}
+	return {"ok": true, "overheated": CombatHeat.check_player_overheat(self)}
+
 func is_primed(type: String) -> bool:
 	return CombatProtocols.is_primed(self, type)
 
@@ -724,37 +1031,71 @@ func _note_played(card: CardData, _comp: ComponentData, target_mech: MechData, t
 
 ## End Turn button (or the forced end from an overheat). Runs round
 ## structure steps 3-6 then loops back into step 1 for the next player turn.
+## In co-op it ends the active pilot's turn; the enemies go once every
+## living pilot has ended theirs (Logan, 2026-12-11: turns taken together).
 func end_player_turn() -> void:
 	if phase != Phase.PLAYER_TURN or result != Result.NONE or not _attack.is_empty():
 		return
+	if coop():
+		if _ended.has(_active):
+			return
+		_ended[_active] = true
+		if not _end_pilot_heat_check():
+			return
+		_end_pilot_vent()
+		if not _all_pilots_done():
+			return
+		var was := _active
+		phase = Phase.ENEMY_TURN
+		turn_changed.emit(phase, turn_number)
+		_begin_enemy_turn()
+		_use(was)
+		return
 
-	# End-of-turn heat check (Redline): over max now = backlash.
+	if not _end_pilot_heat_check():
+		return
+	phase = Phase.ENEMY_TURN
+	turn_changed.emit(phase, turn_number)
+	_end_pilot_vent()
+	_begin_enemy_turn()
+
+func _all_pilots_done() -> bool:
+	for i in range(seats.size()):
+		if not pilot_done(i):
+			return false
+	return true
+
+## The end of a pilot's turn, part 1: the end-of-turn heat check (Redline:
+## over max now = backlash) and step 3's decay. False if the fight ended.
+func _end_pilot_heat_check() -> bool:
 	if player_mech.heat_check_timing == MechData.HEAT_CHECK_END_OF_TURN \
 			and HeatRules.is_overheated(player_mech.current_heat, player_mech.heat_capacity()) \
 			and not CombatHeat.burn_fuse(self, player_mech):
 		CombatHeat.backlash(self, player_mech)
 		if _check_game_over():
-			return
-
-	# Step 3: end-of-turn decay on the player's own components.
+			return false
 	CardResolver.decay_end_of_turn_statuses(player_mech)
+	return true
 
-	phase = Phase.ENEMY_TURN
-	turn_changed.emit(phase, turn_number)
-
+## Part 2: what it ended on (for the AI and the bank), and step 4's dispersal.
+func _end_pilot_vent() -> void:
 	player_heat_last = float(player_mech.current_heat) / maxf(1.0, float(player_mech.heat_capacity()))
 	_bank_next = bank_projection()
 	stats.add("heat_banked", _bank_next)
-	# Step 4: player heat disperses; each living Warden's turn starts
-	# (Absorb clears, Burn heats it, turn-start passives, repeating attacks).
 	CombatHeat.vent(self, player_mech)
 	_refund_next = false
+
+## Step 4, the enemies' side, and step 5: each living Warden's turn starts
+## (Absorb clears, Burn heats it, turn-start passives, repeating attacks),
+## then they act in order.
+func _begin_enemy_turn() -> void:
 	for w in enemies:
 		_dodged[w] = 0
 		_enemy_attacks[w] = 0
 		w.clear_mech_status("absorb")
 		_drop_guards(w)
 		if not w.is_defeated():
+			_focus_enemy(w) # its passives aim at the pilot it's after
 			CardResolver.apply_burn(w)
 			_apply_turn_start_passives(w) # e.g. Capacitor Bank
 	# An enemy that can never play a card again retreats as its turn starts
@@ -790,8 +1131,14 @@ func end_player_turn() -> void:
 
 ## The next planned enemy action, with its target chosen now; empty when
 ## the enemy turn is over (CombatEnemyTurn.next_action).
+## In co-op the action names the pilot it's aimed at ("pilot").
 func next_enemy_action() -> Dictionary:
-	return CombatEnemyTurn.next_action(self)
+	var was := _active
+	var out := CombatEnemyTurn.next_action(self)
+	if coop() and not out.is_empty():
+		out["pilot"] = _active
+	_use(was)
+	return out
 
 ## What each enemy still intends to do, in order: [{card, active, target,
 ## component}] (CombatEnemyTurn.upcoming_actions).
@@ -810,10 +1157,18 @@ func execute_enemy_action(action: Dictionary) -> void:
 ## Step-wise execute_enemy_action: pays the heat and makes the action the
 ## pending attack; the caller steps it with next_hit() / finish_attack().
 func begin_enemy_attack(action: Dictionary) -> void:
+	var was := _active
+	_use(int(action.get("pilot", _active)))
 	CombatEnemyTurn.begin_attack(self, action)
+	_use(was)
 
 ## Steps 5 (end) and 6: game-over check, Warden overheat and decay, next player turn.
 func finish_enemy_turn() -> void:
+	var was := _active
+	_finish_enemy_turn()
+	_use(was)
+
+func _finish_enemy_turn() -> void:
 	if phase != Phase.ENEMY_TURN:
 		return
 	if _check_game_over():
@@ -833,9 +1188,45 @@ func finish_enemy_turn() -> void:
 ## Step 1 of the next player turn: enemy heat disperses, Bastion's Absorb
 ## clears, Burn heats it, turn-start passives, repeats and Standby fire.
 func _start_player_turn() -> void:
+	var was := _active
 	for w in enemies:
 		if not w.is_defeated():
 			CombatHeat.vent(self, w)
+	turned.clear()
+	player_attackers.clear()
+	spent.clear() # once per turn: every card is back as the round starts
+	_ended.clear()
+	var burns: Array = []
+	for i in range(seats.size()):
+		_use(i)
+		burns.append(_start_pilot_turn() if not player_mech.is_defeated() else 0)
+	# Enemies choose next turn's cards now (after venting), so the player
+	# sees what's coming for the whole of their turn.
+	enemy_plans.clear()
+	# Nothing it can play (spent or too hot): it vents on its turn (EnemyAI.plan_all).
+	_pick_targets()
+	EnemyAI.plan_all(self)
+	_assign_spikes()
+	phase = Phase.PLAYER_TURN
+	turn_changed.emit(phase, turn_number)
+	_run_repeats(true)
+	for i in range(seats.size()):
+		if seats[i].mech.is_defeated():
+			continue
+		_use(i)
+		CombatProtocols.run_standby(self)
+		CombatProtocols.run_recalled(self)
+		if _check_game_over():
+			_use(was)
+			return
+		if (burns[i] > 0 or player_mech.turn_heat > 0) and (not coop() or phase == Phase.PLAYER_TURN):
+			CombatHeat.check_player_overheat(self)
+	_use(was)
+
+## One pilot's part of step 1: their bank, analysis, Absorb clearing, the
+## turn's counters, Burn, Batch and Special Requisition heat, turn-start
+## passives. Returns the Burn heat taken.
+func _start_pilot_turn() -> int:
 	player_mech.banked_heat = _bank_next
 	_bank_next = 0
 	_analyze()
@@ -847,30 +1238,13 @@ func _start_player_turn() -> void:
 	_recycle_bonus = 0
 	_turn_damage = 0
 	_drop_guards(player_mech)
-	turned.clear()
-	player_attackers.clear()
 	_last_card = false
-	spent.clear() # once per turn: every card is back as the round starts
 	var burn := CardResolver.apply_burn(player_mech)
 	player_mech.current_heat += deferred_heat # Batch
 	deferred_heat = 0
 	player_mech.current_heat += player_mech.turn_heat # Special Requisition
 	_apply_turn_start_passives(player_mech)
-	# Enemies choose next turn's cards now (after venting), so the player
-	# sees what's coming for the whole of their turn.
-	enemy_plans.clear()
-	# Nothing it can play (spent or too hot): it vents on its turn (EnemyAI.plan_all).
-	EnemyAI.plan_all(self)
-	_assign_spikes()
-	phase = Phase.PLAYER_TURN
-	turn_changed.emit(phase, turn_number)
-	_run_repeats(true)
-	CombatProtocols.run_standby(self)
-	CombatProtocols.run_recalled(self)
-	if _check_game_over():
-		return
-	if burn > 0 or player_mech.turn_heat > 0:
-		CombatHeat.check_player_overheat(self)
+	return burn
 
 func _apply_turn_start_passives(mech: MechData) -> void:
 	for c in CardResolver.apply_turn_start_passives(mech, turn_number == 1):
@@ -942,9 +1316,12 @@ static func _hp_share(m: MechData) -> float:
 
 ## Repeating attacks (Spillage) of one side fire at the start of its turn.
 func _run_repeats(players: bool) -> void:
+	var was := _active
 	for rep in repeats.duplicate():
-		if (rep["attacker_mech"] == player_mech) != players:
+		var by := seat_of(rep["attacker_mech"])
+		if (by >= 0) != players:
 			continue
+		_use(by if by >= 0 else seat_of(rep["defender_mech"]))
 		var target: ComponentData = rep["target"]
 		if target.destroyed or (rep["defender_mech"] as MechData).is_defeated():
 			repeats.erase(rep)
@@ -956,11 +1333,12 @@ func _run_repeats(players: bool) -> void:
 		rep["turns_left"] -= 1
 		if rep["turns_left"] <= 0:
 			repeats.erase(rep)
+	_use(was)
 
 func _check_game_over() -> bool:
 	if result != Result.NONE:
 		return true
-	if player_mech.is_defeated():
+	if players().all(func(m): return m.is_defeated()): # co-op: only once every pilot is down
 		_end_game(Result.LOSE)
 		return true
 	for w in enemies:
@@ -971,6 +1349,17 @@ func _check_game_over() -> bool:
 
 func _end_game(r: Result) -> void:
 	result = r
+	var was := _active
+	for i in range(seats.size()):
+		_use(i)
+		_end_pilot_stats(r)
+	_use(was)
+	_clear_analysis()
+	phase = Phase.GAME_OVER
+	game_over.emit(r)
+
+## Each pilot's counters for the fight, from its final state.
+func _end_pilot_stats(r: Result) -> void:
 	# Counted from the final state, however the parts were lost.
 	stats.add("turns_taken", turn_number)
 	stats.add("parts_lost", _player_parts_at_start - player_mech.non_destroyed_components().size())
@@ -986,9 +1375,6 @@ func _end_game(r: Result) -> void:
 	for c in player_mech.components:
 		c.remove_status("offline", 99) # Offline clears when the fight ends
 	player_mech.banked_heat = 0
-	_clear_analysis()
-	phase = Phase.GAME_OVER
-	game_over.emit(r)
 
 ## Every player play path counts here, so this is where a card is spent.
 func _count_card(card: CardData, cost: int) -> void:

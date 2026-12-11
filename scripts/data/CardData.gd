@@ -30,6 +30,32 @@ func protocol() -> String:
 func is_attack() -> bool:
 	return play_mode == PLAY_MODE_ATTACK
 
+## Co-op support (Logan, 2026-12-11): what a self card can give a partner's
+## part: these statuses (aimed at its own part, mech or linked parts), a
+## heal, a cleanse. Anything else it does (a cost on its own part) stays home.
+const SUPPORT_STATUSES := ["deflect", "absorb", "coolant"]
+const SUPPORT_RULES := ["heal_lowest", "cleanse", "if_heavy_incoming"]
+## Rule keys that only say how a card is played, not what it does.
+const NEUTRAL_RULES := ["play_mode"]
+
+## Whether this card can be played on a partner's part in co-op: a self card
+## (not a protocol, not one-use) whose effect is only support (statuses
+## above, heal, cleanse, Hunker's extra Deflect) besides costs on its own
+## part. Guards stay out: they're tied to the part that played them.
+func can_support() -> bool:
+	if is_attack() or hits > 0 or protocol() != "" or one_use:
+		return false
+	for k in rule:
+		if not SUPPORT_RULES.has(k) and not NEUTRAL_RULES.has(k):
+			return false
+	if SUPPORT_RULES.any(func(k): return rule.has(k)):
+		return true
+	return statuses.any(func(s): return is_support_status(s))
+
+## A status this card gives its own side that a partner could take instead.
+static func is_support_status(s: StatusEffectData) -> bool:
+	return SUPPORT_STATUSES.has(s.status) and s.target in [StatusEffectData.TARGET_SELF, StatusEffectData.TARGET_OWN_MECH, StatusEffectData.TARGET_LINKED]
+
 const INTENT_ATTACK := "attack"
 const INTENT_HEAVY_ATTACK := "heavy_attack"
 const INTENT_BLOCK := "block"

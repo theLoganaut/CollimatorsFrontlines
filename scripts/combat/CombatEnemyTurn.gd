@@ -21,9 +21,10 @@ static func next_action(cm: CombatManager) -> Dictionary:
 	if cm.phase != CombatManager.Phase.ENEMY_TURN:
 		return {}
 	while cm._enemy_idx < cm.enemies.size():
+		var w := cm.enemies[cm._enemy_idx]
+		cm._focus_enemy(w) # co-op: the pilot it's after (another, if theirs is down)
 		if cm.player_mech.is_defeated():
 			return {}
-		var w := cm.enemies[cm._enemy_idx]
 		var plan: Array = cm.enemy_plans.get(w, [])
 		if w.is_defeated() or cm._enemy_step >= plan.size():
 			cm._enemy_idx += 1
@@ -194,6 +195,7 @@ static func run_charged(cm: CombatManager) -> void:
 		cm.enemy_charged.erase(w)
 		var comp: ComponentData = ch["component"]
 		var card: CardData = ch["card"]
+		cm._focus_enemy(w)
 		if w.is_defeated() or cm.player_mech.is_defeated():
 			continue
 		if comp.destroyed or not comp.is_usable():
@@ -288,6 +290,10 @@ static func run_standby(cm: CombatManager) -> void:
 	for w in cm.enemy_standby.keys():
 		var sb: Dictionary = cm.enemy_standby[w]
 		cm.enemy_standby.erase(w)
+		cm._focus_enemy(w)
+		var aimed := cm.seat_of_part(sb["target"]) if sb["target"] != null else -1
+		if aimed >= 0 and not cm.seats[aimed].mech.is_defeated():
+			cm._use(aimed) # set aside at a pilot: it fires at them
 		if w.is_defeated() or (sb["component"] as ComponentData).destroyed or cm.player_mech.is_defeated():
 			continue
 		var t: ComponentData = sb["target"]

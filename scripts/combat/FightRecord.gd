@@ -10,27 +10,32 @@ extends RefCounted
 ##   (events, Alert, Recon intel, conditions) are on, since those go on
 ##   after start_combat,
 ## - the player's commands (CombatManager.command_log).
+## Co-op (Phase 21): "partners" holds seats 1.. (the player is seat 0), their
+## commands name their "pilot", and "opening" lists them after the enemies.
 ## replay() runs it headless; CombatScene's replay mode plays it on screen.
 ## Plain dictionaries throughout, so it saves as JSON.
 
 const VERSION := 2 # 2: the card pass and Phase 6 enemy AI (2026-10-13); v1 fights replay differently
 
 ## A new record for a fight about to start: call before start_combat().
-static func begin(player: MechData, enemies: Array[MechData], seed_value: int, labels: Array = [], background: Dictionary = {}) -> Dictionary:
+static func begin(player: MechData, enemies: Array[MechData], seed_value: int, labels: Array = [], background: Dictionary = {}, partners: Array = []) -> Dictionary:
 	var foes := []
 	for m in enemies:
 		foes.append(mech_to_dict(m))
-	return {
+	var rec := {
 		"v": VERSION, "seed": seed_value, "date": Time.get_datetime_string_from_system(false, true),
 		"player": mech_to_dict(player), "enemies": foes, "labels": labels.duplicate(),
 		"background": background.duplicate(true), "opening": {}, "commands": [],
 		"result": "", "turns": 0, "stats": {},
 	}
+	if not partners.is_empty():
+		rec["partners"] = partners.map(func(m): return mech_to_dict(m))
+	return rec
 
 ## Once the fight-start effects are on: the statuses and heat they left.
-static func set_opening(rec: Dictionary, player: MechData, enemies: Array[MechData]) -> void:
+static func set_opening(rec: Dictionary, player: MechData, enemies: Array[MechData], partners: Array = []) -> void:
 	var mechs := []
-	for m in [player] + enemies:
+	for m in [player] + enemies + partners:
 		mechs.append(status_state(m))
 	rec["opening"] = {"mechs": mechs}
 
@@ -39,7 +44,9 @@ static func finish(rec: Dictionary, combat: CombatManager, result: String) -> vo
 	rec["commands"] = combat.command_log.duplicate(true)
 	rec["result"] = result
 	rec["turns"] = combat.turn_number
-	rec["stats"] = combat.stats.to_dict()
+	rec["stats"] = combat.pilot_stats(0).to_dict()
+	if combat.coop():
+		rec["pilot_stats"] = range(combat.pilot_count()).map(func(i): return combat.pilot_stats(i).to_dict())
 
 ## "win" / "loss" for a finished fight.
 static func result_name(r: CombatManager.Result) -> String:
@@ -101,7 +108,13 @@ static func mechs(rec: Dictionary) -> Dictionary:
 		enemies.append(e)
 	if player == null or enemies.is_empty():
 		return {}
-	return {"player": player, "enemies": enemies}
+	var partners: Array[MechData] = []
+	for d in rec.get("partners", []):
+		var p := mech_from_dict(d)
+		if p == null:
+			return {}
+		partners.append(p)
+	return {"player": player, "enemies": enemies, "partners": partners}
 
 static func status_state(m: MechData) -> Dictionary:
 	var parts := {}
@@ -118,9 +131,9 @@ static func apply_status_state(m: MechData, s: Dictionary) -> void:
 		c.statuses = _statuses_from_list(parts.get(c.id, []))
 
 ## Puts the recorded opening (fight-start effects) on, after start_combat.
-static func apply_opening(rec: Dictionary, player: MechData, enemies: Array[MechData]) -> void:
+static func apply_opening(rec: Dictionary, player: MechData, enemies: Array[MechData], partners: Array = []) -> void:
 	var list: Array = rec.get("opening", {}).get("mechs", [])
-	var all: Array = [player] + enemies
+	var all: Array = [player] + enemies + partners
 	if list.size() != all.size():
 		return
 	for i in range(all.size()):
@@ -145,8 +158,10 @@ static func replay(rec: Dictionary) -> Dictionary:
 	if ms.is_empty():
 		return {"ok": false}
 	var cm := CombatManager.new(ms["player"], ms["enemies"], int(rec["seed"]))
+	for p in ms["partners"]:
+		cm.add_pilot(p)
 	cm.start_combat()
-	apply_opening(rec, ms["player"], ms["enemies"])
+	apply_opening(rec, ms["player"], ms["enemies"], ms["partners"])
 	var refused := 0
 	for cmd in rec.get("commands", []):
 		if not cm.apply(cmd).get("ok", false):
@@ -154,6 +169,6 @@ static func replay(rec: Dictionary) -> Dictionary:
 	var res := result_name(cm.result)
 	var want: String = rec.get("result", "")
 	var same := refused == 0 and cm.turn_number == int(rec.get("turns", 0)) \
-		and cm.stats.get_stat("damage_dealt") == int(rec.get("stats", {}).get("damage_dealt", 0)) \
+		and cm.pilot_stats(0).get_stat("damage_dealt") == int(rec.get("stats", {}).get("damage_dealt", 0)) \
 		and (res == want or (want == "ejected" and res == ""))
 	return {"ok": true, "combat": cm, "result": res, "turns": cm.turn_number, "matches": same, "refused": refused}

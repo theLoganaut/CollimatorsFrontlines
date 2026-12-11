@@ -221,7 +221,7 @@ static func _after_hit(cm: CombatManager, aimed_mech: MechData, aimed: Component
 ## once, so phase 2 starts with the enemy turn that follows (not a turn
 ## late); one that crosses during the enemy turn finishes the steps it has.
 static func check_boss_phase(cm: CombatManager, mech: MechData) -> void:
-	if mech != cm.player_mech and not mech.phase2_reached and mech.in_phase2():
+	if not cm.is_pilot(mech) and not mech.phase2_reached and mech.in_phase2():
 		if cm.phase == CombatManager.Phase.PLAYER_TURN and cm.enemy_plans.has(mech):
 			EnemyAI.replan(cm, mech)
 		cm.boss_phase_changed.emit(mech)
@@ -506,7 +506,7 @@ static func _parried(cm: CombatManager, defender: MechData, attacker: MechData, 
 static func is_attacking(cm: CombatManager, mech: MechData, comp: ComponentData) -> bool:
 	if comp == null or comp.destroyed:
 		return false
-	if mech == cm.player_mech:
+	if cm.is_pilot(mech):
 		return cm.player_attackers.has(comp)
 	if not comp.is_usable():
 		return false
@@ -537,6 +537,7 @@ static func _count_hit(cm: CombatManager, defender: MechData, r: Dictionary) -> 
 		cm.stats.add("damage_healed", int(r.get("healed", 0)))
 		return
 	cm.stats.add("damage_dealt", dealt)
+	cm._note_aggro(defender, dealt)
 	if dealt > 0:
 		cm.stats.add("hits_landed")
 	cm.stats.record_max("biggest_hit", dealt)

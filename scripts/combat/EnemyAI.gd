@@ -313,6 +313,7 @@ static func plan_all(cm: CombatManager) -> void:
 				cm.enemy_lost_seen["%s:%s" % [w.get_instance_id(), e["key"]]] = true
 				if e["entry"].has("note"):
 					cm.ai_note.emit(w, "%s %s." % [w.name, e["entry"]["note"]])
+		cm._focus_enemy(w) # co-op: its theme reads the pilot it's after
 		var theme := next_theme(cm, w, cm.rng)
 		if theme == "charge" and (cm.enemy_charged.has(w) or charge_card(cm, w) == null):
 			theme = "afflict" # one charge at a time, and something to charge
@@ -321,6 +322,7 @@ static func plan_all(cm: CombatManager) -> void:
 	var order := side.duplicate()
 	order.sort_custom(func(a, b): return _role(a) == "marker" and _role(b) != "marker")
 	for w in order:
+		cm._focus_enemy(w)
 		cm.enemy_plans[w] = plan_turn(w, cm.rng, cm, cm.player_mech)
 		cm.enemy_last.erase(w)
 		if (cm.enemy_plans[w] as Array).is_empty() and w.current_heat > 0:
@@ -331,6 +333,8 @@ static func plan_all(cm: CombatManager) -> void:
 static func replan(cm: CombatManager, w: MechData) -> void:
 	if w.is_defeated():
 		return
+	var was := cm.active_seat()
+	cm._focus_enemy(w)
 	var theme := next_theme(cm, w, cm.rng)
 	if theme == "charge" and (cm.enemy_charged.has(w) or charge_card(cm, w) == null):
 		theme = "afflict"
@@ -339,6 +343,7 @@ static func replan(cm: CombatManager, w: MechData) -> void:
 	cm.venting.erase(w)
 	if (cm.enemy_plans[w] as Array).is_empty() and w.current_heat > 0:
 		cm.venting[w] = true
+	cm._use(was)
 
 static func _role(mech: MechData) -> String:
 	return str(design(mech).get("squad_role", ""))
@@ -565,6 +570,12 @@ static func _self_stops(c: CardData) -> bool:
 static func repair(cm: CombatManager, w: MechData) -> void:
 	if w.is_defeated() or cm.phase != CombatManager.Phase.PLAYER_TURN:
 		return
+	var was := cm.active_seat()
+	cm._focus_enemy(w)
+	_repair(cm, w)
+	cm._use(was)
+
+static func _repair(cm: CombatManager, w: MechData) -> void:
 	var plan: Array = cm.enemy_plans.get(w, [])
 	var sim_heat := w.current_heat
 	var cancelled := false
@@ -614,6 +625,7 @@ static func repair(cm: CombatManager, w: MechData) -> void:
 ## a threat to answer.
 static func apply_openers(cm: CombatManager) -> void:
 	for w in cm.enemies:
+		cm._focus_enemy(w)
 		var op = design(w).get("opener", [])
 		var notes := []
 		var list: Array = (op if op is Array else [op]).duplicate()
