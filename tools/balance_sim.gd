@@ -25,6 +25,9 @@ extends SceneTree
 ##                           rates, enemies, deployment orders, event
 ##                           choices and parts (builder)
 ##   --set=section.key=value try a balance.json value without editing it
+##   --pilots=N              co-op runs: N copies of the pilot mech (1-4),
+##                           each played by the bot; the team votes the
+##                           same stop and event choice
 ##   --mech=<id>.<key>=<v>   try an enemy change without editing it: max_heat,
 ##                           defeat_hp_fraction, heat_check_timing, ai.<key>,
 ##                           swap=<part id>:<Refit Bay part id>, or
@@ -83,6 +86,8 @@ var _run_parts := {} # library ids the builder took this run
 var _builder_runs := 0
 var _builder_clears := 0
 
+var pilots := 1
+
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.is_valid_int():
@@ -91,6 +96,8 @@ func _initialize() -> void:
 			report = true
 		elif a.begins_with("--trace="):
 			trace_path = a.trim_prefix("--trace=")
+		elif a.begins_with("--pilots="):
+			pilots = clampi(int(a.trim_prefix("--pilots=")), 1, 4)
 		elif a.begins_with("--pilot="):
 			pilot = a.trim_prefix("--pilot=")
 		elif a.begins_with("--orders="):
@@ -158,6 +165,8 @@ func _run() -> void:
 					vrng.seed = run_seed * 13 + 1
 					var variant := "standard" if variants_mode == "none" else (Conditions.roll_variant(vrng) if variants_mode == "random" else variants_mode)
 					var run := RunData.new(loc, DataLoader.load_mech_from_file("res://data/mechs/%s.json" % pilot), run_seed, Threat.with_level(Conditions.with_variant(mdef, variant), threat_level))
+					for k in range(1, pilots):
+						run.add_pilot(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % pilot), k, "Bot %d" % (k + 1))
 					var pick := RandomNumberGenerator.new()
 					pick.seed = run_seed * 31
 					var choices := RandomNumberGenerator.new() # orders and events: kept apart so `pick` rolls the same map path
@@ -179,6 +188,7 @@ func _run() -> void:
 								var ws := run.encounter_enemies()
 								_apply_mech_overrides(ws)
 								var is_boss: bool = run.current_node()["kind"] == "boss"
+								var boss_id: String = ws[0].id # a reinforcement can take its slot by the end
 								if is_boss:
 									boss_reached += 1
 									var bid: String = ws[0].id
@@ -186,6 +196,12 @@ func _run() -> void:
 										per_boss[bid] = [0, 0]
 									per_boss[bid][0] += 1
 								var cm := CombatManager.new(p, ws, run_seed * 100 + run.path.size())
+								var team: Array[MechData] = [p]
+								if pilots > 1:
+									team = run.pilot_mechs()
+								for k in range(1, team.size()):
+									cm.add_pilot(team[k])
+								cm.reserve = run.fight_reserve
 								var dealt := {}
 								cm.enemy_action.connect(func(e): dealt[e["mech"]] = int(dealt.get(e["mech"], 0)) + int(e["damage"]))
 								var mechs: Array = [p]
@@ -197,6 +213,14 @@ func _run() -> void:
 								var ran_out := false
 								while not cm.is_game_over() and turns < 40:
 									turns += 1
+									if pilots > 1:
+										for k in range(team.size()):
+											if cm.is_game_over() or cm.phase != CombatManager.Phase.PLAYER_TURN or cm.pilot_done(k):
+												continue
+											cm.as_pilot(k, func(): _player_turn(cm, team[k], ws))
+											if not cm.is_game_over() and cm.phase == CombatManager.Phase.PLAYER_TURN and not cm.pilot_done(k):
+												cm.apply({"type": "end_turn", "pilot": k})
+										continue
 									var before := cm.stats.get_stat("cards_played")
 									var vented := _player_turn(cm, p, ws)
 									if cm.stats.get_stat("cards_played") == before:
@@ -221,36 +245,51 @@ func _run() -> void:
 								if cm.result == CombatManager.Result.WIN:
 									if is_boss:
 										boss_won += 1
-										per_boss[ws[0].id][1] += 1
-									run.fight_won(cm.stats)
+										per_boss[boss_id][1] += 1
+									run.fight_won(cm.stats, range(team.size()).map(func(k): return cm.pilot_stats(k)) if pilots > 1 else [])
 								else:
 									var key := "%s r%d" % [run.current_node()["kind"], run.current_node()["row"]]
 									died_at[key] = int(died_at.get(key, 0)) + 1
-									run.fight_lost(cm.stats)
+									run.fight_lost(cm.stats, range(team.size()).map(func(k): return cm.pilot_stats(k)) if pilots > 1 else [])
 							"reward":
-								run.take_reward_scraps()
-								if builder:
-									_take_best(run)
-								run.finish_reward()
+								for k in range(run.pilot_count()):
+									run.as_pilot(k, func():
+										run.take_reward_scraps()
+										if builder:
+											_take_best(run)
+										run.finish_reward())
 							"refit":
 								# the opening refit (a deployment order handed out parts): every bot installs
-								if builder or run.path.is_empty():
-									_refit(run)
-								run.finish_refit()
+								var opening := run.path.is_empty()
+								for k in range(run.pilot_count()):
+									run.as_pilot(k, func():
+										if builder or opening:
+											_refit(run)
+										run.finish_refit())
 							"repair":
-								for c in run.player_mech.components:
-									run.repair(c, 999)
-								run.finish_repair()
+								for k in range(run.pilot_count()):
+									run.as_pilot(k, func():
+										for c in run.player_mech.components:
+											run.repair(c, 999)
+										run.finish_repair())
 							"shop":
 								rs["shops"] += 1
-								rs["shop_scraps"] += run.scraps
-								_shop(run)
-								run.leave_shop()
+								for k in range(run.pilot_count()):
+									run.as_pilot(k, func():
+										rs["shop_scraps"] += run.scraps
+										_shop(run)
+										run.leave_shop())
 							"event":
 								var n: int = run.event_def().get("choices", []).size()
 								var ci := choices.randi_range(0, n - 1) if events_mode == "random" and n > 0 else 0
 								events_picked.append("%s:%d" % [run.event.get("id", ""), ci])
-								run.resolve_event(ci)
+								if pilots > 1:
+									var votes := {}
+									for k in range(pilots):
+										votes[k] = ci
+									run.vote_event(votes)
+								else:
+									run.resolve_event(ci)
 								run.finish_event()
 						_t("run %s node %d scraps %d rng %s %s" % [run.phase, run.current_node_id, run.scraps, run.rng.state, JSON.stringify(run.to_dict()).md5_text()])
 					var won := run.result == RunData.Result.CLEARED

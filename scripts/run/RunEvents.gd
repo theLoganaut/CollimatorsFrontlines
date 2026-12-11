@@ -43,7 +43,7 @@ static func pick(run: RunData) -> String:
 		pool = fresh
 	if pool.is_empty():
 		return ""
-	var id: String = pool[run.rng.randi() % pool.size()]["id"]
+	var id: String = pool[run.shared_rng().randi() % pool.size()]["id"]
 	run.events_seen.append(id)
 	return id
 
@@ -69,8 +69,12 @@ static func visible_choices(run: RunData) -> Array:
 
 ## A choice with a scrap price (negative scraps, not a gamble's) can only
 ## be taken with that many scraps on hand.
+## Co-op: every pilot pays, so every pilot needs it.
 static func affordable(run: RunData, choice: Dictionary) -> bool:
-	return run.scraps >= -mini(0, int(choice.get("outcome", {}).get("scraps", 0)))
+	var cost := -mini(0, int(choice.get("outcome", {}).get("scraps", 0)))
+	if run.coop():
+		return range(run.pilot_count()).all(func(k): return run.pilot(k).scraps >= cost)
+	return run.scraps >= cost
 
 ## Plays one of the choices on offer (by its index in the step's choices).
 ## Returns the result text to show. A choice that leads on (`goto`) moves
@@ -85,11 +89,11 @@ static func resolve_event(run: RunData, choice: int) -> String:
 		return ""
 	var outcome: Dictionary = c.get("outcome", {})
 	var text: String = c.get("result", "")
-	if outcome.has("chance"):
-		var branch: Dictionary = outcome["then"] if run.rng.randf() < float(outcome["chance"]) else outcome["else"]
+	if outcome.has("chance"): # one roll for the team
+		var branch: Dictionary = outcome["then"] if run.shared_rng().randf() < float(outcome["chance"]) else outcome["else"]
 		text = branch.get("result", text)
 		outcome = branch
-	var notes := apply_outcome(run, outcome)
+	var notes := apply_outcome(run, outcome) if not run.coop() else _apply_to_all(run, outcome)
 	var said := text if notes == "" else "%s\n%s" % [text, notes]
 	var before: String = run.event.get("result", "")
 	run.event["result"] = said if before == "" else "%s\n\n%s" % [before, said]
@@ -98,6 +102,26 @@ static func resolve_event(run: RunData, choice: int) -> String:
 	else:
 		run.event["resolved"] = true
 	return said
+
+## Co-op: an event's outcome lands on every pilot (each their own roll
+## for a part or a damaged part). The notes are by pilot.
+static func _apply_to_all(run: RunData, o: Dictionary) -> String:
+	var lines: Array[String] = []
+	var team := o.duplicate()
+	team.erase("next_fight") # the team's, once
+	team.erase("alert_turns")
+	for k in range(run.pilot_count()):
+		var n: String = run.as_pilot(k, func(): return apply_outcome(run, team))
+		if n != "":
+			lines.append("%s: %s" % [run.pilot_name(k), n])
+	var shared := {}
+	for key in ["next_fight", "alert_turns"]:
+		if o.has(key):
+			shared[key] = o[key]
+	var n2 := apply_outcome(run, shared)
+	if n2 != "":
+		lines.append(n2)
+	return "\n".join(lines)
 
 static func apply_outcome(run: RunData, o: Dictionary) -> String:
 	var notes: Array[String] = []

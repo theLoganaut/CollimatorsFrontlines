@@ -79,5 +79,6 @@ func end_run() -> void:
 		Profile.record_run(run)
 		PlaytestReport.write(PlaytestReport.for_run(run, Profile.history[0]), "%s_%s" % [run.player_mech.id, run.location.get("id", "")])
 	last_run = run
+	var was_coop := run != null and run.coop()
 	run = null
-	SaveGame.clear()
+	SaveGame.clear(was_coop)

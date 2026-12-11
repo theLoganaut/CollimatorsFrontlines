@@ -139,6 +139,44 @@ var mods: Dictionary = {}
 var ambush_chance: float = -1.0
 var ambushes: Array = []
 
+# ---------- pilots (co-op, Phase 21.4) ----------
+## A run has 1 to 4 pilots (Frontlines Co-op). The map, the stop, events,
+## Alert and the fight log are the team's; each pilot's mech, Cargo,
+## workbench, scraps, stats, salvage, shop, orders and parts seen are their
+## own, kept in a RunPilot. As in CombatManager, the active pilot's are
+## swapped into the fields above, so every rule reads "the pilot" as the one
+## acting; `home` (whose screen this is) is active between calls. Solo has
+## one seat that never swaps. Each pilot rolls from their own RNG stream (seat
+## 0's is `rng`, as in solo); the team's own rolls (which event, a gamble)
+## use `team_rng`.
+
+class RunPilot:
+	## Their CoopTransport id (a Steam id over Steam) and name; 0 / "" solo.
+	var id: int = 0
+	var name: String = ""
+	var mech: MechData
+	var cargo := CargoGrid.new()
+	var bench := CargoGrid.new(BENCH_SIZE, BENCH_SIZE)
+	var scraps: int = 0
+	var stats := RunStats.new()
+	var rng := RandomNumberGenerator.new()
+	var reward: Dictionary = {}
+	var shop: Dictionary = {}
+	var cargo_upgrades: int = 0
+	var cells_bought: int = 0
+	var base_bounds: Rect2i
+	var repair_pool: int = 0
+	var parts_seen: Array = []
+	var orders: Dictionary = {}
+	var mods: Dictionary = {}
+	## Done at this stop (salvage, refit, a bay): the team moves on once every pilot is.
+	var ready: bool = false
+
+var pilots: Array[RunPilot] = []
+var _active: int = 0
+var home: int = 0
+var team_rng := RandomNumberGenerator.new()
+
 ## `p_mission`: a mission type (data/missions.json, with "id"); {} = a plain
 ## map from the location's own enemy_ramp (tests).
 func _init(p_location: Dictionary, p_player: MechData, p_seed: int, p_mission: Dictionary = {}) -> void:
@@ -149,6 +187,149 @@ func _init(p_location: Dictionary, p_player: MechData, p_seed: int, p_mission: D
 	base_bounds = GridUtils.bounds_of(p_player.cells)
 	build_map()
 	rng.seed = p_seed * 7919 + 13
+	team_rng.seed = p_seed * 7919 + 29
+	var s := RunPilot.new()
+	s.mech = p_player
+	pilots.append(s)
+
+## Adds a co-op pilot (as the run starts). Returns their seat.
+func add_pilot(mech: MechData, id: int = 0, pilot_name: String = "") -> int:
+	var s := RunPilot.new()
+	s.mech = mech
+	s.id = id
+	s.name = pilot_name
+	s.base_bounds = GridUtils.bounds_of(mech.cells)
+	s.rng.seed = seed_value * 7919 + 13 + 104729 * pilots.size()
+	pilots.append(s)
+	return pilots.size() - 1
+
+func coop() -> bool:
+	return pilots.size() > 1
+
+func pilot_count() -> int:
+	return pilots.size()
+
+func active_seat() -> int:
+	return _active
+
+## Every pilot's mech, by seat.
+func pilot_mechs() -> Array[MechData]:
+	var out: Array[MechData] = []
+	for i in range(pilots.size()):
+		out.append(pilot(i).mech)
+	return out
+
+## A pilot's state, up to date (the active pilot's live fields stored first).
+func pilot(seat: int) -> RunPilot:
+	_store(pilots[_active])
+	return pilots[seat]
+
+## A pilot's name for the screens: theirs, or "Pilot N".
+func pilot_name(seat: int) -> String:
+	var n: String = pilots[seat].name
+	return n if n != "" else "Pilot %d" % (seat + 1)
+
+## Runs `f` as pilot 0, the team's own rolls' seat (as solo), and puts the
+## active pilot back.
+func _team(f: Callable):
+	return as_pilot(0, f)
+
+## The seat whose id is `id` (CoopTransport), or -1.
+func seat_of_id(id: int) -> int:
+	for i in range(pilots.size()):
+		if pilots[i].id == id:
+			return i
+	return -1
+
+## Whose screen this is.
+func set_home(seat: int) -> void:
+	home = clampi(seat, 0, pilots.size() - 1)
+	_use(home)
+
+## Runs `f` with `seat` active, then puts the seat back.
+func as_pilot(seat: int, f: Callable):
+	var was := _active
+	_use(seat)
+	var out = f.call()
+	_use(was)
+	return out
+
+## Runs `f` for every pilot in turn (the active one after it is put back).
+func each_pilot(f: Callable) -> void:
+	var was := _active
+	for i in range(pilots.size()):
+		_use(i)
+		f.call()
+	_use(was)
+
+## The RNG for the team's own rolls (which event, a gamble's outcome).
+func shared_rng() -> RandomNumberGenerator:
+	return team_rng if coop() else rng
+
+func _use(seat: int) -> void:
+	if seat == _active or seat < 0 or seat >= pilots.size():
+		return
+	_store(pilots[_active])
+	_active = seat
+	_load(pilots[seat])
+
+func _store(p: RunPilot) -> void:
+	p.mech = player_mech; p.cargo = cargo; p.bench = bench; p.scraps = scraps; p.stats = stats; p.rng = rng
+	p.reward = reward; p.shop = shop; p.cargo_upgrades = cargo_upgrades; p.cells_bought = cells_bought
+	p.base_bounds = base_bounds; p.repair_pool = repair_pool; p.parts_seen = parts_seen; p.orders = orders; p.mods = mods
+
+func _load(p: RunPilot) -> void:
+	player_mech = p.mech; cargo = p.cargo; bench = p.bench; scraps = p.scraps; stats = p.stats; rng = p.rng
+	reward = p.reward; shop = p.shop; cargo_upgrades = p.cargo_upgrades; cells_bought = p.cells_bought
+	base_bounds = p.base_bounds; repair_pool = p.repair_pool; parts_seen = p.parts_seen; orders = p.orders; mods = p.mods
+
+## Whether this pilot is done at the current stop.
+func pilot_ready(seat: int) -> bool:
+	return pilots[seat].ready
+
+func all_ready() -> bool:
+	return pilots.all(func(p): return p.ready)
+
+## A pilot leaves a stop of their own (salvage, refit, a bay): `own` is their
+## part of it (run for the active pilot); once every pilot has, `team`
+## closes the stop for everyone. Solo: both at once, as always.
+func _pilot_leaves(own: Callable, team: Callable) -> void:
+	own.call()
+	if not coop():
+		team.call()
+		return
+	pilots[_active].ready = true
+	if all_ready():
+		for p in pilots:
+			p.ready = false
+		var was := _active
+		_use(0)
+		team.call()
+		_use(was)
+
+## Marks a pilot ready after their state came in from the network (their own
+## part already in it); closes the stop if they were the last. `team`: as above.
+func pilot_left(seat: int, team: Callable) -> void:
+	pilots[seat].ready = true
+	if all_ready():
+		for p in pilots:
+			p.ready = false
+		var was := _active
+		_use(0)
+		team.call()
+		_use(was)
+
+## After a won co-op fight, a downed pilot's mech comes back (Logan,
+## 2026-12-11): every part at 10% of its HP at least, destroyed ones too.
+func revive_downed() -> void:
+	for p in pilots:
+		if p.mech.is_defeated():
+			for c in p.mech.components:
+				var floor_hp := maxi(1, ceili(c.max_hp * Balance.get_num("coop", "revive_share", 0.1)))
+				if c.destroyed or c.current_hp < floor_hp:
+					c.destroyed = false
+					c.current_hp = maxi(c.current_hp if not c.destroyed else 0, floor_hp)
+			p.mech.retreated = false
 
 ## (Re)builds the encounter map from the seed, the mission and any map_odds
 ## (a deployment order taken before the first stop can change it).
@@ -199,8 +380,17 @@ func _use_mod(key: String) -> void:
 
 ## Whether the deployment orders still need the pilot (an order to take, or
 ## a part to pick, squares to place...). The map waits until they're done.
+## Co-op: until every pilot is done with theirs.
 func orders_pending() -> bool:
-	return not orders.is_empty() and (orders.get("chosen", "") == "" or not (orders.get("steps", []) as Array).is_empty())
+	if coop():
+		return range(pilots.size()).any(func(k): return pilot_orders_pending(k))
+	return _orders_pending(orders)
+
+func pilot_orders_pending(seat: int) -> bool:
+	return _orders_pending(pilot(seat).orders)
+
+static func _orders_pending(o: Dictionary) -> bool:
+	return not o.is_empty() and (o.get("chosen", "") == "" or not (o.get("steps", []) as Array).is_empty())
 
 ## Applies the order's mech effects to the mech. Once per mech: when the
 ## order is taken, and on a mech just loaded from a save.
@@ -232,15 +422,48 @@ func available_nodes() -> Array[int]:
 func choose_node(id: int) -> bool:
 	if not available_nodes().has(id) or orders_pending():
 		return false
+	if coop():
+		return _team(func(): return _enter_node(id))
+	return _enter_node(id)
+
+## Co-op: the team's pick of the next stop from every pilot's vote (seat ->
+## node id; GroupVote). Goes there and returns the GroupVote result.
+func vote_node(picks: Dictionary) -> Dictionary:
+	var ok := available_nodes()
+	var valid := {}
+	for k in picks:
+		if ok.has(int(picks[k])):
+			valid[k] = int(picks[k])
+	var r := GroupVote.resolve(valid, shared_rng())
+	if r["choice"] != null:
+		choose_node(int(r["choice"]))
+	return r
+
+## Co-op: the team's event choice from every pilot's vote (seat -> choice
+## index). Returns the GroupVote result with the result text ("text").
+func vote_event(picks: Dictionary) -> Dictionary:
+	var valid := {}
+	for k in picks:
+		var i := int(picks[k])
+		if RunEvents.visible_choices(self).any(func(v): return v["index"] == i) and RunEvents.affordable(self, RunEvents.current(self)["choices"][i]):
+			valid[k] = i
+	var r := GroupVote.resolve(valid, shared_rng())
+	r["text"] = resolve_event(int(r["choice"])) if r["choice"] != null else ""
+	return r
+
+func _enter_node(id: int) -> bool:
 	current_node_id = id
+	for p in pilots:
+		p.ready = false
 	match current_node()["kind"]:
 		RunMap.KIND_EVENT:
 			# some signals lead to an abandoned autonomous bay (Logan, 2026-09-30: 10%)
 			if rng.randf() < Balance.get_num("map", "event_shop_chance", 0.1):
 				phase = PHASE_SHOP
-				_stock_shop()
-				shop["from_event"] = true
-				stats.add("autonomous_bays")
+				each_pilot(func():
+					_stock_shop()
+					shop["from_event"] = true
+					stats.add("autonomous_bays"))
 			else:
 				phase = PHASE_EVENT
 				event = {"id": RunEvents.pick(self), "step": "", "resolved": false, "result": ""}
@@ -250,13 +473,14 @@ func choose_node(id: int) -> bool:
 				current_node()["ambush"] = true
 				phase = PHASE_FIGHT
 				_set_fight_enemies(id, roll_encounter(id) if location.has("encounters") else [location.get("enemy", "scrap_warden")])
-				stats.add("bays_retaken")
+				each_pilot(func(): stats.add("bays_retaken"))
 			else:
 				_open_repair()
 		RunMap.KIND_SHOP:
 			phase = PHASE_SHOP
-			_stock_shop()
-			stats.add("autonomous_bays")
+			each_pilot(func():
+				_stock_shop()
+				stats.add("autonomous_bays"))
 		RunMap.KIND_FIGHT:
 			phase = PHASE_FIGHT
 			if (current_node()["enemies"] as Array).is_empty() and location.has("encounters"):
@@ -267,8 +491,9 @@ func choose_node(id: int) -> bool:
 
 func _open_repair() -> void:
 	phase = PHASE_REPAIR
-	repair_pool = Economy.repair_pool(player_mech.max_hp(), float(mod("repair_mult", 1.0)))
-	stats.add("repair_bays")
+	each_pilot(func():
+		repair_pool = Economy.repair_pool(player_mech.max_hp(), float(mod("repair_mult", 1.0)))
+		stats.add("repair_bays"))
 
 ## Whether the stop being played is a repair bay enemies were waiting at.
 func is_ambush() -> bool:
@@ -366,8 +591,12 @@ func mission_name() -> String:
 
 # ---------- fights ----------
 
+## Co-op: the enemies the last encounter_enemies() put in reserve, to walk
+## in as slots open (CombatManager.reserve). Empty solo.
+var fight_reserve: Array[MechData] = []
+
 ## Fresh enemies for the chosen node's fight (Rescue at high Alert adds a
-## regular to fights with fewer than 3).
+## regular to fights with fewer than 3; co-op adds more, CoopScaling).
 func encounter_enemies() -> Array[MechData]:
 	var out: Array[MechData] = []
 	var node := current_node()
@@ -379,12 +608,23 @@ func encounter_enemies() -> Array[MechData]:
 	if not alert.is_empty() and node["kind"] != RunMap.KIND_BOSS and alert_tier() >= int(alert.get("extra_enemy_from_tier", 99)) and ids.size() < 3:
 		var regs: Array = location.get("regulars", ["scrap_warden"])
 		ids.append(regs[(seed_value + int(node["id"])) % regs.size()])
+	fight_reserve = []
+	if coop(): # more enemies, some waiting to reinforce, and more HP (CoopScaling)
+		var scaled := CoopScaling.encounter(ids, pilots.size(), node["kind"] == RunMap.KIND_BOSS,
+			location.get("regulars", []), hash([seed_value, int(node["id"])]))
+		ids = scaled["enemies"]
+		for id in scaled["reserve"]:
+			fight_reserve.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % id))
 	for id in ids:
 		out.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % id))
 	Threat.apply_to_enemies(mission, out)
+	if coop():
+		Threat.apply_to_enemies(mission, fight_reserve)
+		CoopScaling.apply_to_enemies(out, pilots.size())
+		CoopScaling.apply_to_enemies(fight_reserve, pilots.size())
 	if node["kind"] == RunMap.KIND_BOSS and not ids.is_empty() and not bosses_met.has(ids[0]):
 		bosses_met.append(ids[0])
-		stats.add("bosses_reached")
+		each_pilot(func(): stats.add("bosses_reached"))
 	return out
 
 ## Rescue's Alert level (0 = calm), from turns spent fighting.
@@ -414,24 +654,33 @@ func apply_fight_start_effects(player: MechData, enemies: Array[MechData]) -> Ar
 		log.append("Recon intel: the boss's weapons are down for its first turn.")
 	for e in Conditions.fight_start(location, mission): # location modifiers and the mission variant
 		effects.append(e)
+	var players: Array[MechData] = [player]
+	if coop():
+		players = pilot_mechs()
 	var drop := Conditions.vent_drop(location, mission)
 	if drop > 0.0: # Rain: every mech vents less at max heat
 		var base := 1.0 if HeatRules.full_reset() else Balance.get_num("heat", "vent_at_max", 0.8)
-		player.vent_at_max = (float(mod("vent_at_max", -1.0)) if float(mod("vent_at_max", -1.0)) >= 0.0 else base) - drop
+		for k in range(players.size()):
+			as_pilot(k, func(): players[k].vent_at_max = (float(mod("vent_at_max", -1.0)) if float(mod("vent_at_max", -1.0)) >= 0.0 else base) - drop)
 		for e in enemies:
 			e.vent_at_max = (e.vent_at_max if e.vent_at_max >= 0.0 else base) - drop
 	for id in Conditions.modifiers(location, mission):
 		log.append("%s: %s" % [Conditions.modifier_name(id), Conditions.modifier_text(id)])
 	if is_ambush():
 		log.append("Captured bay: enemies were waiting at the repair bay. Win to use it.")
-	if int(mod("cold_start_fights")) > 0:
-		effects.append({"side": "player", "status": "coolant", "stacks": int(mod("cold_start_stacks", 2)), "parts": "hardpoints"})
-		_use_mod("cold_start_fights")
-		log.append("Cold Start: your hardpoints run cold.")
+	for k in range(players.size()): # a deployment order of each pilot's own
+		as_pilot(k, func():
+			if int(mod("cold_start_fights")) > 0:
+				effects.append({"side": "player", "status": "coolant", "stacks": int(mod("cold_start_stacks", 2)), "parts": "hardpoints", "seat": k})
+				_use_mod("cold_start_fights")
+				log.append("Cold Start: %s hardpoints run cold." % ("your" if not coop() else pilot_name(k) + "'s")))
 	for e in effects:
 		var mechs: Array[MechData] = []
-		if e["side"] == "player":
-			mechs.append(player)
+		if e["side"] == "player": # a team effect reaches every pilot
+			if e.has("seat"):
+				mechs.append(players[int(e["seat"])])
+			else:
+				mechs = players
 		else:
 			mechs = enemies
 		for m in mechs:
@@ -446,14 +695,20 @@ func apply_fight_start_effects(player: MechData, enemies: Array[MechData]) -> Ar
 ## Before each fight: heat and every status reset; HP and destroyed parts
 ## stay. (Hot Start: fights start with some heat.)
 func prepare_player_for_fight() -> void:
-	player_mech.current_heat = int(mod("start_heat"))
-	player_mech.mech_statuses.clear()
-	for c in player_mech.components:
-		c.statuses.clear()
+	each_pilot(func():
+		player_mech.current_heat = int(mod("start_heat"))
+		player_mech.mech_statuses.clear()
+		for c in player_mech.components:
+			c.statuses.clear())
 
-## A fight won: its stats join the run's, and the reward is rolled.
-func fight_won(fight_stats: RunStats = null) -> void:
+## A fight won: its stats join the run's, and the reward is rolled. Co-op:
+## `per_pilot` holds each pilot's own stats (CombatManager.pilot_stats), each
+## pilot rolls their own salvage and scraps, and downed pilots come back.
+func fight_won(fight_stats: RunStats = null, per_pilot: Array = []) -> void:
 	if phase != PHASE_FIGHT or is_over():
+		return
+	if coop():
+		_team(func(): _fight_won_coop(fight_stats, per_pilot))
 		return
 	_log_fight(true, fight_stats)
 	if fight_stats != null:
@@ -470,6 +725,34 @@ func fight_won(fight_stats: RunStats = null) -> void:
 		# The boss is the last fight: no salvage, the run is cleared (Logan, 2026-09-30).
 		_finish_node()
 		return
+	_roll_reward(kind, magnet)
+
+func _fight_won_coop(fight_stats: RunStats, per_pilot: Array) -> void:
+	_log_fight(true, fight_stats)
+	if fight_stats != null and not mission.get("alert", {}).is_empty():
+		alert_turns += fight_stats.get_stat("turns_taken")
+	fights_won += 1
+	revive_downed()
+	var kind: String = current_node().get("kind", RunMap.KIND_FIGHT)
+	for k in range(pilots.size()):
+		as_pilot(k, func():
+			var own: RunStats = per_pilot[k] if k < per_pilot.size() and per_pilot[k] != null else (fight_stats if k == 0 else null)
+			if own != null:
+				stats.merge(own)
+			if kind == RunMap.KIND_ELITE:
+				stats.add("elites_beaten")
+			elif kind == RunMap.KIND_BOSS:
+				stats.add("bosses_beaten"))
+	if kind == RunMap.KIND_BOSS:
+		_finish_node()
+		return
+	for k in range(pilots.size()):
+		as_pilot(k, func():
+			var own: RunStats = per_pilot[k] if k < per_pilot.size() and per_pilot[k] != null else null
+			_roll_reward(kind, own.get_stat("magnet_scraps") if own != null else 0))
+
+## Rolls the active pilot's salvage and scraps for a won fight.
+func _roll_reward(kind: String, magnet: int) -> void:
 	var better := Balance.get_int("economy", "elite_boss_rarity_rolls", 2) if kind in [RunMap.KIND_ELITE, RunMap.KIND_BOSS] else 1 # elites and bosses roll rarity more, keep the best
 	if kind == RunMap.KIND_ELITE:
 		better = maxi(better, int(mod("elite_rolls"))) # Hunter's Route
@@ -493,9 +776,13 @@ func fight_won(fight_stats: RunStats = null) -> void:
 	take_reward_scraps() # scraps are banked at once (Logan, 2026-09-28: no click to take them)
 	phase = PHASE_REWARD
 
-func fight_lost(fight_stats: RunStats = null) -> void:
+func fight_lost(fight_stats: RunStats = null, per_pilot: Array = []) -> void:
 	_log_fight(false, fight_stats)
-	if fight_stats != null:
+	if coop():
+		for k in range(pilots.size()):
+			if k < per_pilot.size() and per_pilot[k] != null:
+				as_pilot(k, func(): stats.merge(per_pilot[k]))
+	elif fight_stats != null:
 		stats.merge(fight_stats)
 	result = Result.EJECTED
 	var names: Array[String] = []
@@ -623,7 +910,9 @@ func skip_reward_part() -> int:
 func finish_reward() -> void:
 	if phase != PHASE_REWARD:
 		return
-	reward = {}
+	_pilot_leaves(func(): reward = {}, _after_reward)
+
+func _after_reward() -> void:
 	if is_ambush(): # the bay's retaken: now it repairs
 		_open_repair()
 		return
@@ -759,8 +1048,7 @@ func repair_even() -> int:
 
 func finish_repair() -> void:
 	if phase == PHASE_REPAIR:
-		repair_pool = 0
-		_finish_node()
+		_pilot_leaves(func(): repair_pool = 0, _finish_node)
 
 # ---------- scraps and autonomous bays ----------
 

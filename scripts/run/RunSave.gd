@@ -4,6 +4,30 @@ extends RefCounted
 ## RunData.SAVE_VERSION; SaveMigration upgrades older saves first).
 
 static func to_dict(run: RunData) -> Dictionary:
+	if run.coop(): # seat 0 at the top, as solo; the others in "pilots"
+		var d: Dictionary = run.as_pilot(0, func(): return _to_dict(run))
+		d["pilots"] = []
+		for k in range(1, run.pilot_count()):
+			d["pilots"].append(pilot_to_dict(run, k))
+		d["seat0"] = {"id": run.pilots[0].id, "name": run.pilots[0].name, "ready": run.pilots[0].ready}
+		d["team_rng_state"] = str(run.team_rng.state)
+		return d
+	return _to_dict(run)
+
+## One co-op pilot's own state.
+static func pilot_to_dict(run: RunData, k: int) -> Dictionary:
+	var p := run.pilot(k)
+	return {"id": p.id, "name": p.name, "ready": p.ready,
+		"mech_path": "res://data/mechs/%s.json" % p.mech.id, "mech": parts_to_list(p.mech.components),
+		"frame": p.mech.cells.map(func(c): return [c.x, c.y]),
+		"base_bounds": [p.base_bounds.position.x, p.base_bounds.position.y, p.base_bounds.size.x, p.base_bounds.size.y],
+		"cargo": {"rows": p.cargo.rows, "cols": p.cargo.cols, "items": parts_to_list(p.cargo.items)},
+		"bench": parts_to_list(p.bench.items), "scraps": p.scraps, "stats": p.stats.to_dict(),
+		"rng_state": str(p.rng.state), "reward": p.reward, "shop": p.shop, "cargo_upgrades": p.cargo_upgrades,
+		"cells_bought": p.cells_bought, "repair_pool": p.repair_pool, "parts_seen": p.parts_seen,
+		"orders": p.orders, "mods": p.mods}
+
+static func _to_dict(run: RunData) -> Dictionary:
 	return {
 		"v": RunData.SAVE_VERSION, "location_id": run.location.get("id", ""), "seed": run.seed_value, "mission_id": run.mission.get("id", ""),
 		"mission": run.mission,
@@ -81,7 +105,47 @@ static func from_dict(d: Dictionary, p_location: Dictionary, p_mission: Dictiona
 	for c in parts_from_list(d.get("bench", [])):
 		run.bench.items.append(c)
 	run.apply_mech_mods()
+	if d.has("pilots"):
+		var s0: Dictionary = d.get("seat0", {})
+		run.pilots[0].id = int(s0.get("id", 0))
+		run.pilots[0].name = str(s0.get("name", ""))
+		run.pilots[0].ready = bool(s0.get("ready", false))
+		for pd in d["pilots"]:
+			pilot_from_dict(run, pd)
+		run.team_rng.state = int(str(d.get("team_rng_state", "0")))
 	return run
+
+static func pilot_from_dict(run: RunData, pd: Dictionary) -> void:
+	var mech := DataLoader.load_mech_from_file(pd.get("mech_path", RunData.MECH_PATH))
+	mech.components = parts_from_list(pd.get("mech", []))
+	if pd.has("frame"):
+		mech.cells.clear()
+		for c in pd["frame"]:
+			mech.cells.append(Vector2i(int(c[0]), int(c[1])))
+	var k := run.add_pilot(mech, int(pd.get("id", 0)), str(pd.get("name", "")))
+	var p: RunData.RunPilot = run.pilots[k]
+	var b: Array = pd.get("base_bounds", [])
+	if b.size() == 4:
+		p.base_bounds = Rect2i(int(b[0]), int(b[1]), int(b[2]), int(b[3]))
+	var cg: Dictionary = pd.get("cargo", {})
+	p.cargo = CargoGrid.new(int(cg.get("rows", CargoGrid.START_SIZE)), int(cg.get("cols", CargoGrid.START_SIZE)))
+	for c in parts_from_list(cg.get("items", [])):
+		p.cargo.items.append(c)
+	for c in parts_from_list(pd.get("bench", [])):
+		p.bench.items.append(c)
+	p.scraps = int(pd.get("scraps", 0))
+	p.stats = RunStats.from_dict(pd.get("stats", {}))
+	p.rng.state = int(str(pd.get("rng_state", "0")))
+	p.reward = pd.get("reward", {})
+	p.shop = pd.get("shop", {})
+	p.cargo_upgrades = int(pd.get("cargo_upgrades", 0))
+	p.cells_bought = int(pd.get("cells_bought", 0))
+	p.repair_pool = int(pd.get("repair_pool", 0))
+	p.parts_seen = pd.get("parts_seen", [])
+	p.orders = pd.get("orders", {})
+	p.mods = pd.get("mods", {})
+	p.ready = bool(pd.get("ready", false))
+	run.as_pilot(k, func(): run.apply_mech_mods())
 
 ## The original chassis' bounds inside a saved frame (shifted by 0 or 1
 ## each way when squares were added above or left of it).
