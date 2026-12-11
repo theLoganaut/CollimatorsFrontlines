@@ -89,9 +89,12 @@ func _on_overlay(active: bool, _user_initiated = null, _app_id = null) -> void:
 func is_away() -> bool:
 	return _paused_by_us
 
+## Off for dev tools whose window is never in front (tools/screenshot.gd).
+var enabled: bool = true
+
 func _update() -> void:
 	var away := _away or _overlay
-	if away == _paused_by_us or Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
+	if not enabled or away == _paused_by_us or Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
 		return
 	if OS.has_feature("movie") or Engine.get_write_movie_path() != "":
 		return # render_replay.sh: the window is never in front

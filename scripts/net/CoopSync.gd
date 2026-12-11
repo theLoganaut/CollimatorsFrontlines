@@ -62,6 +62,20 @@ var desyncs: int = 0
 var report_dir: String = "user://playtests/"
 ## Saves the run for save_and_quit (CoopSession: SaveGame.save, the co-op slot).
 var save_run: Callable
+## The game's screens step fights (attacks hit by hit, the enemy turn action
+## by action), so a command can take a moment to play out here. `ui`: fights
+## are stepped by the combat screen (no enemy turn resolving at once);
+## `apply_fight`: how the screen runs a fight command (paced, animated);
+## `busy`: whether it's still playing the last one out (the next waits; the
+## screen calls settled() when it's done). Every machine hashes at the same
+## point: once a command has fully played out.
+var ui: bool = false
+var apply_fight: Callable
+var busy: Callable
+## The fight-start lines (location modifiers, Alert...) for the combat log.
+var fight_lines: Array[String] = []
+var _queue: Array = []
+var _unsettled := false
 
 # the host's
 var _base: Dictionary = {}
@@ -192,14 +206,55 @@ func _settled(seat: int) -> bool:
 func _sequence(seat: int, cmd: Dictionary) -> void:
 	if paused or gone.has(seat) or not _valid(seat, cmd):
 		return
-	var e := {"n": n + 1, "seat": seat, "cmd": cmd}
+	var e := {"n": _last_n() + 1, "seat": seat, "cmd": cmd}
 	transport.broadcast({"t": "do", "e": e})
-	_apply(e)
 	_since.append(e)
-	_hashes[n] = state_hash()
-	_hashes.erase(n - KEEP_HASHES)
-	if fight == null and votes.is_empty():
-		_checkpoint()
+	_queue.append(e)
+	pump()
+
+## The last command numbered (run here or waiting to be).
+func _last_n() -> int:
+	return int(_queue[-1]["n"]) if not _queue.is_empty() else n
+
+## Runs the commands waiting, in order, each once the last has played out.
+func pump() -> void:
+	while not _queue.is_empty() and not _unsettled:
+		var e: Dictionary = _queue.pop_front()
+		if int(e["n"]) != n + 1:
+			continue # already have it (a resync carried it)
+		_apply(e)
+		if _busy():
+			_unsettled = true
+			return
+		_settle()
+
+## The screen has finished playing the last command out.
+func settled() -> void:
+	if not _unsettled:
+		return
+	_unsettled = false
+	_settle()
+	pump()
+
+func _busy() -> bool:
+	return busy.is_valid() and busy.call()
+
+## A command has fully played out here: what follows from it by itself, then
+## the hash (the host keeps it; a guest sends it).
+func _settle() -> void:
+	_after()
+	if _busy(): # a released pilot's turn ended and the enemy turn is playing out
+		_unsettled = true
+		return
+	if _replaying:
+		return
+	if is_host():
+		_hashes[n] = state_hash()
+		_hashes.erase(n - KEEP_HASHES)
+		if fight == null and votes.is_empty() and _queue.is_empty():
+			_checkpoint()
+	else:
+		transport.send(transport.host_id, {"t": "hash", "n": n, "h": state_hash()})
 
 func _valid(seat: int, cmd: Dictionary) -> bool:
 	match str(cmd.get("type", "")):
@@ -272,22 +327,24 @@ func _on_msg(from: int, m: Dictionary) -> void:
 			CrashLog.crumb("Co-op: joined, seat %d of %d" % [my_seat, seat_keys.size()])
 			started.emit()
 		"do":
-			var e: Dictionary = m["e"]
-			if int(e["n"]) != n + 1:
-				return # already have it (a resync carried it)
-			_apply(e)
-			transport.send(transport.host_id, {"t": "hash", "n": n, "h": state_hash()})
+			_queue.append(m["e"])
+			pump()
 		"sync":
 			if str(m.get("why", "")) == "desync":
 				desyncs += 1
 				_write_report("guest", n, "resynced by the host")
 			_load_base(m["base"], m["keys"])
-			_replaying = true
+			_replaying = true # everything at once: no screen plays it out
 			for e in m.get("since", []):
-				_apply(e)
+				if int(e["n"]) == n + 1:
+					_apply(e)
+					_after()
 			_replaying = false
+			_queue = _queue.filter(func(q): return int(q["n"]) > n)
+			_unsettled = false
 			resynced.emit(n)
 			transport.send(transport.host_id, {"t": "hash", "n": n, "h": state_hash()})
+			pump()
 		"pause":
 			paused = true
 			missing.append(int(m["seat"]))
@@ -310,6 +367,7 @@ func _load_base(base: Dictionary, keys: Array) -> void:
 	gone = base.get("gone", []).duplicate()
 	votes = {}
 	fight = null
+	_unsettled = false
 	_after_load()
 
 ## Runs a numbered command (every machine).
@@ -345,9 +403,30 @@ func _apply(e: Dictionary) -> void:
 			if fight != null:
 				var c := cmd.duplicate()
 				c["pilot"] = seat
-				fight.apply(c)
-	_after()
+				_fight_apply(c)
 	applied.emit(n, seat, cmd)
+
+## A fight command: through the screen when there is one, else at once (an
+## enemy turn it starts resolving at once too).
+func _fight_apply(c: Dictionary) -> void:
+	if apply_fight.is_valid() and not _replaying:
+		apply_fight.call(c)
+		return
+	fight.apply(c)
+	_drive_enemy_turn()
+
+## Resolves an enemy turn nobody is stepping (no screen, or a resync).
+func _drive_enemy_turn() -> void:
+	if fight == null or fight.auto_resolve_enemy_turn or fight.phase != CombatManager.Phase.ENEMY_TURN:
+		return
+	var guard := 0
+	while guard < 64:
+		guard += 1
+		var action := fight.next_enemy_action()
+		if action.is_empty():
+			break
+		fight.execute_enemy_action(action)
+	fight.finish_enemy_turn()
 
 ## What follows by itself from a command: a released pilot's turn ends and
 ## their stop is done, a finished fight goes to the run, a fight starts.
@@ -357,9 +436,9 @@ func _after() -> void:
 		while not fight.is_game_over() and fight.phase == CombatManager.Phase.PLAYER_TURN and guard < 8:
 			guard += 1
 			var idle: Array = gone.filter(func(k): return not fight.pilot_done(k))
-			if idle.is_empty():
+			if idle.is_empty() or _busy():
 				break
-			fight.apply({"type": "end_turn", "pilot": int(idle[0])})
+			_fight_apply({"type": "end_turn", "pilot": int(idle[0])})
 		if fight.is_game_over():
 			var result := fight.result
 			CoopFight.finish(run, fight)
@@ -373,7 +452,7 @@ func _after() -> void:
 
 func _after_load() -> void:
 	if fight == null and run != null and not run.is_over() and run.phase == RunData.PHASE_FIGHT:
-		fight = CoopFight.build(run, my_seat) # enemy turns run at once (the screen animates what happened)
+		fight = CoopFight.build(run, my_seat, not ui, fight_lines)
 		if not _replaying:
 			fight_started.emit(fight)
 

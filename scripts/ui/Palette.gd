@@ -27,6 +27,12 @@ const SALVAGED := Color("d69544")
 const PROTOTYPE := Color("ea5c9c")
 const SCRAPS := Color("f5cc45")
 
+## Co-op pilots, by seat: their tab, their name in the log, intents aimed at them.
+const PILOTS := [Color("5ee6ff"), Color("ffb347"), Color("ff6fd8"), Color("9dff6a")]
+
+static func pilot_color(seat: int) -> Color:
+	return PILOTS[clampi(seat, 0, PILOTS.size() - 1)]
+
 static func rarity_color(rarity: String) -> Color:
 	match rarity:
 		"salvaged": return SALVAGED

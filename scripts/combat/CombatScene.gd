@@ -76,6 +76,16 @@ var _replay_bar: HBoxContainer = null
 ## This fight's recording (FightRecord), {} when not recording.
 var _record: Dictionary = {}
 var _seed: int = 0
+## Co-op (CoopSession, Frontlines Co-op): the fight is the session's, built on
+## every machine; this pilot's commands go to the host and come back to be
+## played out here (CoopSync), the partners' too. `_view`: whose mech is
+## shown (yours, or a partner's to look at).
+var _coop: CoopSync = null
+var _view: int = 0
+var _pilot_tabs: PilotTabs = null
+var _support: SupportPicker = null
+var _wait_box: PanelContainer = null
+var _reserve_label: Label = null
 var _background: Dictionary = {}
 var player_mech: MechData
 var enemy_mechs: Array[MechData] = []
@@ -215,6 +225,7 @@ func _start_new_combat() -> void:
 	_record = {}
 	_replay_bar = null
 	_replaying = not replay_record.is_empty()
+	_coop = null
 
 	var recorded := FightRecord.mechs(replay_record) if _replaying else {}
 	if _replaying and recorded.is_empty():
@@ -225,6 +236,11 @@ func _start_new_combat() -> void:
 	if _replaying:
 		player_mech = recorded["player"]
 		enemy_mechs = recorded["enemies"]
+	elif _coop_fight() != null:
+		_coop = CoopSession.sync
+		_view = _coop.my_seat
+		player_mech = _coop.fight.players()[_view]
+		enemy_mechs.assign(_coop.fight.enemies)
 	elif _in_run():
 		RunState.run.prepare_player_for_fight() # full carry-over: HP and destroyed parts stay
 		player_mech = RunState.run.player_mech
@@ -245,8 +261,13 @@ func _start_new_combat() -> void:
 		seen[m.name] = int(seen.get(m.name, 0)) + 1
 		enemy_labels[m] = m.name if counts[m.name] == 1 else "%s %d" % [m.name, seen[m.name]]
 
-	_seed = int(replay_record["seed"]) if _replaying else randi() % 1000000000
-	combat = CombatManager.new(player_mech, enemy_mechs, _seed)
+	if _coop != null: # already started on every machine as the team reached it
+		_seed = CoopFight.seed_for(RunState.run)
+		combat = _coop.fight
+		combat.reinforcement_arrived.connect(_on_reinforcement)
+	else:
+		_seed = int(replay_record["seed"]) if _replaying else randi() % 1000000000
+		combat = CombatManager.new(player_mech, enemy_mechs, _seed)
 	combat.auto_resolve_enemy_turn = false
 	combat.component_damaged.connect(_on_component_damaged)
 	combat.component_destroyed.connect(_on_component_destroyed)
@@ -389,6 +410,8 @@ func _build_ui_and_start() -> void:
 	add_child(settings_menu)
 	if _replaying:
 		settings_menu.set_restart_action("Leave replay")
+	elif _coop != null:
+		settings_menu.set_restart_action("Leave co-op", "Click again to leave (the host can save the run)")
 	elif _in_run():
 		settings_menu.set_restart_action("Eject (ends the mission)", "Click again to eject")
 	settings_button.pressed.connect(settings_menu.open)
@@ -498,6 +521,7 @@ func _layout() -> void:
 	var desc_w: float = minf(DESCRIPTION_MAX_WIDTH, minf(image_left, screen.x - player_right) - SIDE_MARGIN * 2.0)
 	var desc_top: float = SIDE_MARGIN + SettingsButton.BUTTON_SIZE.y + SIDE_MARGIN
 	description_box.set_area(SIDE_MARGIN, screen.x - SIDE_MARGIN - desc_w, desc_w, desc_top, hand_y - HAND_OVERHANG)
+	_place_coop()
 
 ## This fight's background (data/backgrounds.json): one of the run
 ## location's for the fight's tier (its strongest enemy), picked per fight.
@@ -692,13 +716,16 @@ func _end_passive_reveal() -> void:
 		for c in player_mech.components:
 			if c.destroyed:
 				hit_fx.smolder(player_panel.grid.component_center_global(c))
-	if _in_run():
+	if _in_run() and _coop == null:
 		var labels := enemy_mechs.map(func(m): return enemy_labels[m])
 		_record = FightRecord.begin(player_mech, enemy_mechs, _seed, labels, _background)
 		_record["location"] = RunState.run.location.get("name", "")
 		_record["kind"] = RunState.run.current_node().get("kind", "")
 	var kind: String = replay_record.get("kind", "") if _replaying else (RunState.run.current_node().get("kind", "") if _in_run() else "")
 	Capture.watch_fight(combat, player_mech, kind, _replaying) # Steam Game Recording markers
+	if _coop != null:
+		_coop_opened()
+		return
 	combat.start_combat() # -> turn_changed: Turn 1, End Turn enabled
 	if _replaying:
 		FightRecord.apply_opening(replay_record, player_mech, enemy_mechs)
@@ -777,6 +804,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the reveal. Esc while aiming cancels the aim (before the settings menu
 ## sees it).
 func _input(event: InputEvent) -> void:
+	if _coop != null and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
+			and not _reveal_running and _support == null and UIState.dragging_card == null and _open_support(UIState.hovered_card):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed and not _reveal_running:
 		# an enemy part's cards on show: a left or right click anywhere puts them away
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] and _enemy_cards != null and is_instance_valid(_enemy_cards):
@@ -918,9 +949,15 @@ func pad_button(b: JoyButton) -> bool:
 			if _aim_card != null:
 				_cycle_target(-1)
 				return true
+			if _coop != null and b == JOY_BUTTON_DPAD_LEFT and _pad_card == null:
+				_show_pilot(posmod(_view - 1, combat.pilot_count()))
+				return true
 		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN:
 			if _aim_card != null:
 				_cycle_target(1)
+				return true
+			if _coop != null and b == JOY_BUTTON_DPAD_RIGHT and _pad_card == null:
+				_show_pilot(posmod(_view + 1, combat.pilot_count()))
 				return true
 		JOY_BUTTON_B:
 			if _aim_card != null or _pad_card != null:
@@ -1116,6 +1153,8 @@ func _handle_card_drop(card: CardData, global_point: Vector2, drag_distance: flo
 	var fly_scale := ui.scale.x if ui != null else 1.0
 	if _replaying and not _replay_driving:
 		return false
+	if _coop != null and (_view != _coop.my_seat or _coop.paused): # a partner's cards are only to look at
+		return false
 	if combat != null and combat.is_player_turn() and (not UIState.input_locked or _replay_driving):
 		var lethal := combat.can_play(card) and combat.would_overheat(card) and combat.overheat_could_kill()
 		if lethal and (drag_distance >= CardUI.FADE_END or card.is_attack()) and (not card.is_attack() or not _target_at(global_point).is_empty()) \
@@ -1128,13 +1167,13 @@ func _handle_card_drop(card: CardData, global_point: Vector2, drag_distance: flo
 			var hit := _target_at(global_point)
 			if not hit.is_empty():
 				var target: ComponentData = hit["component"]
-				var r := combat.apply(combat.play_command(card, hit["mech"], target).merged({"paced": true}))
+				var r := _send(combat.play_command(card, hit["mech"], target))
 				played = r["ok"]
 				if played and not dragged and ui != null:
 					_fly_card(ui, fly_from, fly_rot, fly_scale, hit["panel"].grid.component_center_global(target))
 				if played and combat.has_pending_attack():
 					_run_player_attack(_generation, hit["mech"], target)
-				elif played:
+				elif played and not r.get("sent", false):
 					_refresh_all_panels()
 					var note := "Set aside" if combat.standby.get("card") == card else ("Intercepted" if card.protocol() == "intercept" else "")
 					if note != "" and hit_fx != null:
@@ -1143,7 +1182,7 @@ func _handle_card_drop(card: CardData, global_point: Vector2, drag_distance: flo
 			if card.protocol() == "reroute":
 				_open_reroute_picker(card)
 			else:
-				var r := combat.apply(combat.play_command(card).merged({"paced": true}))
+				var r := _send(combat.play_command(card))
 				played = r["ok"]
 				var own := player_mech.get_component(card.owner_component_id)
 				if played and ui != null and own != null:
@@ -1281,11 +1320,17 @@ func _run_player_attack(gen: int, mech: MechData, target: ComponentData) -> void
 	player_reticle.fade_out()
 	UIState.input_locked = false
 	combat.finish_attack() # may overheat (-> enemy turn) or end the fight
-	if combat.is_player_turn():
+	if _coop != null:
+		_refresh_turn_button()
+		_coop_idle()
+	elif combat.is_player_turn():
 		turn_panel.set_enabled(true)
 
 func _on_end_turn_pressed() -> void:
 	if _replaying and not _replay_driving:
+		return
+	if _coop != null:
+		_coop_end_turn()
 		return
 	if combat.is_player_turn() and combat.end_turn_overheats() and combat.overheat_could_kill() and not _confirm_lethal("end_turn"):
 		return
@@ -1376,7 +1421,7 @@ func _close_picker() -> void:
 
 func _on_reroute_picked(card: CardData, status: String) -> void:
 	_close_picker()
-	combat.apply(combat.play_command(card, null, null, {"status": status}).merged({"paced": true}))
+	_send(combat.play_command(card, null, null, {"status": status}))
 
 func _on_hand_changed() -> void:
 	_cancel_aim()
@@ -1396,6 +1441,9 @@ func _on_restart_pressed() -> void:
 		return
 	if _replaying:
 		_leave_replay()
+	elif _coop != null:
+		CoopSession.leave() # the host can release you or wait
+		SceneRouter.go(SceneRouter.WAR_ROOM)
 	elif _in_run():
 		_eject()
 	else:
@@ -1409,6 +1457,8 @@ func _on_end_action() -> void:
 		_leave_replay()
 	elif not _in_run():
 		_start_new_combat()
+	elif _coop != null: # the session has already taken the result (CoopFight.finish)
+		RunState.advance()
 	elif combat.result == CombatManager.Result.WIN:
 		_save_record("win")
 		RunState.run.fight_won(combat.stats) # -> the reward screen
@@ -1441,7 +1491,8 @@ func _run_enemy_turn(gen: int) -> void:
 		_set_acting_panel(_panel_for(action["mech"]))
 		_refresh_intents() # the step now resolving pulses
 		var target: ComponentData = action["target"]
-		if target != null:
+		var at_view := _coop == null or int(action.get("pilot", _view)) == _view
+		if target != null and at_view:
 			var target_pos := player_panel.grid.component_center_global(target)
 			await enemy_reticle.trace_to(target_pos, player_panel.image_global_rect())
 		else:
@@ -1461,6 +1512,7 @@ func _run_enemy_turn(gen: int) -> void:
 	UIState.input_locked = false
 	_enemy_turn_summary(hp_before, alive_before)
 	combat.finish_enemy_turn()
+	_coop_idle()
 
 ## After the enemy turn, one line on what it cost you ("You took 23 · lost
 ## Voltage Spike"), over your mech and in the log.
@@ -1472,7 +1524,8 @@ func _enemy_turn_summary(hp_before: int, alive_before: Array[ComponentData]) -> 
 	for c in alive_before:
 		if c.destroyed:
 			lost.append(c.name)
-	var text := "You took %d" % taken if taken > 0 else "No damage taken"
+	var who := "You" if _coop == null or _view == _coop.my_seat else _coop.pilot_name(_view)
+	var text := ("%s took %d" % [who, taken]) if taken > 0 else "No damage taken"
 	if not lost.is_empty():
 		text += "  ·  lost " + ", ".join(lost)
 	combat_log.log_line(text + ".", CombatLog.CAT_DAMAGE)
@@ -1621,6 +1674,9 @@ func _toggle_log() -> void:
 func _refresh_intents() -> void:
 	for panel in enemy_panels:
 		panel.set_intents(combat.upcoming_enemy_actions(panel.mech), combat.enemy_will_overheat(panel.mech), combat.enemy_venting(panel.mech))
+		if _coop != null: # co-op: whom it's after (dimmed when it isn't the mech on show)
+			var k: int = combat.enemy_target.get(panel.mech, 0)
+			panel.set_aim(_coop.pilot_name(k) if k != _coop.my_seat else "You", Palette.pilot_color(k), k != _view)
 
 ## Card ↔ part (Logan, 2026-09-30): hovering a card outlines the part that
 ## grants it; hovering one of your parts lifts its cards in the hand.
@@ -1901,8 +1957,14 @@ func _refresh_all_panels() -> void:
 	if description_box != null:
 		description_box.refresh()
 	_float_new_statuses()
+	_refresh_coop()
 
 func _on_card_played(mech: MechData, card: CardData) -> void:
+	if _coop != null and combat.is_pilot(mech) and mech != combat.players()[_coop.my_seat]:
+		var k := combat.seat_of(mech)
+		combat_log.log_line("%s played %s." % [_coop.pilot_name(k), card.name], CombatLog.CAT_YOU)
+		_refresh_all_panels()
+		return
 	if mech == player_mech:
 		Tutorial.event("card_played")
 		Audio.play("prime" if card.protocol() != "" else "card")
@@ -1966,17 +2028,22 @@ func _on_turn_changed(phase, turn_number: int) -> void:
 	else:
 		turn_plate.set_label("Enemy turn")
 	turn_panel.set_enabled(phase == CombatManager.Phase.PLAYER_TURN)
+	_refresh_turn_button()
 	_refresh_all_panels()
 
 func _on_enemy_action(entry: Dictionary) -> void:
 	var mech: MechData = entry["mech"]
 	var card_name := _find_card_name(mech, entry["component"], entry["card"])
-	var target_comp := player_mech.get_component(entry["target"])
+	var defender: MechData = entry.get("defender", player_mech)
+	var target_comp := defender.get_component(entry["target"])
 	var target_name: String = target_comp.name if target_comp != null else entry["target"]
+	var whose := "your"
+	if _coop != null and defender != combat.players()[_coop.my_seat]:
+		whose = "%s's" % _coop.pilot_name(combat.seat_of(defender))
 	if entry.get("protocol", "") != "":
 		combat_log.log_line("%s primed %s." % [_label_for(mech), card_name], CombatLog.CAT_ENEMY)
 	else:
-		combat_log.log_line("%s used %s on your %s for %d dmg." % [_label_for(mech), card_name, target_name, entry["damage"]], CombatLog.CAT_ENEMY)
+		combat_log.log_line("%s used %s on %s %s for %d dmg." % [_label_for(mech), card_name, whose, target_name, entry["damage"]], CombatLog.CAT_ENEMY)
 	_refresh_all_panels()
 
 ## A passive fired: its badge pulses, and a turn-start one says what it gave.
@@ -2286,3 +2353,250 @@ func _leave_replay() -> void:
 	replay_record = {}
 	SceneRouter.go(replay_return)
 
+
+# ---------- co-op ----------
+
+## The session's fight when this is a co-op run's (null otherwise).
+func _coop_fight() -> CombatManager:
+	if _replaying or not CoopSession.in_run():
+		return null
+	return CoopSession.sync.fight
+
+## The opening is over: the screen takes over playing the session's commands
+## out (CoopSync: apply_fight / busy / settled), and the co-op pieces go up.
+func _coop_opened() -> void:
+	_coop.apply_fight = _coop_apply
+	_coop.busy = _coop_busy
+	if not _coop.applied.is_connected(_on_coop_applied):
+		_coop.applied.connect(_on_coop_applied)
+		_coop.paused_for.connect(_on_coop_paused)
+		_coop.resumed.connect(_on_coop_resumed)
+		_coop.resynced.connect(_on_coop_resynced)
+		_coop.ended.connect(_on_coop_ended)
+	_pilot_tabs = PilotTabs.new()
+	add_child(_pilot_tabs)
+	_pilot_tabs.setup(range(combat.pilot_count()).map(func(k): return _coop.pilot_name(k)), _coop.my_seat)
+	_pilot_tabs.picked.connect(_show_pilot)
+	_reserve_label = UIKit.label("", 13, Palette.WARNING)
+	_reserve_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_reserve_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_reserve_label)
+	for line in _coop.fight_lines:
+		combat_log.log_line(line)
+	_on_turn_changed(combat.phase, combat.turn_number)
+	_layout()
+	_refresh_all_panels()
+	if _coop.paused and not _coop.missing.is_empty():
+		_on_coop_paused(int(_coop.missing[0]))
+	_coop.settled()
+	_coop.pump()
+
+## Sends this pilot's command (co-op: to the host, to be played out when it
+## comes back); solo runs it now, paced.
+func _send(cmd: Dictionary) -> Dictionary:
+	if _coop == null:
+		return combat.apply(cmd.merged({"paced": true}))
+	if _coop.paused:
+		return {"ok": false}
+	var c := cmd.duplicate()
+	c.erase("pilot") # the host knows who sent it
+	_coop.submit(c)
+	UIState.input_locked = true # until it comes back
+	var at := _coop.n
+	get_tree().create_timer(3.0).timeout.connect(func(): if _coop != null and _coop.n == at and not _coop_busy(): UIState.input_locked = false)
+	return {"ok": true, "sent": true}
+
+## CoopSync.apply_fight: a command (this pilot's or a partner's) plays out
+## here as in solo, paced.
+func _coop_apply(c: Dictionary) -> Dictionary:
+	var r := combat.apply(c.merged({"paced": true}))
+	if r.get("ok", false) and combat.has_pending_attack():
+		var pt := combat.pending_target()
+		_run_player_attack(_generation, pt["mech"], pt["comp"])
+	_refresh_all_panels()
+	return r
+
+## CoopSync.busy: an attack or the enemy turn is still playing out.
+func _coop_busy() -> bool:
+	return combat != null and (combat.has_pending_attack() or combat.phase == CombatManager.Phase.ENEMY_TURN)
+
+## Done playing the last command out: the next can run.
+func _coop_idle() -> void:
+	if _coop != null and not _coop_busy():
+		_coop.settled()
+
+func _on_coop_applied(_n: int, seat: int, cmd: Dictionary) -> void:
+	if seat == _coop.my_seat and not _coop_busy():
+		UIState.input_locked = false
+	elif seat != _coop.my_seat and str(cmd.get("type", "")) == "end_turn":
+		combat_log.log_line("%s is done for the turn." % _coop.pilot_name(seat), CombatLog.CAT_TURN)
+	_refresh_turn_button()
+	_refresh_all_panels()
+
+func _coop_end_turn() -> void:
+	var me := _coop.my_seat
+	if _coop.paused or UIState.input_locked or not combat.as_pilot(me, func(): return combat.is_player_turn()):
+		return
+	if combat.as_pilot(me, func(): return combat.end_turn_overheats() and combat.overheat_could_kill()) and not _confirm_lethal("end_turn"):
+		return
+	if combat.as_pilot(me, combat.can_vent):
+		combat_log.log_line("%s vents instead of attacking." % combat.players()[me].name, CombatLog.CAT_YOU)
+		_send({"type": "vent"})
+	else:
+		_send({"type": "end_turn"})
+
+## End Turn is this pilot's: lit while it's their move.
+func _refresh_turn_button() -> void:
+	if _coop == null or turn_panel == null:
+		return
+	var me := _coop.my_seat
+	turn_panel.set_enabled(not _coop.paused and not combat.is_game_over() and combat.phase == CombatManager.Phase.PLAYER_TURN and not combat.pilot_done(me))
+
+## Tabs, who's still to move, reinforcements waiting.
+func _refresh_coop() -> void:
+	if _coop == null or _pilot_tabs == null or combat == null:
+		return
+	var n := combat.pilot_count()
+	var mechs := combat.players()
+	_pilot_tabs.refresh(_view, range(n).map(func(k): return combat.pilot_done(k) and not mechs[k].is_defeated()),
+		range(n).map(func(k): return float(mechs[k].current_hp()) / maxf(1.0, mechs[k].max_hp())),
+		range(n).map(func(k): return mechs[k].is_defeated()))
+	var waiting := combat.reserve.size()
+	_reserve_label.text = "" if waiting == 0 else "+%d reinforcement%s waiting" % [waiting, "" if waiting == 1 else "s"]
+	if combat.phase == CombatManager.Phase.PLAYER_TURN and not combat.is_game_over() and combat.pilot_done(_coop.my_seat):
+		var still := range(n).filter(func(k): return not combat.pilot_done(k)).map(func(k): return _coop.pilot_name(k))
+		if not still.is_empty():
+			turn_plate.set_label("Waiting for " + ", ".join(still))
+
+func _place_coop() -> void:
+	if _coop == null or player_panel == null:
+		return
+	var screen := get_viewport_rect().size
+	if _pilot_tabs != null:
+		_pilot_tabs.reset_size()
+		var top := player_panel.position.y + player_panel.passive_row.position.y - PilotTabs.H - 6.0
+		_pilot_tabs.position = Vector2(round((screen.x - _pilot_tabs.size.x) / 2.0), top)
+	if _reserve_label != null:
+		_reserve_label.size = Vector2(320, 18)
+		_reserve_label.position = Vector2(screen.x - SIDE_MARGIN - 320, SIDE_MARGIN + SettingsButton.BUTTON_SIZE.y + 6.0)
+
+## Shows a pilot's mech (yours, or a partner's to look at: their parts, HP,
+## statuses, cards and Heat; their cards can't be played from here).
+func _show_pilot(seat: int) -> void:
+	if _coop == null or seat == _view or seat < 0 or seat >= combat.pilot_count():
+		return
+	Audio.play("ui")
+	_cancel_aim()
+	_pad_clear()
+	_view = seat
+	combat.set_home(seat)
+	player_mech = combat.players()[seat]
+	var old := player_panel
+	player_panel = PlayerMechPanel.new()
+	add_child(player_panel)
+	move_child(player_panel, old.get_index())
+	old.queue_free()
+	player_panel.setup(player_mech)
+	player_panel.combat = combat
+	player_panel.overheat_warning.connect(func(on: bool): _glow_on = on and _view == _coop.my_seat)
+	analysis_overlay.keep_clear = player_panel._heat_box
+	analysis_overlay.health_bar = player_panel._health_bar
+	HoloHint.keep_clear = [player_panel.heat_rect]
+	hand_tray.setup(player_mech, combat)
+	hand_tray.modulate = Color(1, 1, 1, 1.0 if seat == _coop.my_seat else 0.8)
+	_layout()
+	_refresh_all_panels()
+
+## Right-click (X on a pad) on a card that can help a partner: the partner list.
+func _open_support(card: CardData) -> bool:
+	if card == null or _view != _coop.my_seat or _coop.paused or not card.can_support():
+		return false
+	var me := _coop.my_seat
+	if not combat.as_pilot(me, func(): return combat.is_player_turn() and combat.can_play(card)):
+		return false
+	var pilots := []
+	for k in range(combat.pilot_count()):
+		if k != me and not combat.players()[k].is_defeated():
+			pilots.append({"seat": k, "name": _coop.pilot_name(k), "mech": combat.players()[k]})
+	if pilots.is_empty():
+		return false
+	var ui := hand_tray.card_ui_for(card)
+	_support = SupportPicker.new()
+	add_child(_support)
+	_support.chosen.connect(func(seat: int, part: ComponentData):
+		combat_log.log_line("%s on %s's %s." % [card.name, _coop.pilot_name(seat), part.name], CombatLog.CAT_YOU)
+		_send(combat.support_command(card, seat, part)))
+	_support.closed.connect(func(): _support = null)
+	_support.open_list(card, pilots, ui.get_global_rect() if ui != null else Rect2(get_viewport_rect().size / 2.0, Vector2.ZERO))
+	return true
+
+## A reinforcement walks into a slot (a defeated enemy's, or an empty one).
+func _on_reinforcement(mech: MechData, slot: int) -> void:
+	var same := enemy_labels.values().filter(func(l): return str(l).begins_with(mech.name)).size()
+	var label := mech.name if same == 0 else "%s %d" % [mech.name, same + 1]
+	enemy_labels[mech] = label
+	enemy_mechs.assign(combat.enemies)
+	if player_panel == null: # before the screen is built: it's built with them
+		return
+	var panel := EnemyPanel.new()
+	add_child(panel)
+	panel.setup(mech, label)
+	if slot < enemy_panels.size():
+		var old := enemy_panels[slot]
+		move_child(panel, old.get_index())
+		old.queue_free()
+		enemy_panels[slot] = panel
+	else:
+		enemy_panels.append(panel)
+	combat_log.log_line("%s joins the fight." % label, CombatLog.CAT_ENEMY)
+	show_banner("REINFORCEMENTS", "%s joins the fight" % label, Palette.WARNING)
+	_layout()
+	_refresh_all_panels()
+
+## A pilot dropped: everyone waits. The host can let them go or save and quit.
+func _on_coop_paused(seat: int) -> void:
+	if _wait_box != null:
+		_wait_box.queue_free()
+	_wait_box = PanelContainer.new()
+	_wait_box.z_index = 320
+	_wait_box.add_theme_stylebox_override("panel", GlassPanel.panel_style(Palette.WARNING, 14.0))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	_wait_box.add_child(v)
+	var t := UIKit.label("WAITING FOR %s TO RECONNECT…" % _coop.pilot_name(seat).to_upper(), 18, Palette.WARNING)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var l := UIKit.label("Nobody plays until they're back.", 13, Palette.TEXT_MUTED)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	if _coop.is_host():
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 8)
+		var rel := GlassPanel.button("Go on without %s" % _coop.pilot_name(seat), 13, false, Palette.WARNING)
+		rel.pressed.connect(func(): _coop.release(seat))
+		row.add_child(rel)
+		var quit := GlassPanel.button("Save and quit", 13)
+		quit.pressed.connect(func(): _coop.save_and_quit())
+		row.add_child(quit)
+		v.add_child(row)
+	add_child(_wait_box)
+	_refresh_turn_button()
+	await get_tree().process_frame
+	if _wait_box != null and is_instance_valid(_wait_box):
+		_wait_box.position = Vector2((get_viewport_rect().size.x - _wait_box.size.x) / 2.0, get_viewport_rect().size.y * 0.28)
+
+func _on_coop_resumed() -> void:
+	if _wait_box != null:
+		_wait_box.queue_free()
+		_wait_box = null
+	_refresh_turn_button()
+	_refresh_all_panels()
+
+## Brought back in step by the host: the fight was rebuilt, so the screen is too.
+func _on_coop_resynced(_n: int) -> void:
+	RunState.run = _coop.run
+	RunState.advance()
+
+func _on_coop_ended(_why: String) -> void:
+	SceneRouter.go(SceneRouter.WAR_ROOM)

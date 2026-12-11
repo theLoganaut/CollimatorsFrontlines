@@ -891,7 +891,7 @@ func _finish_attack() -> Dictionary:
 		var entry := {
 			"mech": a["attacker_mech"], "component": a["attacker_component"].id, "card": card.id,
 			"target": target.id, "damage": a["total"], "target_destroyed": target.destroyed,
-			"protocol": card.protocol(),
+			"protocol": card.protocol(), "defender": a["defender_mech"],
 		}
 		enemy_action.emit(entry)
 		if target.destroyed:

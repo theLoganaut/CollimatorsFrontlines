@@ -10,6 +10,9 @@ extends Node
 ##        [--threat=4 (the run's threat level; 4 opens a boss fight on its phase-2 transformation)]
 ##        [--store (Steam page shots: no Feedback buttons or build label; tools/steam_screenshots.sh takes the set)]
 ##        [--category=reactor (reward_parts / reward_mech: the category picked; default hardpoint)]
+## combat_coop: a co-op fight, this machine hosting with nobody connected: [--pilots=2..4] [--view=<seat> (a partner's
+## mech on show)] [--support (the support part picker on pilot 2) | --support-list (just the pilot list)] [--paused]
+## [--play (an attack sent through the session, then End Turn; prints what came back)]
 ## reward_surprise <out folder>: presses Surprise me and saves frames of the rolls.
 ## orders_take <out folder> <seconds> <order id> [surprise | <category>]: takes that order on the orders panel (then
 ## Surprise me or that crate for a pick) and saves frames: the gambles' reveals, the crate picks.
@@ -67,6 +70,7 @@ func _hide_dev_bits() -> void:
 			n.visible = false
 
 func _ready() -> void:
+	FocusPause.enabled = false # the window is seldom in front while a shot is taken
 	var args := OS.get_cmdline_user_args()
 	# display settings for this shot only (never saved): --colorblind --reduce-motion
 	for a in args.duplicate():
@@ -347,6 +351,25 @@ func _ready() -> void:
 		"combat", "combat_reveal", "combat_end", "combat_preview", "combat_disrupt", "combat_play", "combat_keys", "combat_record", "combat_pad", "combat_status", "combat_map", "combat_retreat", "combat_feedback", "combat_hover", "combat_enemy_cards", "combat_fx":
 			run.choose_node(run.available_nodes()[0])
 			scene = RunState.PHASE_SCENES[RunData.PHASE_FIGHT]
+		"combat_coop": # a co-op fight (--pilots=2..4), this machine the host with no one connected
+			var pilots := 2
+			for ua in OS.get_cmdline_user_args():
+				if ua.begins_with("--pilots="):
+					pilots = clampi(int(ua.trim_prefix("--pilots=")), 2, 4)
+			var names := ["Ash", "Vex", "Kaito", "Ruth"]
+			run.pilots[0].name = names[0]
+			for k in range(1, pilots):
+				run.add_pilot(GameData.player_mech(["redline", "jackal", "bastion"][k - 1]), 0, names[k])
+			run.choose_node(run.available_nodes()[0])
+			var t := LocalTransport.new(24990)
+			t.host(4)
+			var sync := CoopSync.new(t, "k0")
+			sync.ui = true
+			sync.report_dir = ""
+			sync.host_start(run, range(pilots).map(func(i): return "k%d" % i))
+			CoopSession.transport = t
+			CoopSession.sync = sync
+			scene = RunState.PHASE_SCENES[RunData.PHASE_FIGHT]
 		_:
 			scene = RunState.PHASE_SCENES[RunData.PHASE_MAP]
 	# Added beside this node (a scene change would free it mid-wait).
@@ -380,6 +403,33 @@ func _ready() -> void:
 	if what == "combat":
 		_play_one_card()
 		await get_tree().create_timer(2.5).timeout
+	if what == "combat_coop": # --view=<seat>: a partner's mech; --support: the partner list and part picker; --paused: a pilot dropped
+		var cs = get_tree().current_scene
+		for ua in OS.get_cmdline_user_args():
+			if ua.begins_with("--view="):
+				cs._show_pilot(int(ua.trim_prefix("--view=")))
+			elif ua == "--paused":
+				cs._on_coop_paused(1)
+			elif ua == "--play": # an attack through the session, then End Turn (printed: what came back)
+				var cm: CombatManager = cs.combat
+				for card in cm.hand_cards():
+					if card.is_attack() and cm.can_play(card):
+						var e: MechData = cm.living_enemies()[0]
+						print("coop play: ", cs._send(cm.play_command(card, e, e.non_destroyed_components()[0])))
+						break
+				await get_tree().create_timer(3.0).timeout
+				print("coop after play: n=%d spent=%d locked=%s" % [cs._coop.n, cm.spent.size(), UIState.input_locked])
+				cs._on_end_turn_pressed()
+				await get_tree().create_timer(2.0).timeout
+				print("coop after end: n=%d done=%s label=%s" % [cs._coop.n, cm.pilot_done(0), cs.turn_plate._turn.text])
+			elif ua == "--support" or ua == "--support-list":
+				for card in cs.combat.hand_cards():
+					if card.can_support() and cs._open_support(card):
+						await get_tree().create_timer(0.3).timeout
+						if ua == "--support":
+							cs._support._open_mech(card, 1, cs._coop.pilot_name(1), cs.combat.players()[1])
+						break
+		await get_tree().create_timer(0.8).timeout
 	if what == "combat_fx": # every attack animation (or args[3], comma-separated), the player's then an enemy's: frames to <out>/<style>_<who>_NN.png
 		await _attack_fx_reel(out, args[3].split(",") if args.size() > 3 else [])
 		get_tree().quit()

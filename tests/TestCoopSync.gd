@@ -8,7 +8,7 @@ extends RefCounted
 const PORT := 24640
 
 ## A table of machines: [{"sync": CoopSync, "t": transport, "sent": n}].
-static func _table(pilots: int, port: int, seed_value: int = -1) -> Array:
+static func _table(pilots: int, port: int, seed_value: int = -1, ui_seats: Array = []) -> Array:
 	var out := []
 	var host := LocalTransport.new(port)
 	host.host(pilots)
@@ -17,8 +17,10 @@ static func _table(pilots: int, port: int, seed_value: int = -1) -> Array:
 		var g := LocalTransport.new(port)
 		out.append({"t": g, "sync": CoopSync.new(g, "k%d" % i), "sent": -1})
 		g.join("127.0.0.1:%d" % port)
-	for m in out:
-		m["sync"].report_dir = ""
+	for i in range(out.size()):
+		out[i]["sync"].report_dir = ""
+		if ui_seats.has(i):
+			_fake_screen(out[i])
 	var keys := range(pilots).map(func(i): return "k%d" % i)
 	_pump(out, func(): return out[0]["sync"].everyone_here(keys))
 	var run := RunData.new(_location(), _mech(), 77 + pilots if seed_value < 0 else seed_value, _mission())
@@ -27,6 +29,38 @@ static func _table(pilots: int, port: int, seed_value: int = -1) -> Array:
 	out[0]["sync"].host_start(run, keys)
 	_pump(out, func(): return out.all(func(m): return m["sync"].run != null))
 	return out
+
+## A stand-in for the combat screen: fight commands start paced, and the
+## machine steps them (hit by hit, the enemy turn action by action) a little
+## at a time, as the screen's animations do, telling the sync when it's done.
+static func _fake_screen(m: Dictionary) -> void:
+	var s: CoopSync = m["sync"]
+	s.ui = true
+	s.apply_fight = func(c): return s.fight.apply(c.merged({"paced": true}))
+	s.busy = func(): return s.fight != null and (s.fight.has_pending_attack() or s.fight.phase == CombatManager.Phase.ENEMY_TURN)
+	m["screen"] = true
+
+## One animation step of a fake screen.
+static func _screen_step(m: Dictionary) -> void:
+	if not m.has("screen"):
+		return
+	var s: CoopSync = m["sync"]
+	var f := s.fight
+	if f == null or not s._unsettled:
+		return
+	if f.has_pending_attack():
+		var h := f.next_hit()
+		if h.is_empty() or int(h.get("hits_left", 0)) <= 0:
+			f.finish_attack()
+	elif f.phase == CombatManager.Phase.ENEMY_TURN:
+		var action := f.next_enemy_action()
+		if action.is_empty():
+			f.finish_enemy_turn()
+		else:
+			f.begin_enemy_attack(action)
+	m["steps"] = int(m.get("steps", 0)) + 1
+	if not (f.has_pending_attack() or f.phase == CombatManager.Phase.ENEMY_TURN):
+		s.settled()
 
 static func _mission() -> Dictionary:
 	var missions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missions.json"))["missions"]
@@ -118,6 +152,7 @@ static func _bot(m: Dictionary) -> bool:
 static func _play(table: Array, until: Callable = Callable(), steps: int = 6000) -> void:
 	for i in range(steps):
 		for m in table:
+			_screen_step(m)
 			_bot(m)
 		for k in range(3):
 			for m in table:
@@ -148,6 +183,16 @@ static func run_all(t: TestContext) -> void:
 		t.assert_eq(table.map(func(m): return m["sync"].desyncs).reduce(func(a, b): return a + b, 0), 0, "with no desync along the way")
 		for m in table:
 			m["t"].close()
+
+	t.group("Co-op lockstep: screens play fights out at their own pace")
+	var st := _table(3, PORT + 40, 91, [0, 2])
+	_play(st)
+	_pump(st, func(): return _same(st))
+	t.assert_true(st[0]["sync"].run.is_over(), "a run with two stepping screens and one without plays to its end")
+	t.assert_true(int(st[0].get("steps", 0)) > 10 and int(st[2].get("steps", 0)) > 10, "the screens stepped the fights (%d, %d steps) while the sync held the next commands" % [int(st[0].get("steps", 0)), int(st[2].get("steps", 0))])
+	t.assert_true(_same(st) and st.all(func(m): return m["sync"].desyncs == 0), "all in step, no desync")
+	for m in st:
+		m["t"].close()
 
 	t.group("Co-op lockstep: a desync is caught and mended")
 	var dt := _table(2, PORT + 10)

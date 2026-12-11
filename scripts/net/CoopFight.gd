@@ -9,16 +9,20 @@ extends RefCounted
 static func seed_for(run: RunData) -> int:
 	return absi(hash([run.seed_value, run.current_node_id, run.path.size(), "fight"])) % 1000000000
 
-static func build(run: RunData, home: int = 0) -> CombatManager:
+## `auto`: enemy turns resolve at once (no screen steps them). `lines`
+## gets the fight-start lines for the combat log.
+static func build(run: RunData, home: int = 0, auto: bool = true, lines: Array[String] = []) -> CombatManager:
 	run.prepare_player_for_fight()
 	var team := run.pilot_mechs()
 	var enemies := run.encounter_enemies()
 	var cm := CombatManager.new(team[0], enemies, seed_for(run))
+	cm.auto_resolve_enemy_turn = auto
 	for k in range(1, team.size()):
 		cm.add_pilot(team[k])
 	cm.reserve = run.fight_reserve
 	cm.start_combat()
-	run.apply_fight_start_effects(team[0], enemies)
+	lines.clear()
+	lines.append_array(run.apply_fight_start_effects(team[0], enemies))
 	cm.set_home(home)
 	return cm
 

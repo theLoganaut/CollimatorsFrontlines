@@ -263,6 +263,28 @@ func set_intents(actions: Array, overheat: bool = false, venting: bool = false) 
 		warn.setup(IntentIcon.INTENT_OVERHEAT, false)
 	_intent_row.queue_redraw()
 
+## Co-op: whom this enemy is after this round (a tag in that pilot's color
+## under its intents); `dim` when that isn't the mech on show.
+var _aim_tag: Label = null
+
+func set_aim(pilot_name: String, color: Color, dim: bool) -> void:
+	if _aim_tag == null:
+		_aim_tag = Label.new()
+		_aim_tag.add_theme_font_size_override("font_size", 12)
+		_aim_tag.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+		_aim_tag.add_theme_constant_override("outline_size", 4)
+		_aim_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_aim_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_aim_tag)
+	_aim_tag.text = "→ " + pilot_name
+	_aim_tag.add_theme_color_override("font_color", color)
+	_aim_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_aim_tag.size = Vector2(80, NAME_BAR_H)
+	_aim_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_aim_tag.position = _name_bar.position + Vector2(_name_bar.size.x + 6.0, 0) # right of the name plate
+	_aim_tag.visible = not mech.is_defeated()
+	_intent_row.modulate.a = 0.5 if dim else 1.0
+
 ## The aimed card's marks on the intents (CombatAttack.preview_plan, in
 ## set_intents' order; [] clears them).
 func preview_intents(marks: Array[String]) -> void:
