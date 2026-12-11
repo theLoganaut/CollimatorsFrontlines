@@ -40,6 +40,7 @@ func _initialize() -> void:
 	TestTurnVariety.run_all(t)
 	TestPartLocks.run_all(t)
 	TestCoop.run_all(t)
+	TestTransport.run_all(t)
 
 	t.summary()
 	quit(1 if t.failed > 0 else 0)
