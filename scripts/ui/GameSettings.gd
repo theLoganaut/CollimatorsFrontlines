@@ -55,6 +55,10 @@ var music_volume: float = 0.5
 var ambience_volume: float = 0.5
 var colorblind: bool = false
 var reduce_motion: bool = false
+## Debug (no menu option; Logan asks for it): the Hangar lets every part be
+## mounted, seen or not (Profile.part_unlocked). settings.cfg [debug]
+## unlock_all_parts=true, or FRONTLINES_UNLOCK_PARTS=1 for one session.
+var unlock_all_parts: bool = false
 ## Gamepad cursor speed (Gamepad): one of PAD_SPEEDS.
 var pad_cursor_speed: float = 1.0
 const PAD_SPEEDS := [0.6, 1.0, 1.5]
@@ -259,6 +263,7 @@ func _load() -> void:
 	pad_cursor_speed = float(cfg.get_value("game", "pad_cursor_speed", pad_cursor_speed))
 	if not PAD_SPEEDS.has(pad_cursor_speed):
 		pad_cursor_speed = 1.0
+	unlock_all_parts = bool(cfg.get_value("debug", "unlock_all_parts", false))
 	keys = {}
 	for a in KEY_ACTIONS:
 		if cfg.has_section_key("keys", a[0]):
@@ -281,6 +286,8 @@ func _save() -> void:
 	cfg.set_value("accessibility", "colorblind", colorblind)
 	cfg.set_value("accessibility", "reduce_motion", reduce_motion)
 	cfg.set_value("game", "pad_cursor_speed", pad_cursor_speed)
+	if unlock_all_parts:
+		cfg.set_value("debug", "unlock_all_parts", true)
 	for a in keys:
 		cfg.set_value("keys", a, keys[a])
 	cfg.save(PATH)

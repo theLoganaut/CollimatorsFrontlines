@@ -9,6 +9,7 @@ extends RefCounted
 ## roll, no repeats. Saved in `shop`, so a reload doesn't reroll it.
 static func stock_shop(run: RunData) -> void:
 	run.shop = {"parts": roll_stock(run), "upgrade_bought": false, "refined": false}
+	run.see_parts(run.shop["parts"].filter(func(id): return id != RunData.NO_STOCK)) # the stock on show counts as seen (Logan, 2026-12-07)
 
 static func roll_stock(run: RunData) -> Array:
 	var parts: Array = []

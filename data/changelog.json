@@ -16,6 +16,10 @@
             {
               "label": "Attack Sounds",
               "text": "- every attack animation now has its own firing sound and impact: heavy shots, bursts, missile launches, rocket swarms, mortar whistles, flame, acid, frost and steam sprays, blade swings, heavy smashes and four kinds of beam."
+            },
+            {
+              "label": "Hangar Unlocks",
+              "text": "- the Hangar's armory now unlocks parts as you find them. Each mech's starting parts are open from the start; any part you see in a run (a salvage crate you open, a deployment order's pick, an autonomous bay's stock, or one you gain) unlocks for your starting loadouts. Locked parts can still be inspected. Parts already in a saved loadout or on the workbench stay unlocked."
             }
           ]
         }

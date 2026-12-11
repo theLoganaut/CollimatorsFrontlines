@@ -121,6 +121,10 @@ func _ready() -> void:
 		if args.size() > 3 and "_tab" in station:
 			station._tab = args[3]
 			station._rebuild() if station.has_method("_rebuild") else station._fill()
+		elif args.size() > 3 and station.has_method("_show_detail_id"): # hub_hangar <out> <s> <part id>: inspect it, armory scrolled to the end (the locked parts)
+			station._show_detail_id(args[3])
+			await get_tree().process_frame
+			station._armory._scroll.scroll_vertical = 100000
 		if "--open-stats" in OS.get_cmdline_user_args(): # the Pilot Log: open the first run's Stats
 			await get_tree().process_frame
 			for b in station.find_children("*", "Button", true, false):
@@ -171,8 +175,12 @@ func _ready() -> void:
 			Tutorial._root.visible = false
 		if what == "continue" and SaveGame.has_save():
 			wr.popup.open_continue(SaveGame.summary())
-		if what == "whats_new": # the What's New?! board, read or not
+		if what == "whats_new": # the What's New?! board, read or not ([tab]: "next" swaps to What's Next?! / On Release)
 			WhatsNewDialog.open(get_tree())
+			if args.size() > 3 and args[3] == "next":
+				await get_tree().process_frame
+				WhatsNewDialog._open._showing_next = true
+				WhatsNewDialog._open._fill()
 		await get_tree().create_timer(wait).timeout
 		get_viewport().get_texture().get_image().save_png(out)
 		print("saved ", out)

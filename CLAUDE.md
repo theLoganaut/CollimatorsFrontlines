@@ -8,7 +8,7 @@ individual enemy components. A mech is destroyed once all of its hardpoints are,
 pop-up (optional seed) → Launch → `LocationMap` (Slay-the-Spire-style stops: fights, elites, events, repair bays,
 autonomous bays, boss) → the stop's screen (`CombatScene`, `RewardScreen`, `RefitScreen`, `RepairBayScreen`,
 `ShopScreen`, `EventScreen`) → back to the map; a run ends in `DebriefScreen` → War Room. The War Room's Hangar
-(`HangarScreen`) picks the mech and its Surplus starting loadout. Autoloads: `RunState` (the run, `scripts/run/RunData.gd`,
+(`HangarScreen`) picks the mech and its Surplus starting loadout from parts it has unlocked: starting parts and any seen in a run (`RunData.parts_seen` → `Profile.seen_parts`, `Profile.part_unlocked`); debug: `[debug] unlock_all_parts=true` in `user://settings.cfg` or `FRONTLINES_UNLOCK_PARTS=1` opens them all. Autoloads: `RunState` (the run, `scripts/run/RunData.gd`,
 saved by `SaveGame`), `Profile` (what persists between runs), `SceneRouter` (fades), `Sfx`, `Tutorial`, `Gamepad`. `scenes/Main.tscn` is a standalone
 fight with no run, used by dev tools.
 
