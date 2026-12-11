@@ -46,6 +46,9 @@ static func context(screen: String) -> Dictionary:
 		parts.append("fight, turn %d" % int(fight.get("turns", 0)))
 	else:
 		parts.append(screen.capitalize())
+	var coop := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("CoopSession")
+	if coop != null and coop.describe() != "":
+		parts.append(coop.describe()) # who's in the session, and how far the lockstep got
 	return {"where": "  ·  ".join(parts), "fight": fight}
 
 ## The chat message: who, which build, where they were, and their note.

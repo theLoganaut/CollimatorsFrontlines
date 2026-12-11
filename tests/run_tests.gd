@@ -42,6 +42,7 @@ func _initialize() -> void:
 	TestCoop.run_all(t)
 	TestTransport.run_all(t)
 	TestCoopRun.run_all(t)
+	TestCoopSync.run_all(t)
 
 	t.summary()
 	quit(1 if t.failed > 0 else 0)

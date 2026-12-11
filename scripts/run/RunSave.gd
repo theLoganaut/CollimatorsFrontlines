@@ -9,15 +9,24 @@ static func to_dict(run: RunData) -> Dictionary:
 		d["pilots"] = []
 		for k in range(1, run.pilot_count()):
 			d["pilots"].append(pilot_to_dict(run, k))
-		d["seat0"] = {"id": run.pilots[0].id, "name": run.pilots[0].name, "ready": run.pilots[0].ready}
+		d["seat0"] = {"id": run.pilots[0].id, "name": run.pilots[0].name, "key": run.pilots[0].key, "ready": run.pilots[0].ready}
 		d["team_rng_state"] = str(run.team_rng.state)
 		return d
 	return _to_dict(run)
 
-## One co-op pilot's own state.
-static func pilot_to_dict(run: RunData, k: int) -> Dictionary:
+## One co-op pilot's own state. `live`: for the network, with the mech's
+## heat stats as orders left them (a save applies the orders again on load).
+static func pilot_to_dict(run: RunData, k: int, live: bool = false) -> Dictionary:
 	var p := run.pilot(k)
-	return {"id": p.id, "name": p.name, "ready": p.ready,
+	var d := _pilot_dict(p)
+	if live:
+		d["max_heat"] = p.mech.max_heat
+		d["vent_at_max"] = p.mech.vent_at_max
+		d["turn_heat"] = p.mech.turn_heat
+	return d
+
+static func _pilot_dict(p: RunData.RunPilot) -> Dictionary:
+	return {"id": p.id, "name": p.name, "key": p.key, "ready": p.ready,
 		"mech_path": "res://data/mechs/%s.json" % p.mech.id, "mech": parts_to_list(p.mech.components),
 		"frame": p.mech.cells.map(func(c): return [c.x, c.y]),
 		"base_bounds": [p.base_bounds.position.x, p.base_bounds.position.y, p.base_bounds.size.x, p.base_bounds.size.y],
@@ -109,6 +118,7 @@ static func from_dict(d: Dictionary, p_location: Dictionary, p_mission: Dictiona
 		var s0: Dictionary = d.get("seat0", {})
 		run.pilots[0].id = int(s0.get("id", 0))
 		run.pilots[0].name = str(s0.get("name", ""))
+		run.pilots[0].key = str(s0.get("key", ""))
 		run.pilots[0].ready = bool(s0.get("ready", false))
 		for pd in d["pilots"]:
 			pilot_from_dict(run, pd)
@@ -116,14 +126,26 @@ static func from_dict(d: Dictionary, p_location: Dictionary, p_mission: Dictiona
 	return run
 
 static func pilot_from_dict(run: RunData, pd: Dictionary) -> void:
+	var k := run.add_pilot(DataLoader.load_mech_from_file(pd.get("mech_path", RunData.MECH_PATH)), int(pd.get("id", 0)), str(pd.get("name", "")))
+	fill_pilot(run.pilots[k], pd)
+	run.as_pilot(k, func(): run.apply_mech_mods())
+
+## A pilot's state from pilot_to_dict (a save, or the network) into `p`.
+## Mech effects of orders are already on a mech sent over the network.
+static func fill_pilot(p: RunData.RunPilot, pd: Dictionary) -> void:
 	var mech := DataLoader.load_mech_from_file(pd.get("mech_path", RunData.MECH_PATH))
 	mech.components = parts_from_list(pd.get("mech", []))
 	if pd.has("frame"):
 		mech.cells.clear()
 		for c in pd["frame"]:
 			mech.cells.append(Vector2i(int(c[0]), int(c[1])))
-	var k := run.add_pilot(mech, int(pd.get("id", 0)), str(pd.get("name", "")))
-	var p: RunData.RunPilot = run.pilots[k]
+	for key in ["max_heat", "vent_at_max", "turn_heat"]: # set by orders
+		if pd.has(key):
+			mech.set(key, pd[key])
+	p.mech = mech
+	p.id = int(pd.get("id", p.id))
+	p.name = str(pd.get("name", p.name))
+	p.key = str(pd.get("key", p.key))
 	var b: Array = pd.get("base_bounds", [])
 	if b.size() == 4:
 		p.base_bounds = Rect2i(int(b[0]), int(b[1]), int(b[2]), int(b[3]))
@@ -131,6 +153,7 @@ static func pilot_from_dict(run: RunData, pd: Dictionary) -> void:
 	p.cargo = CargoGrid.new(int(cg.get("rows", CargoGrid.START_SIZE)), int(cg.get("cols", CargoGrid.START_SIZE)))
 	for c in parts_from_list(cg.get("items", [])):
 		p.cargo.items.append(c)
+	p.bench = CargoGrid.new(RunData.BENCH_SIZE, RunData.BENCH_SIZE)
 	for c in parts_from_list(pd.get("bench", [])):
 		p.bench.items.append(c)
 	p.scraps = int(pd.get("scraps", 0))
@@ -145,7 +168,6 @@ static func pilot_from_dict(run: RunData, pd: Dictionary) -> void:
 	p.orders = pd.get("orders", {})
 	p.mods = pd.get("mods", {})
 	p.ready = bool(pd.get("ready", false))
-	run.as_pilot(k, func(): run.apply_mech_mods())
 
 ## The original chassis' bounds inside a saved frame (shifted by 0 or 1
 ## each way when squares were added above or left of it).

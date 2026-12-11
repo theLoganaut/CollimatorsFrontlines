@@ -164,8 +164,4 @@ static func add_frame_cell(run: RunData, cell: Vector2i) -> bool:
 
 static func leave_shop(run: RunData) -> void:
 	if run.phase == RunData.PHASE_SHOP:
-		run._pilot_leaves(func():
-			run.scrap_bench()
-			run.shop = {}
-			run.mods.erase("free_parts"), # Friendly Merchant: only the first bay
-			run._finish_node)
+		run._pilot_leaves(run.own_leave, run.team_leave)

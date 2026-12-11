@@ -60,7 +60,7 @@ static func summary(coop: bool = false) -> Dictionary:
 		"hp": hp, "max_hp": max_hp, "scraps": int(d.get("scraps", 0)), "seed": int(d.get("seed", 0)),
 		"mech": str(d.get("mech_path", "bastion")).get_file().get_basename(),
 		"pilots": 1 + (d.get("pilots", []) as Array).size(),
-		"pilot_ids": [int(d.get("seat0", {}).get("id", 0))] + (d.get("pilots", []) as Array).map(func(p): return int(p.get("id", 0)))}
+		"pilot_keys": [str(d.get("seat0", {}).get("key", ""))] + (d.get("pilots", []) as Array).map(func(p): return str(p.get("key", "")))}
 
 ## Why the saved run can't be continued after an update ([] = it can).
 static func problems(coop: bool = false) -> Array[String]:

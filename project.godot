@@ -34,6 +34,7 @@ Gamepad="*res://scripts/core/Gamepad.gd"
 SteamService="*res://scripts/core/SteamService.gd"
 FocusPause="*res://scripts/core/FocusPause.gd"
 Capture="*res://scripts/core/Capture.gd"
+CoopSession="*res://scripts/net/CoopSession.gd"
 
 [debug]
 

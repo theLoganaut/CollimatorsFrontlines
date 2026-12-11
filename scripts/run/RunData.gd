@@ -154,6 +154,9 @@ class RunPilot:
 	## Their CoopTransport id (a Steam id over Steam) and name; 0 / "" solo.
 	var id: int = 0
 	var name: String = ""
+	## Who they are across sessions (their Steam id; a name locally): the
+	## same pilots continue a saved co-op run.
+	var key: String = ""
 	var mech: MechData
 	var cargo := CargoGrid.new()
 	var bench := CargoGrid.new(BENCH_SIZE, BENCH_SIZE)
@@ -308,8 +311,8 @@ func _pilot_leaves(own: Callable, team: Callable) -> void:
 		_use(was)
 
 ## Marks a pilot ready after their state came in from the network (their own
-## part already in it); closes the stop if they were the last. `team`: as above.
-func pilot_left(seat: int, team: Callable) -> void:
+## part already in it); closes the stop if they were the last.
+func pilot_left(seat: int, team: Callable = team_leave) -> void:
 	pilots[seat].ready = true
 	if all_ready():
 		for p in pilots:
@@ -318,6 +321,15 @@ func pilot_left(seat: int, team: Callable) -> void:
 		_use(0)
 		team.call()
 		_use(was)
+
+## Puts a pilot's state from the network (RunSave.pilot_to_dict) in their
+## seat: what they did on their own screen at a stop (salvage, refit, a bay,
+## their deployment orders).
+func set_pilot_state(seat: int, d: Dictionary) -> void:
+	_store(pilots[_active])
+	RunSave.fill_pilot(pilots[seat], d)
+	if seat == _active:
+		_load(pilots[seat])
 
 ## After a won co-op fight, a downed pilot's mech comes back (Logan,
 ## 2026-12-11): every part at 10% of its HP at least, destroyed ones too.
@@ -777,6 +789,9 @@ func _roll_reward(kind: String, magnet: int) -> void:
 	phase = PHASE_REWARD
 
 func fight_lost(fight_stats: RunStats = null, per_pilot: Array = []) -> void:
+	if coop() and _active != 0: # the team's step: the same on every machine
+		_team(func(): fight_lost(fight_stats, per_pilot))
+		return
 	_log_fight(false, fight_stats)
 	if coop():
 		for k in range(pilots.size()):
@@ -803,8 +818,7 @@ func resolve_event(choice: int) -> String:
 
 func finish_event() -> void:
 	if phase == PHASE_EVENT:
-		event = {}
-		_finish_node()
+		_pilot_leaves(func(): pass, team_leave)
 
 func _log_fight(won: bool, fight_stats: RunStats) -> void:
 	var node := current_node()
@@ -815,6 +829,8 @@ func _log_fight(won: bool, fight_stats: RunStats) -> void:
 		"turns": fight_stats.get_stat("turns_taken") if fight_stats != null else 0,
 		"damage_taken": fight_stats.get_stat("damage_taken") if fight_stats != null else 0,
 		"hp_left": player_mech.current_hp(), "hp_max": player_mech.max_hp()}
+	if coop(): # every pilot's (seat 0's above: this runs as the team)
+		entry["pilots_hp"] = pilot_mechs().map(func(m): return [m.current_hp(), m.max_hp()])
 	if last_replay != "":
 		entry["replay"] = last_replay
 		last_replay = ""
@@ -910,7 +926,43 @@ func skip_reward_part() -> int:
 func finish_reward() -> void:
 	if phase != PHASE_REWARD:
 		return
-	_pilot_leaves(func(): reward = {}, _after_reward)
+	_pilot_leaves(own_leave, team_leave)
+
+## A pilot's own part of leaving the stop they're at (the active pilot):
+## what finish_reward / finish_repair / leave_shop / finish_refit do for
+## them before the team moves on. Co-op sends the pilot's state after it.
+func own_leave() -> void:
+	match phase:
+		PHASE_REWARD:
+			reward = {}
+		PHASE_REPAIR:
+			repair_pool = 0
+		PHASE_SHOP:
+			scrap_bench()
+			shop = {}
+			mods.erase("free_parts") # Friendly Merchant: only the first bay
+		PHASE_REFIT:
+			RunParts.close_opening_cargo(self)
+			scrap_bench()
+			stats.add("refits")
+
+## The team moves on from the stop, once every pilot has left it.
+func team_leave() -> void:
+	match phase:
+		PHASE_REWARD:
+			_after_reward()
+		PHASE_REPAIR, PHASE_SHOP:
+			_finish_node()
+		PHASE_REFIT:
+			phase = PHASE_MAP
+		PHASE_EVENT:
+			event = {}
+			_finish_node()
+
+## Whether every pilot sorts this stop out on their own screen (and the
+## team waits for all of them).
+func own_stop() -> bool:
+	return phase in [PHASE_REWARD, PHASE_REPAIR, PHASE_SHOP, PHASE_REFIT]
 
 func _after_reward() -> void:
 	if is_ambush(): # the bay's retaken: now it repairs
@@ -1048,7 +1100,7 @@ func repair_even() -> int:
 
 func finish_repair() -> void:
 	if phase == PHASE_REPAIR:
-		_pilot_leaves(func(): repair_pool = 0, _finish_node)
+		_pilot_leaves(own_leave, team_leave)
 
 # ---------- scraps and autonomous bays ----------
 

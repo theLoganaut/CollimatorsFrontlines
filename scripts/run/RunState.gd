@@ -24,18 +24,24 @@ func is_active() -> bool:
 ## `seed_value` < 0 picks a random seed; `mission_id` "" = this sector
 ## roll's mission for the location, with its variant.
 func start_run(location_id: String, seed_value: int = -1, mission_id: String = "", threat: int = 0) -> RunData:
+	run = make_run(location_id, GameData.player_mech(Profile.mech, Profile.loadouts.get(Profile.mech, [])), seed_value, mission_id, threat)
+	SaveGame.save(run)
+	CrashLog.crumb("new run: %s, %s, seed %d" % [run.location.get("name", ""), run.player_mech.id, seed_value])
+	return run
+
+## A new run on `mech` (not saved, not made the current run): the
+## location's mission (or `mission_id`'s) at the threat level picked, and
+## the deployment orders offered. Co-op adds its other pilots to it.
+func make_run(location_id: String, mech: MechData, seed_value: int = -1, mission_id: String = "", threat: int = 0) -> RunData:
 	if seed_value < 0:
 		seed_value = randi() % 1000000000
 	var mission := Profile.sector_mission(location_id) if mission_id == "" else GameData.mission(mission_id)
 	mission = Threat.with_level(mission, mini(threat, Profile.threat_unlocked(location_id)))
-	var mech := GameData.player_mech(Profile.mech, Profile.loadouts.get(Profile.mech, []))
-	run = RunData.new(GameData.sector(location_id), mech, seed_value, mission)
-	run.boss_intel = Profile.recon_intel
-	if not run.mission.get("training", false):
-		DeploymentOrders.offer(run) # taken on the location map, before the first stop
-	SaveGame.save(run)
-	CrashLog.crumb("new run: %s, %s, seed %d" % [run.location.get("name", ""), run.player_mech.id, seed_value])
-	return run
+	var r := RunData.new(GameData.sector(location_id), mech, seed_value, mission)
+	r.boss_intel = Profile.recon_intel
+	if not r.mission.get("training", false):
+		DeploymentOrders.offer(r) # taken on the location map, before the first stop
+	return r
 
 ## Today's Daily Operation (Daily): the day's location, mission, variant,
 ## seed and mech (its default loadout). Launching it uses today's attempt.

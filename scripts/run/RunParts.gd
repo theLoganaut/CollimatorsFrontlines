@@ -195,9 +195,5 @@ static func close_opening_cargo(run: RunData) -> void:
 static func finish_refit(run: RunData) -> bool:
 	if run.phase != RunData.PHASE_REFIT or not can_finish_refit(run):
 		return false
-	run._pilot_leaves(func():
-		close_opening_cargo(run)
-		scrap_bench(run)
-		run.stats.add("refits"),
-		func(): run.phase = RunData.PHASE_MAP)
+	run._pilot_leaves(run.own_leave, run.team_leave)
 	return true
