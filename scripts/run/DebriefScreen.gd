@@ -62,7 +62,7 @@ func _ready() -> void:
 ## A quick restart (Logan, 2026-10-13): not after training or the Daily
 ## Operation (one attempt a day).
 func _can_run_again(run: RunData) -> bool:
-	return run != null and not run.mission.get("training", false) and not Daily.is_daily(run) and not Tutorial.active
+	return run != null and not run.coop() and not run.mission.get("training", false) and not Daily.is_daily(run) and not Tutorial.active
 
 func _run_again(run: RunData) -> void:
 	if SceneRouter.is_busy():
@@ -73,7 +73,7 @@ func _run_again(run: RunData) -> void:
 func _build(run: RunData) -> void:
 	var cleared := run.result == RunData.Result.CLEARED
 	_content.add_child(UIKit.label("DEBRIEF", 13, Color("7f9d9a")))
-	_content.add_child(UIKit.label("Sector cleared" if cleared else "Pilot ejected", 34, Palette.OK if cleared else Palette.DANGER))
+	_content.add_child(UIKit.label("Sector cleared" if cleared else ("Team ejected" if run.coop() else "Pilot ejected"), 34, Palette.OK if cleared else Palette.DANGER))
 	var where := HBoxContainer.new()
 	where.add_theme_constant_override("separation", 12)
 	var lv := Threat.level(run.mission)
@@ -81,6 +81,8 @@ func _build(run: RunData) -> void:
 	where.add_child(FeedbackDialog.button())
 	where.add_child(UIKit.seed_row(run.seed_value, 14, Color("9fb9b6")))
 	_content.add_child(where)
+	if run.coop():
+		_content.add_child(_team_row(run))
 	if run.mission.get("training", false):
 		_content.add_child(UIKit.label("Training doesn't count toward your record.", 16, Palette.TEXT_MUTED))
 	else:
@@ -122,6 +124,27 @@ func _build(run: RunData) -> void:
 	if not run.mission.get("training", false):
 		_content.add_child(_chips_tile(Profile.last_report))
 	set_process(true)
+
+## Co-op: the team, each pilot in their color with their mech and how it
+## came home (the stats and Chips below are this pilot's own).
+func _team_row(run: RunData) -> Control:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
+	row.add_child(UIKit.label("THE TEAM", 12, Color("7f9d9a")))
+	for k in range(run.pilot_count()):
+		var m: MechData = run.pilot(k).mech
+		var col := Palette.pilot_color(k)
+		var chip := PanelContainer.new()
+		var st := GlassPanel.panel_style(col, 6.0)
+		st.bg_color = Color(col.darkened(0.75), 0.6)
+		st.content_margin_left = 10
+		st.content_margin_right = 10
+		chip.add_theme_stylebox_override("panel", st)
+		var hp := "down" if m.is_defeated() else "%d / %d HP" % [m.current_hp(), m.max_hp()]
+		chip.add_child(UIKit.label("%s%s  ·  %s  ·  %s" % [run.pilot_name(k), " (you)" if k == run.home else "", m.name, hp], 13, col))
+		row.add_child(chip)
+	return row
 
 ## The run's Chips, full width under the stats: the total counting up, then
 ## what it's made of (the mission, each directive, each achievement).

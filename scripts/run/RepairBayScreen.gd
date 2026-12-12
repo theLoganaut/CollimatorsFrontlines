@@ -191,5 +191,7 @@ func leave_warnings() -> Array[String]:
 func _on_leave() -> void:
 	if SceneRouter.is_busy() or not _confirm_leave():
 		return
+	if coop_ready():
+		return
 	run.finish_repair()
 	RunState.advance()

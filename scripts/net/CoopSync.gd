@@ -275,7 +275,7 @@ func _resync(id: int, reason: String) -> void:
 	transport.send(id, {"t": "sync", "base": _base, "since": _since, "keys": seat_keys, "why": reason})
 
 func _on_left(id: int) -> void:
-	if run == null or not is_host():
+	if run == null or not is_host() or run.is_over():
 		return
 	var seat := seat_ids.find(id)
 	if seat < 0 or gone.has(seat) or missing.has(seat):
@@ -385,6 +385,7 @@ func _apply(e: Dictionary) -> void:
 				votes.erase(kind)
 				var r: Dictionary = run.vote_node(box) if kind == "node" else run.vote_event(box)
 				r["kind"] = kind
+				r["picks"] = box # seat -> what they picked, for the screens' markers and roll
 				vote_settled.emit(r)
 		"ready":
 			if not run.pilots[seat].ready and (run.own_stop() or (run.phase == RunData.PHASE_EVENT and run.event.get("resolved", false))):
@@ -392,7 +393,10 @@ func _apply(e: Dictionary) -> void:
 					run.set_pilot_state(seat, cmd["state"])
 				run.pilot_left(seat)
 		"state":
+			var pending := run.orders_pending()
 			run.set_pilot_state(seat, cmd["state"])
+			if pending and not run.orders_pending():
+				run.team_orders_done() # the last pilot's orders are in
 		"release":
 			var k := int(cmd["seat"])
 			if not gone.has(k):

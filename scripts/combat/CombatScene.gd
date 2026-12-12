@@ -2599,4 +2599,6 @@ func _on_coop_resynced(_n: int) -> void:
 	RunState.advance()
 
 func _on_coop_ended(_why: String) -> void:
+	if _coop != null and _coop.run != null and _coop.run.is_over():
+		return # the end screen's Continue goes on to the debrief
 	SceneRouter.go(SceneRouter.WAR_ROOM)

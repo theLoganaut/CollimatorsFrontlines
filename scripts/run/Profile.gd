@@ -170,8 +170,16 @@ func save() -> void:
 
 ## Takes a run's seen parts (RunData.parts_seen); saves if any were new.
 ## Marks a mech Deployed with a co-op group (saved at once).
-func deploy(mech_id: String, host_id: int, host_name: String) -> void:
-	deployed[mech_id] = {"host": host_id, "host_name": host_name, "since": Time.get_date_string_from_system()}
+func deploy(mech_id: String, host_id: int, host_name: String, location: String = "") -> void:
+	deployed[mech_id] = {"host": host_id, "host_name": host_name, "location": location, "since": Time.get_date_string_from_system()}
+
+## "Deployed with Sam's co-op run at Shipyard" (Hangar, War Table), or "".
+func deployed_text(mech_id: String) -> String:
+	if not deployed.has(mech_id):
+		return ""
+	var d: Dictionary = deployed[mech_id]
+	var at := str(d.get("location", ""))
+	return "Deployed with %s's co-op run%s" % [d.get("host_name", "a group"), " at " + at if at != "" else ""]
 	save()
 
 ## The co-op run ended, or the host released the pilot: the mech is free.
@@ -325,6 +333,9 @@ func record_run(run: RunData) -> void:
 		"order": run.orders.get("chosen", ""), "variant": Conditions.variant(run.mission).get("name", ""),
 		"daily": Daily.is_daily(run), "fights": run.fight_log.duplicate(true),
 	})
+	if run.coop(): # co-op: who flew with this pilot (Pilot Log)
+		history[0]["team"] = range(run.pilot_count()).filter(func(k): return k != run.home).map(func(k): return {"name": run.pilot_name(k), "mech": run.pilot(k).mech.id})
+		history[0]["host"] = run.pilot_name(0)
 	if history.size() > HISTORY_MAX:
 		history.resize(HISTORY_MAX)
 	reroll_sector()

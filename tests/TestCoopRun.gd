@@ -121,6 +121,25 @@ static func run_all(t: TestContext) -> void:
 	rp.as_pilot(1, func(): rp.orders = {"chosen": ""})
 	t.assert_true(rp.orders_pending(), "one pilot's orders hold up the team")
 
+	t.group("Co-op runs: deployment orders are the team's")
+	var od := _run(2, 52)
+	od.as_pilot(1, func():
+		od.orders = {"offer": ["unmapped_route"], "chosen": "", "steps": []}
+		DeploymentOrders.choose(od, "unmapped_route"))
+	var map_before := od.map
+	t.assert_true(od.map == map_before and od.team_map_odds.is_empty(), "a pilot's route order leaves the team's map alone until everyone's in")
+	od.team_orders_done()
+	t.assert_true(od.map != map_before and not od.team_map_odds.is_empty(), "then the map is rebuilt with that pilot's odds")
+	var od_back := RunSave.from_dict(JSON.parse_string(JSON.stringify(RunSave.to_dict(od))), _location(), _mission())
+	t.assert_eq(od_back.map.nodes.map(func(n): return n["kind"]), od.map.nodes.map(func(n): return n["kind"]), "a save rebuilds the same team map")
+	var rf := _run(2, 53)
+	rf.as_pilot(1, func():
+		rf.orders = {"offer": ["requisition"], "chosen": "requisition", "steps": []})
+	t.assert_eq(rf.phase, RunData.PHASE_MAP, "a parts order doesn't send one machine to a refit on its own")
+	rf.team_orders_done()
+	t.assert_eq(rf.phase, RunData.PHASE_REFIT, "the team opens with a refit once everyone's orders are in")
+	t.assert_true(not rf.pilot_ready(0) and not rf.pilot_ready(1), "every pilot has the refit to finish")
+
 	t.group("Co-op runs: saves")
 	var sv := _run(3, 60)
 	sv.as_pilot(2, func(): sv.add_scraps(77))

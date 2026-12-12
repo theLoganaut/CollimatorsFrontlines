@@ -24,6 +24,9 @@ extends Node
 ## "whats_new" opens the War Room with the What's New?! board up.
 ## "warroom_left" / "warroom_right" [station id | arrow_left | arrow_right] turn the War Room to a side wall (hovering that);
 ## "warroom_pan" catches the pan to the right wall halfway.
+## coop_run <out folder> <map|event|reward|refit|repair|shop|debrief> [--split]: a 2-pilot run (this machine hosts
+## Ash; Vex's moves are put in for them) played through one stop, saving numbered frames: the stop, this pilot's
+## vote or Ready, the roll between split votes (--split: Vex picks another stop/choice), and the screen after.
 ## "coop_lobby" / "coop_guest" / "coop_start": the War Room's co-op lobby (hosting with two made-up guests, as a guest, before hosting).
 ## "threat" <out> [seconds] [level] opens the War Table with the Shipyard's pop-up at
 ## that threat level (the levels below it cleared; the profile isn't saved).
@@ -307,6 +310,10 @@ func _ready() -> void:
 		print("replay: %d/%d commands, turn %d (recorded %d), dealt %d (recorded %d), result %s (recorded %s)" % [
 			cm.command_log.size(), rec["commands"].size(), cm.turn_number, int(rec["turns"]),
 			cm.stats.get_stat("damage_dealt"), int(rec["stats"].get("damage_dealt", 0)), FightRecord.result_name(cm.result), rec["result"]])
+		get_tree().quit()
+		return
+	if what == "coop_run":
+		await _coop_run(out, args[2] if args.size() > 2 else "map")
 		get_tree().quit()
 		return
 	var mission := GameData.mission("assault").duplicate(true)
@@ -1065,3 +1072,115 @@ func _attack_fx_reel(out: String, styles: Array) -> void:
 			layer.stop_loops()
 			await get_tree().create_timer(0.3).timeout
 	print("attack fx frames in ", out)
+
+
+# ---------- coop_run ----------
+
+var _frame := 0
+
+func _snap(out: String, label: String) -> void:
+	await get_tree().process_frame
+	var path := "%s/%02d_%s.png" % [out, _frame, label]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("saved ", path)
+	_frame += 1
+
+## A 2-pilot co-op run at `stop`, hosted here (Ash), Vex's moves put in on
+## the host as if they'd sent them.
+func _coop_run(out: String, stop: String) -> void:
+	print("coop_run ", stop, " -> ", out)
+	DirAccess.make_dir_recursive_absolute(out)
+	SaveGame.disabled = true
+	Profile.saving_off = true
+	var split := "--split" in OS.get_cmdline_user_args()
+	var run := RunData.new(GameData.sector("shipyard"), GameData.player_mech("bastion"), 12345, GameData.mission("assault").duplicate(true))
+	run.pilots[0].name = "Ash"
+	run.add_pilot(GameData.player_mech("redline"), 0, "Vex")
+	match stop:
+		"event":
+			run.current_node_id = run.available_nodes()[0]
+			run.phase = RunData.PHASE_EVENT
+			run.event = {"id": "live_relay", "step": "", "resolved": false, "result": ""}
+		"reward":
+			run.choose_node(run.available_nodes()[0])
+			run.fight_won()
+		"refit":
+			run.phase = RunData.PHASE_REFIT
+			run.each_pilot(func(): run.cargo.add(run.new_part("autocannon")))
+		"repair":
+			run.choose_node(run.available_nodes()[0])
+			for c in run.pilot(0).mech.components:
+				c.current_hp = maxi(1, c.current_hp / 2)
+			run._open_repair()
+		"shop":
+			run.choose_node(run.available_nodes()[0])
+			run.phase = RunData.PHASE_SHOP
+			run.each_pilot(func():
+				run._stock_shop()
+				run.add_scraps(200))
+		"debrief":
+			run.pilot(1).mech.components[0].current_hp = 0
+			run.eject()
+	var t := LocalTransport.new(24991)
+	t.host(4)
+	var sync := CoopSync.new(t, "k0")
+	sync.ui = true
+	sync.report_dir = ""
+	sync.host_start(run, ["k0", "k1"])
+	CoopSession.transport = t
+	CoopSession.sync = sync
+	RunState.run = sync.run
+	run = sync.run
+	if stop == "debrief":
+		RunState.last_run = run
+		RunState.run = null
+		var d: Node = load(RunState.DEBRIEF).instantiate()
+		get_tree().root.add_child.call_deferred(d)
+		get_tree().set_deferred("current_scene", d)
+		await get_tree().create_timer(2.0).timeout
+		await _snap(out, "debrief")
+		return
+	var inst: Node = load(RunState.PHASE_SCENES[run.phase]).instantiate() # beside this node (a scene change would free it)
+	get_tree().root.add_child.call_deferred(inst)
+	get_tree().set_deferred("current_scene", inst)
+	await get_tree().create_timer(2.5).timeout
+	var vex := func(cmd: Dictionary): sync._sequence(1, cmd)
+	match stop:
+		"map":
+			var opts := run.available_nodes()
+			vex.call({"type": "vote", "kind": "node", "pick": opts[1 if split and opts.size() > 1 else 0]})
+			await get_tree().create_timer(0.4).timeout
+			await _snap(out, "vex_voted")
+			get_tree().current_scene._on_node_pressed(opts[0])
+			for i in range(8):
+				await get_tree().create_timer(0.3).timeout
+				await _snap(out, "roll")
+		"event":
+			var vis := RunEvents.visible_choices(run)
+			vex.call({"type": "vote", "kind": "event", "pick": vis[1 if split and vis.size() > 1 else 0]["index"]})
+			await get_tree().create_timer(0.4).timeout
+			await _snap(out, "vex_voted")
+			get_tree().current_scene._choose(vis[0]["index"])
+			for i in range(6):
+				await get_tree().create_timer(0.35).timeout
+				await _snap(out, "roll")
+			get_tree().current_scene._on_continue()
+			await get_tree().create_timer(0.5).timeout
+			await _snap(out, "ash_ready")
+			run.as_pilot(1, func(): pass)
+			vex.call({"type": "ready"})
+		_:
+			await _snap(out, "stop")
+			var scr = get_tree().current_scene
+			if scr.has_method("_on_leave"):
+				scr._leave_armed = true
+				scr._on_leave()
+			else:
+				scr._on_continue()
+			await get_tree().create_timer(0.6).timeout
+			await _snap(out, "ash_ready")
+			run.as_pilot(1, run.own_leave)
+			vex.call({"type": "ready", "state": RunSave.pilot_to_dict(run, 1, true)})
+	await get_tree().create_timer(3.0).timeout
+	await _snap(out, "after")
+	print("phase now: %s, node %d, path %s" % [RunState.run.phase if RunState.run != null else "-", RunState.run.current_node_id if RunState.run != null else -1, RunState.run.path if RunState.run != null else []])

@@ -262,7 +262,7 @@ func _on_started() -> void:
 	var r := sync.run
 	RunState.run = r
 	var mine: MechData = r.pilot(sync.my_seat).mech
-	Profile.deploy(mine.id, transport.host_id, sync.pilot_name(0))
+	Profile.deploy(mine.id, transport.host_id, sync.pilot_name(0), str(r.location.get("name", "")))
 	CrashLog.crumb("Co-op run: %s, %d pilots, seat %d" % [r.location.get("name", ""), r.pilot_count(), sync.my_seat])
 	print("co-op run started: %s, %d pilots, seat %d" % [r.location.get("name", ""), r.pilot_count(), sync.my_seat])
 	run_started.emit()
@@ -272,9 +272,18 @@ func _on_ended(why: String) -> void:
 	CrashLog.crumb("Co-op session ended: " + why)
 	if in_run() and sync.run.is_over():
 		Profile.release(sync.run.pilot(sync.my_seat).mech.id)
-	if in_run() and RunState.run == sync.run:
-		RunState.run = null # the host's save has it
+	elif in_run() and RunState.run == sync.run:
+		RunState.run = null # the host's save has it (a finished run goes on to its debrief)
 	_reset(why)
+
+## The run is over here (RunState.end_run, on the way to the debrief): this
+## pilot's mech is free again and they leave the session. Whoever gets there
+## first doesn't stop the others (a finished run doesn't wait for anyone).
+func finish_run(run: RunData) -> void:
+	Profile.release(run.player_mech.id)
+	if in_run() and sync.run == run:
+		CrashLog.crumb("Co-op run over: leaving the session")
+		leave()
 
 ## For crash reports and feedback: who's in the session and where it is.
 func describe() -> String:

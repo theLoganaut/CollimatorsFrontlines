@@ -292,5 +292,7 @@ func _on_leave() -> void:
 		return
 	if not _confirm_leave():
 		return
+	if coop_ready():
+		return
 	run.leave_shop()
 	RunState.advance()

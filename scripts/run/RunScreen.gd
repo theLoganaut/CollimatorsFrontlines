@@ -13,6 +13,8 @@ var settings_menu: SettingsMenu
 var top_row: HBoxContainer
 var _scraps_label: Label
 var _hp_label: Label
+## Co-op (CoopStop): the session's layer on this screen, or null solo.
+var coop: CoopStop
 
 func screen_phase() -> String:
 	return ""
@@ -25,6 +27,22 @@ func _build() -> void:
 
 func _layout(_screen: Vector2) -> void:
 	pass
+
+## What the co-op strip shows: "ready" (who's done here), or a vote's kind.
+func coop_mode() -> String:
+	return "ready"
+
+## Co-op: this pilot is done here. Sends their part to the team, locks the
+## screen and shows who's still working; the team moves on once everyone
+## is (CoopStop). Returns false solo (the screen leaves as it always has).
+func coop_ready() -> bool:
+	if coop == null:
+		return false
+	if not coop.is_ready():
+		coop.ready_up()
+		if not coop.moving():
+			coop.lock()
+	return true
 
 ## Controls the training coach can ring on this screen (by name).
 func _tutorial_targets() -> Dictionary:
@@ -61,6 +79,9 @@ func _ready() -> void:
 	add_child(settings_menu)
 	settings_menu.set_restart_action("Eject (ends the mission)", "Click again to eject")
 	settings_menu.restart_requested.connect(_eject)
+	coop = CoopStop.attach(self, coop_mode())
+	if coop != null:
+		settings_menu.set_restart_action("Leave the co-op run", "Click again to leave (the host can go on without you)")
 	sb.pressed.connect(settings_menu.open)
 	refresh_header()
 	get_viewport().size_changed.connect(_on_resize)
@@ -86,6 +107,9 @@ func refresh_header() -> void:
 	_hp_label.add_theme_color_override("font_color", Palette.WARNING if m.current_hp() < m.max_hp() else Palette.TEXT)
 
 func _eject() -> void:
+	if coop != null:
+		CoopStop.leave_session()
+		return
 	run.eject()
 	RunState.advance()
 

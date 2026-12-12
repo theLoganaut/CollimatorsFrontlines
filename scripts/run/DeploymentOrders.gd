@@ -233,7 +233,7 @@ static func choose(run: RunData, id: String) -> String:
 		"transmute":
 			steps.append({"type": STEP_TRANSMUTE})
 	run.apply_mech_mods()
-	if run.mods.has("map_odds"):
+	if run.mods.has("map_odds") and not run.coop(): # co-op: the team's map, once everyone's orders are in (RunData.team_orders_done)
 		run.build_map()
 	_maybe_open_refit(run)
 	return "  ·  ".join(notes.filter(func(s): return s != ""))
@@ -246,9 +246,14 @@ static func _open_cargo(run: RunData) -> void:
 	run.cargo.cols = maxi(run.cargo.cols, OPENING_CARGO)
 
 ## Once a parts order has nothing left for the pilot, the run opens with a refit.
+## Co-op: the team's refit, once everyone's orders are in (RunData.team_orders_done).
 static func _maybe_open_refit(run: RunData) -> void:
-	if PART_ORDERS.has(run.orders.get("chosen", "")) and (run.orders.get("steps", []) as Array).is_empty():
+	if not run.coop() and opens_refit(run.orders):
 		run.phase = RunData.PHASE_REFIT
+
+## Whether these orders end in an opening refit (a parts order, nothing left to do).
+static func opens_refit(orders: Dictionary) -> bool:
+	return PART_ORDERS.has(orders.get("chosen", "")) and (orders.get("steps", []) as Array).is_empty()
 
 static func _pick_step(rarity: String) -> Dictionary:
 	return {"type": STEP_PICK, "rarity": rarity, "category": "", "options": []}

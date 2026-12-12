@@ -42,6 +42,11 @@ var _bench_grid: PackingGrid
 var _bench_note: Label
 var _message: RichTextLabel # the footer hint ({key:...} tokens show the pad's glyphs)
 var _leave: Button
+var _footer: Control
+
+## Co-op: the Ready strip sits above the footer (its leave button).
+func coop_strip_above() -> Control:
+	return _footer
 var _undo: Button
 ## Moves that can be undone, newest last: {part, from, steps, offset, to}.
 var _undo_stack: Array = []
@@ -236,6 +241,7 @@ func _build() -> void:
 		_right = _panel(RIGHT)
 		_build_right_panel()
 	var footer := _panel(FOOTER)
+	_footer = footer
 	_message = UIKit.prompt_label("", 12, Color("b9d8d4"))
 	_message.fit_content = false
 	_message.position = Vector2(14, 10)

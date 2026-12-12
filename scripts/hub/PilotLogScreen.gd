@@ -265,6 +265,8 @@ static func _all_stats(s: Dictionary) -> String:
 ## The second line of a run: its order, variant, elites and bosses, fights.
 static func _run_detail(h: Dictionary) -> String:
 	var parts: Array[String] = []
+	if h.has("team"): # co-op: who flew with this pilot
+		parts.append("Co-op with " + ", ".join((h["team"] as Array).map(func(p): return "%s (%s)" % [p.get("name", "?"), str(p.get("mech", "")).capitalize()])))
 	if h.get("daily", false):
 		parts.append("Daily Operation")
 	if str(h.get("variant", "")) != "":

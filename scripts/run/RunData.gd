@@ -138,6 +138,9 @@ var mods: Dictionary = {}
 ## that had them (node ids; their fight leads into the repair once won).
 var ambush_chance: float = -1.0
 var ambushes: Array = []
+## Co-op: the stop odds the team's map was rebuilt with (the first pilot
+## whose order changes them, Unmapped Route); {} = none, and always solo.
+var team_map_odds: Dictionary = {}
 
 # ---------- pilots (co-op, Phase 21.4) ----------
 ## A run has 1 to 4 pilots (Frontlines Co-op). The map, the stop, events,
@@ -356,7 +359,7 @@ func build_map() -> void:
 		"encounter_pools": location.has("encounters"),
 		"boss": mission.get("boss", false),
 		# not when a deployment order took repair bays off the map (Salvage Rights)
-		"repair_before_boss": mission.get("repair_before_boss", false) and float(mods.get("map_odds", {}).get("repair_chance", 1.0)) > 0.0,
+		"repair_before_boss": mission.get("repair_before_boss", false) and float(_route_odds().get("repair_chance", 1.0)) > 0.0,
 		"regulars": location.get("regulars", [location.get("enemy", "scrap_warden")]),
 		"elites": location.get("elites", []),
 		"local": location.get("local", []),
@@ -372,7 +375,7 @@ func build_map() -> void:
 ## The stop odds this map uses: a deployment order's, and a mission
 ## variant's elite multiplier (Supply Line) on top.
 func _map_odds() -> Dictionary:
-	var odds: Dictionary = mods.get("map_odds", {}).duplicate()
+	var odds: Dictionary = _route_odds().duplicate()
 	var mult := Conditions.elite_chance_mult(mission)
 	if mult != 1.0:
 		odds["elite_chance"] = float(odds.get("elite_chance", Balance.get_num("map", "elite_chance", 0.1))) * mult
@@ -389,6 +392,35 @@ func mod(key: String, fallback = 0):
 func _use_mod(key: String) -> void:
 	if int(mods.get(key, 0)) > 0:
 		mods[key] = int(mods[key]) - 1
+
+## A deployment order's stop odds: the pilot's own solo, the team's in co-op.
+func _route_odds() -> Dictionary:
+	if coop() or not team_map_odds.is_empty():
+		return team_map_odds
+	return mods.get("map_odds", {})
+
+## Co-op: once the last pilot's deployment orders are in, what they do to
+## the team (on every machine, from the same states): the map rebuilt with
+## the first pilot's route odds (Unmapped Route), and a refit to open with
+## if anyone's order handed out parts (everyone gets one; the rest just
+## press Done).
+func team_orders_done() -> void:
+	if not coop() or phase != PHASE_MAP or not path.is_empty() or current_node_id >= 0:
+		return
+	for k in range(pilots.size()):
+		var m: Dictionary = pilot(k).mods
+		if m.has("map_odds"):
+			team_map_odds = m["map_odds"].duplicate()
+			build_map()
+			break
+	if range(pilots.size()).any(func(k): return DeploymentOrders.opens_refit(pilot(k).orders)):
+		phase = PHASE_REFIT
+		for p in pilots:
+			p.ready = false
+
+## The active pilot's own deployment orders still need them.
+func own_orders_pending() -> bool:
+	return _orders_pending(orders)
 
 ## Whether the deployment orders still need the pilot (an order to take, or
 ## a part to pick, squares to place...). The map waits until they're done.

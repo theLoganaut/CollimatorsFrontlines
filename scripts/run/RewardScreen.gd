@@ -631,7 +631,7 @@ func _tutorial_targets() -> Dictionary:
 
 func _on_continue() -> void:
 	Tutorial.event("reward_done")
-	if SceneRouter.is_busy():
+	if SceneRouter.is_busy() or coop_ready():
 		return
 	run.finish_reward()
 	RunState.advance()

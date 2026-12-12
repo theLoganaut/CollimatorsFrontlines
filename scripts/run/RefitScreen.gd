@@ -163,6 +163,10 @@ func _on_leave() -> void:
 		return
 	Tutorial.note("refit_unchanged", _fit_signature() == _fit_at_start) # training's next line
 	Tutorial.event("refit_done")
+	if coop != null:
+		if run.can_finish_refit():
+			coop_ready()
+		return
 	if not run.finish_refit():
 		return
 	RunState.advance()

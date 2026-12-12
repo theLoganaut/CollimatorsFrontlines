@@ -195,7 +195,8 @@ func _show_mech(id: String) -> void:
 		var tab: Button = _tabs.get_child(i)
 		var mid: String = GameData.PLAYER_MECHS[i]
 		GlassPanel.style_button(tab, mid == id)
-		tab.text = mid.capitalize() + ("  ✓" if mid == Profile.mech else "")
+		tab.text = mid.capitalize() + ("  ✓" if mid == Profile.mech else "") + ("  ·  Deployed" if Profile.is_deployed(mid) else "")
+		tab.tooltip_text = Profile.deployed_text(mid)
 	_refresh()
 	_layout()
 
@@ -242,8 +243,14 @@ func _refresh() -> void:
 	_info.text = "%d HP  ·  %d / %d cells  ·  %d hardpoints\nmax heat %d  ·  heat check %s" % [
 		_mech.max_hp(), used, _mech.cells.size(), hardpoints, _mech.heat_capacity(),
 		"live" if _mech.heat_check_timing == MechData.HEAT_CHECK_LIVE else "at end of turn"]
-	_select_btn.disabled = hardpoints == 0 or Profile.mech == _mech_id
+	_select_btn.disabled = hardpoints == 0 or Profile.mech == _mech_id or Profile.is_deployed(_mech_id)
 	_select_btn.text = "Launching in this mech" if Profile.mech == _mech_id else "Launch in this mech"
+	if Profile.is_deployed(_mech_id): # out with a co-op group until that run ends
+		_select_btn.text = "Deployed"
+		_select_btn.tooltip_text = Profile.deployed_text(_mech_id) + ". It can't launch until that run ends."
+		_info.text = _info.text.get_slice("\n", 0) + "\n" + Profile.deployed_text(_mech_id) + ": can't launch until it ends"
+	else:
+		_select_btn.tooltip_text = ""
 
 static func _entries(parts: Array[ComponentData]) -> Array:
 	var list := []

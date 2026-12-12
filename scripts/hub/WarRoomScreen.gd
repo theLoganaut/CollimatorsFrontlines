@@ -904,6 +904,10 @@ func _on_location_chosen(location: Dictionary) -> void:
 	if CoopSession.active():
 		CoopSession.set_plan({"location": location.get("name", ""), "mission": mission.get("name", "")})
 		_coop_popup()
+	elif Profile.is_deployed(Profile.mech) and not popup._continue_mode: # out with a co-op group (Hangar: pick another)
+		popup._primary.text = "%s is Deployed (co-op)" % Profile.mech.capitalize()
+		popup._primary.disabled = true
+		popup._primary.tooltip_text = "Your %s is on %s's unfinished co-op run. Pick another mech in the Hangar." % [Profile.mech.capitalize(), Profile.deployed[Profile.mech].get("host_name", "a group")]
 	Tutorial.event("location_opened")
 	Tutorial.reached("popup", {"launch": popup._primary, "keep_clear": [popup._panel]})
 
@@ -925,6 +929,8 @@ func _on_launch(location: Dictionary) -> void:
 	if CoopSession.active(): # the group's run: CoopSession starts it on every machine
 		if CoopSession.is_host() and CoopSession.launch_blocker() == "":
 			CoopSession.launch(location.get("id", ""), popup.seed_value(), "", popup.threat_value())
+		return
+	if Profile.is_deployed(Profile.mech) and not Tutorial.active:
 		return
 	RunState.start_run(location.get("id", ""), popup.seed_value(), Tutorial.TRAINING_MISSION if Tutorial.active else "", popup.threat_value())
 	Tutorial.event("launched")

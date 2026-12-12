@@ -11,6 +11,7 @@ static func to_dict(run: RunData) -> Dictionary:
 			d["pilots"].append(pilot_to_dict(run, k))
 		d["seat0"] = {"id": run.pilots[0].id, "name": run.pilots[0].name, "key": run.pilots[0].key, "ready": run.pilots[0].ready}
 		d["team_rng_state"] = str(run.team_rng.state)
+		d["team_map_odds"] = run.team_map_odds
 		return d
 	return _to_dict(run)
 
@@ -72,7 +73,9 @@ static func from_dict(d: Dictionary, p_location: Dictionary, p_mission: Dictiona
 		run.base_bounds = find_base_bounds(original, mech.cells)
 	run.orders = d.get("orders", {})
 	run.mods = d.get("mods", {})
-	if run.mods.has("map_odds"):
+	run.team_map_odds = d.get("team_map_odds", {})
+	# co-op: the team's odds (a pilot's own only shape the map solo)
+	if not run.team_map_odds.is_empty() or (run.mods.has("map_odds") and not d.has("pilots")):
 		run.build_map()
 	run.event = d.get("event", {})
 	run.next_fight = d.get("next_fight", [])

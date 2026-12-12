@@ -147,7 +147,7 @@ func _refresh() -> void:
 	_message.text = ""
 	if run.orders.get("chosen", "") == "":
 		_build_offers()
-	elif not run.orders_pending():
+	elif not run.own_orders_pending():
 		_build_done()
 	else:
 		var step := DeploymentOrders.current_step(run)

@@ -62,6 +62,13 @@ var _shown: float = 0.0 # markers fade in once the ground has risen
 var _orders: OrdersPanel
 var _built_map: RunMap # the map the stops were drawn from (an order can rebuild run.map)
 var _pop: Dictionary = {} # stop id -> extra badge scale while it pops in
+## Co-op (Phase 21.8): the session's layer (Ready strip, waiting, moving on
+## together), each pilot's vote (seat -> stop id), the settled vote being
+## shown (GroupVote result), and the stop the roll's light is on.
+var _coop: CoopStop
+var _votes: Dictionary = {}
+var _roll: Dictionary = {}
+var _roll_at: int = -1
 
 ## Opens the map over the current screen, pausing it until it's closed.
 static func peek(host: Node) -> void:
@@ -131,7 +138,15 @@ func _ready() -> void:
 		add_child(settings_menu)
 		settings_menu.set_restart_action("Eject (ends the mission)", "Click again to eject")
 		_settings_button.pressed.connect(settings_menu.open)
-	if run.orders_pending() and not peeking:
+	if not peeking:
+		_coop = CoopStop.attach(self, "node")
+		if _coop != null:
+			_coop.on_move = _on_team_moved
+			_coop.sync.vote_settled.connect(_on_vote_settled)
+			_coop.sync.applied.connect(_on_coop_applied)
+			_votes = _coop.sync.votes.get("node", {}).duplicate()
+			settings_menu.set_restart_action("Leave the co-op run", "Click again to leave (the host can go on without you)")
+	if run.own_orders_pending() and not peeking:
 		_orders = OrdersPanel.new()
 		_orders.z_index = 300
 		add_child(_orders)
@@ -428,8 +443,12 @@ func _input(event: InputEvent) -> void:
 func _on_orders_done() -> void:
 	if _orders == null or SceneRouter.is_busy():
 		return
+	if _coop != null: # to the team; once everyone's are in, the map or a refit may change for all (CoopStop moves on)
+		_coop.sync.send_state()
+		if _coop.moving():
+			return
 	# Sends you to a refit first, or rebuilt the map (Unmapped Route): reload.
-	if run.phase != RunData.PHASE_MAP or run.map != _built_map:
+	elif run.phase != RunData.PHASE_MAP or run.map != _built_map:
 		RunState.advance()
 		return
 	SaveGame.save(run)
@@ -451,8 +470,11 @@ func _on_orders_done() -> void:
 func _on_node_pressed(id: int) -> void:
 	if peeking:
 		return
-	if run.orders_pending() and _orders != null:
+	if run.own_orders_pending() and _orders != null:
 		_orders.show_panel()
+		return
+	if _coop != null:
+		_vote(id)
 		return
 	if SceneRouter.is_busy() or not run.choose_node(id):
 		return
@@ -460,8 +482,80 @@ func _on_node_pressed(id: int) -> void:
 	RunState.advance() # a fight, a repair bay or an autonomous bay
 
 func _eject() -> void:
+	if _coop != null:
+		CoopStop.leave_session()
+		return
 	run.eject()
 	RunState.advance()
+
+# ---------- co-op: votes and the roll ----------
+
+## This pilot's vote for the next stop (final once sent).
+func _vote(id: int) -> void:
+	if SceneRouter.is_busy() or not _roll.is_empty() or _coop.sync.voted("node") or not run.available_nodes().has(id):
+		return
+	if run.orders_pending():
+		_info_title.text = "Orders first"
+		_info_body.text = "Waiting for " + ", ".join(range(run.pilot_count()).filter(func(k): return run.pilot_orders_pending(k)).map(func(k): return run.pilot_name(k))) + " to finish their deployment orders."
+		return
+	Audio.play("prime")
+	_coop.sync.vote("node", id)
+
+func _on_coop_applied(_n: int, _seat: int, _cmd: Dictionary) -> void:
+	if _roll.is_empty() and _coop != null:
+		_votes = _coop.sync.votes.get("node", {}).duplicate()
+
+func _on_vote_settled(r: Dictionary) -> void:
+	if str(r.get("kind", "")) == "node" and r.get("choice") != null:
+		_roll = r
+		_votes = r.get("picks", {}).duplicate()
+
+## The team has moved: show where the vote landed (the roll between split
+## votes, bouncing like the deployment orders' gamble), then go on.
+func _on_team_moved() -> void:
+	if _roll.is_empty():
+		_coop.go_on()
+		return
+	var options: Array = _roll["options"]
+	var choice := int(_roll["choice"])
+	if _roll.get("rolled", false) and not GameSettings.reduce_motion:
+		var n := options.size()
+		var steps := n * 3 + options.find(choice) + 1
+		var wait := 0.06
+		for i in range(steps):
+			_roll_at = int(options[i % n])
+			Audio.play("holo", 0.05, -6.0)
+			await get_tree().create_timer(wait).timeout
+			wait *= 1.13
+	_roll_at = choice
+	Audio.play("reel_land", 0.03)
+	await get_tree().create_timer(1.0 if _roll.get("rolled", false) else 0.5).timeout
+	_coop.go_on()
+
+## Each pilot's vote as a dot in their color over the stop, and the roll's light.
+func _draw_votes() -> void:
+	var by_node := {}
+	for k in _votes:
+		var id := int(_votes[k])
+		if not by_node.has(id):
+			by_node[id] = []
+		by_node[id].append(int(k))
+	for id in by_node:
+		if not _nodes.has(id):
+			continue
+		var seats: Array = by_node[id]
+		seats.sort()
+		var c: Vector2 = _nodes[id].center()
+		var ui: MapNodeUI = _nodes[id]
+		for i in range(seats.size()):
+			var p := c + Vector2((i - (seats.size() - 1) / 2.0) * 13.0, -(MapNodeUI.RADIUS + 13.0) * ui.scale.y)
+			_map_layer.draw_circle(p, 6.0, Color(0, 0, 0, 0.6))
+			_map_layer.draw_circle(p, 4.5, Palette.pilot_color(seats[i]))
+	if _roll_at >= 0 and _nodes.has(_roll_at):
+		var ui: MapNodeUI = _nodes[_roll_at]
+		var r := (MapNodeUI.RADIUS + 7.0) * ui.scale.x
+		_map_layer.draw_arc(ui.center(), r, 0.0, TAU, 40, Color(Palette.WARNING, 0.35), 7.0, true)
+		_map_layer.draw_arc(ui.center(), r, 0.0, TAU, 40, Palette.WARNING, 2.5, true)
 
 # ---------- the routes and pins over the ground ----------
 
@@ -514,6 +608,8 @@ func _draw_map() -> void:
 		ci.draw_line(g, ui.center(), Color(c, 0.25), 4.0)
 		ci.draw_line(g, ui.center(), Color(c, 0.8), 1.2)
 	_draw_refit_tags()
+	if _coop != null:
+		_draw_votes()
 
 ## "REFIT AFTER" chips left of the rows after which a refit is offered.
 func _draw_refit_tags() -> void:
