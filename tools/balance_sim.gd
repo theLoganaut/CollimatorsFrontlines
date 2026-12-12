@@ -173,7 +173,10 @@ func _run() -> void:
 					choices.seed = run_seed * 97 + 5
 					_t("== %s %s seed %d" % [mid, mode, run_seed])
 					var order := _take_order(run, choices)
-					run.team_orders_done() # co-op: the order's map and refit are the team's
+					if run.coop() and run.orders.get("opening_refit", false): # co-op: the bots do the opening refit together
+						run.orders.erase("opening_refit")
+						run.phase = RunData.PHASE_REFIT
+					run.pilot_orders_in(0)
 					_run_parts = {}
 					var events_picked: Array[String] = []
 					var guard := 0

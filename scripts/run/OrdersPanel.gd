@@ -147,7 +147,7 @@ func _refresh() -> void:
 	_message.text = ""
 	if run.orders.get("chosen", "") == "":
 		_build_offers()
-	elif not run.own_orders_pending():
+	elif DeploymentOrders.current_step(run).is_empty():
 		_build_done()
 	else:
 		var step := DeploymentOrders.current_step(run)
@@ -464,7 +464,7 @@ func _build_done() -> void:
 		after.append(l)
 	var row := HBoxContainer.new()
 	row.add_child(UIKit.spacer())
-	var go := GlassPanel.button("To the refit" if run.phase == RunData.PHASE_REFIT else "To the map", 14, true, Palette.HARDPOINT)
+	var go := GlassPanel.button("To the refit" if run.stop_phase() == RunData.PHASE_REFIT else "To the map", 14, true, Palette.HARDPOINT)
 	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	go.custom_minimum_size = Vector2(180, 40)
 	go.pressed.connect(func(): done.emit())

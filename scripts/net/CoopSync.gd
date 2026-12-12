@@ -393,10 +393,9 @@ func _apply(e: Dictionary) -> void:
 					run.set_pilot_state(seat, cmd["state"])
 				run.pilot_left(seat)
 		"state":
-			var pending := run.orders_pending()
 			run.set_pilot_state(seat, cmd["state"])
-			if pending and not run.orders_pending():
-				run.team_orders_done() # the last pilot's orders are in
+			if run.pilot_orders_in(seat): # a route order rebuilt the team's map: votes on the old one are void
+				votes.erase("node")
 		"release":
 			var k := int(cmd["seat"])
 			if not gone.has(k):

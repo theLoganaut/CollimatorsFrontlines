@@ -443,8 +443,11 @@ func _input(event: InputEvent) -> void:
 func _on_orders_done() -> void:
 	if _orders == null or SceneRouter.is_busy():
 		return
-	if _coop != null: # to the team; once everyone's are in, the map or a refit may change for all (CoopStop moves on)
-		_coop.sync.send_state()
+	if _coop != null:
+		if run.stop_phase() == RunData.PHASE_REFIT: # this pilot's own opening refit; the team waits on the map
+			_coop.go_on()
+			return
+		_coop.sync.send_state() # to the team; a route order rebuilds everyone's map (CoopStop moves on)
 		if _coop.moving():
 			return
 	# Sends you to a refit first, or rebuilt the map (Unmapped Route): reload.
@@ -494,9 +497,7 @@ func _eject() -> void:
 func _vote(id: int) -> void:
 	if SceneRouter.is_busy() or not _roll.is_empty() or _coop.sync.voted("node") or not run.available_nodes().has(id):
 		return
-	if run.orders_pending():
-		_info_title.text = "Orders first"
-		_info_body.text = "Waiting for " + ", ".join(range(run.pilot_count()).filter(func(k): return run.pilot_orders_pending(k)).map(func(k): return run.pilot_name(k))) + " to finish their deployment orders."
+	if run.own_orders_pending(): # your own orders first (the others can vote while you're at them)
 		return
 	Audio.play("prime")
 	_coop.sync.vote("node", id)

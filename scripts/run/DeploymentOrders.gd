@@ -233,7 +233,7 @@ static func choose(run: RunData, id: String) -> String:
 		"transmute":
 			steps.append({"type": STEP_TRANSMUTE})
 	run.apply_mech_mods()
-	if run.mods.has("map_odds") and not run.coop(): # co-op: the team's map, once everyone's orders are in (RunData.team_orders_done)
+	if run.mods.has("map_odds") and not run.coop(): # co-op: the team's map, once this pilot's orders reach the team (RunData.pilot_orders_in)
 		run.build_map()
 	_maybe_open_refit(run)
 	return "  ·  ".join(notes.filter(func(s): return s != ""))
@@ -246,9 +246,13 @@ static func _open_cargo(run: RunData) -> void:
 	run.cargo.cols = maxi(run.cargo.cols, OPENING_CARGO)
 
 ## Once a parts order has nothing left for the pilot, the run opens with a refit.
-## Co-op: the team's refit, once everyone's orders are in (RunData.team_orders_done).
+## Co-op: the pilot's own refit (RunData.stop_phase); the team waits on the map.
 static func _maybe_open_refit(run: RunData) -> void:
-	if not run.coop() and opens_refit(run.orders):
+	if not opens_refit(run.orders):
+		return
+	if run.coop():
+		run.orders["opening_refit"] = true
+	else:
 		run.phase = RunData.PHASE_REFIT
 
 ## Whether these orders end in an opening refit (a parts order, nothing left to do).

@@ -76,7 +76,7 @@ func advance() -> void:
 		SceneRouter.go(DEBRIEF, "SECTOR CLEARED" if cleared else "PILOT EJECTED", Palette.OK if cleared else Palette.DANGER)
 		return
 	SaveGame.save(run)
-	SceneRouter.go(PHASE_SCENES.get(run.phase, SceneRouter.LOCATION_MAP))
+	SceneRouter.go(PHASE_SCENES.get(run.stop_phase(), SceneRouter.LOCATION_MAP))
 
 func end_run() -> void:
 	if run != null:

@@ -135,8 +135,8 @@ func refresh() -> void:
 		elif mode == "ready":
 			done = is_ready(k)
 			state = "Ready" if done else ("orders" if sync.run.pilot_orders_pending(k) else "working")
-		elif mode == "node" and sync.run.pilot_orders_pending(k):
-			state = "orders"
+		elif mode == "node" and sync.run.pilot_orders_pending(k) and not voted(k):
+			state = "refit" if sync.run.pilot(k).orders.get("opening_refit", false) else "orders"
 		else:
 			done = voted(k)
 			state = "voted" if done else "choosing"

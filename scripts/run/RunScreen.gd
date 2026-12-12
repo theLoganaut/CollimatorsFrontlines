@@ -51,7 +51,7 @@ func _tutorial_targets() -> Dictionary:
 func _ready() -> void:
 	UIState.reset()
 	get_tree().paused = false
-	if not RunState.is_active() or RunState.run.phase != screen_phase():
+	if not RunState.is_active() or RunState.run.stop_phase() != screen_phase():
 		RunState.advance.call_deferred()
 		return
 	run = RunState.run

@@ -46,7 +46,7 @@ static func fits_class(run: RunData, comp: ComponentData) -> bool:
 
 ## Refit: moves a part (from Cargo, or elsewhere on the mech) onto the chassis.
 static func install(run: RunData, comp: ComponentData, steps: int, offset: Vector2i) -> bool:
-	if run.phase != RunData.PHASE_REFIT or not can_install(run, comp, steps, offset):
+	if run.stop_phase() != RunData.PHASE_REFIT or not can_install(run, comp, steps, offset):
 		return false
 	run.cargo.remove(comp)
 	comp.place(steps, offset)
@@ -56,7 +56,7 @@ static func install(run: RunData, comp: ComponentData, steps: int, offset: Vecto
 
 ## Refit: moves a part (from the mech, or elsewhere in Cargo) into Cargo.
 static func stow(run: RunData, comp: ComponentData, steps: int, offset: Vector2i) -> bool:
-	if run.phase != RunData.PHASE_REFIT or not run.cargo.can_place(comp, steps, offset):
+	if run.stop_phase() != RunData.PHASE_REFIT or not run.cargo.can_place(comp, steps, offset):
 		return false
 	run.player_mech.components.erase(comp)
 	return run.cargo.place(comp, steps, offset)
@@ -68,8 +68,8 @@ static func can_rearrange(run: RunData, to: String) -> bool:
 	if to == RunData.MECH:
 		if run.phase == RunData.PHASE_SHOP:
 			return bool(Balance.section("economy").get("shop_refit", false))
-		return run.phase == RunData.PHASE_REFIT
-	return run.phase == RunData.PHASE_REFIT or run.phase == RunData.PHASE_SHOP
+		return run.stop_phase() == RunData.PHASE_REFIT
+	return run.stop_phase() == RunData.PHASE_REFIT or run.phase == RunData.PHASE_SHOP
 
 ## Whether `comp` fits at `offset` (turned `steps`) on the chassis, in Cargo
 ## or on the workbench.
@@ -193,7 +193,10 @@ static func close_opening_cargo(run: RunData) -> void:
 	run.orders.erase("cargo_size")
 
 static func finish_refit(run: RunData) -> bool:
-	if run.phase != RunData.PHASE_REFIT or not can_finish_refit(run):
+	if run.stop_phase() != RunData.PHASE_REFIT or not can_finish_refit(run):
 		return false
+	if run.phase != RunData.PHASE_REFIT: # co-op: this pilot's own opening refit
+		run.finish_opening_refit()
+		return true
 	run._pilot_leaves(run.own_leave, run.team_leave)
 	return true

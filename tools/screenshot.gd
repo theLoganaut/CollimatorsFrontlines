@@ -24,7 +24,7 @@ extends Node
 ## "whats_new" opens the War Room with the What's New?! board up.
 ## "warroom_left" / "warroom_right" [station id | arrow_left | arrow_right] turn the War Room to a side wall (hovering that);
 ## "warroom_pan" catches the pan to the right wall halfway.
-## coop_run <out folder> <map|event|reward|refit|repair|shop|debrief> [--split]: a 2-pilot run (this machine hosts
+## coop_run <out folder> <map|event|reward|refit|repair|shop|debrief> [--split] [--partner-refit (map: Vex at their own opening refit)]: a 2-pilot run (this machine hosts
 ## Ash; Vex's moves are put in for them) played through one stop, saving numbered frames: the stop, this pilot's
 ## vote or Ready, the roll between split votes (--split: Vex picks another stop/choice), and the screen after.
 ## "coop_lobby" / "coop_guest" / "coop_start": the War Room's co-op lobby (hosting with two made-up guests, as a guest, before hosting).
@@ -1096,6 +1096,8 @@ func _coop_run(out: String, stop: String) -> void:
 	var run := RunData.new(GameData.sector("shipyard"), GameData.player_mech("bastion"), 12345, GameData.mission("assault").duplicate(true))
 	run.pilots[0].name = "Ash"
 	run.add_pilot(GameData.player_mech("redline"), 0, "Vex")
+	if "--partner-refit" in OS.get_cmdline_user_args(): # Vex is at their own opening refit (a parts order)
+		run.as_pilot(1, func(): run.orders = {"offer": ["requisition"], "chosen": "requisition", "steps": [], "opening_refit": true})
 	match stop:
 		"event":
 			run.current_node_id = run.available_nodes()[0]
@@ -1148,6 +1150,11 @@ func _coop_run(out: String, stop: String) -> void:
 	match stop:
 		"map":
 			var opts := run.available_nodes()
+			if "--partner-refit" in OS.get_cmdline_user_args(): # Ash votes and waits on Vex's refit
+				get_tree().current_scene._on_node_pressed(opts[0])
+				await get_tree().create_timer(0.5).timeout
+				await _snap(out, "waiting_on_refit")
+				return
 			vex.call({"type": "vote", "kind": "node", "pick": opts[1 if split and opts.size() > 1 else 0]})
 			await get_tree().create_timer(0.4).timeout
 			await _snap(out, "vex_voted")

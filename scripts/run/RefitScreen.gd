@@ -164,7 +164,11 @@ func _on_leave() -> void:
 	Tutorial.note("refit_unchanged", _fit_signature() == _fit_at_start) # training's next line
 	Tutorial.event("refit_done")
 	if coop != null:
-		if run.can_finish_refit():
+		if run.phase != RunData.PHASE_REFIT: # their own opening refit: done, back to the team on the map
+			if run.finish_refit():
+				coop.sync.send_state()
+				coop.go_on()
+		elif run.can_finish_refit():
 			coop_ready()
 		return
 	if not run.finish_refit():

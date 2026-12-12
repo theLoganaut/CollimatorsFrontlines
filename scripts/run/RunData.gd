@@ -399,24 +399,37 @@ func _route_odds() -> Dictionary:
 		return team_map_odds
 	return mods.get("map_odds", {})
 
-## Co-op: once the last pilot's deployment orders are in, what they do to
-## the team (on every machine, from the same states): the map rebuilt with
-## the first pilot's route odds (Unmapped Route), and a refit to open with
-## if anyone's order handed out parts (everyone gets one; the rest just
-## press Done).
-func team_orders_done() -> void:
-	if not coop() or phase != PHASE_MAP or not path.is_empty() or current_node_id >= 0:
-		return
-	for k in range(pilots.size()):
-		var m: Dictionary = pilot(k).mods
-		if m.has("map_odds"):
-			team_map_odds = m["map_odds"].duplicate()
-			build_map()
-			break
-	if range(pilots.size()).any(func(k): return DeploymentOrders.opens_refit(pilot(k).orders)):
-		phase = PHASE_REFIT
-		for p in pilots:
-			p.ready = false
+## Co-op: a pilot's deployment orders are in (their state has reached the
+## team, on every machine in the same order). A route order (Unmapped
+## Route) reshapes the map everyone is on, so the first one in rebuilds the
+## team's map at once. Returns whether it did (votes already cast were on
+## the old map). A parts order's opening refit is the pilot's own and never
+## comes here (stop_phase): the others wait on the map, looking ahead and
+## voting, like the start of a Slay the Spire 2 act (Logan, 2026-12-12).
+func pilot_orders_in(seat: int) -> bool:
+	if not coop() or phase != PHASE_MAP or not path.is_empty() or current_node_id >= 0 or not team_map_odds.is_empty():
+		return false
+	var m: Dictionary = pilot(seat).mods
+	if not m.has("map_odds"):
+		return false
+	team_map_odds = m["map_odds"].duplicate()
+	build_map()
+	return true
+
+## The screen this pilot is at: the team's phase, or in co-op their own
+## opening refit (a parts order) while the team waits on the map.
+func stop_phase() -> String:
+	if phase == PHASE_MAP and orders.get("opening_refit", false):
+		return PHASE_REFIT
+	return phase
+
+## Co-op: this pilot's own opening refit is done (finish_refit). Their
+## orders are then done, and their state goes to the team.
+func finish_opening_refit() -> void:
+	RunParts.close_opening_cargo(self)
+	scrap_bench()
+	stats.add("refits")
+	orders.erase("opening_refit")
 
 ## The active pilot's own deployment orders still need them.
 func own_orders_pending() -> bool:
@@ -434,7 +447,7 @@ func pilot_orders_pending(seat: int) -> bool:
 	return _orders_pending(pilot(seat).orders)
 
 static func _orders_pending(o: Dictionary) -> bool:
-	return not o.is_empty() and (o.get("chosen", "") == "" or not (o.get("steps", []) as Array).is_empty())
+	return not o.is_empty() and (o.get("chosen", "") == "" or not (o.get("steps", []) as Array).is_empty() or o.get("opening_refit", false))
 
 ## Applies the order's mech effects to the mech. Once per mech: when the
 ## order is taken, and on a mech just loaded from a save.
@@ -464,7 +477,8 @@ func available_nodes() -> Array[int]:
 
 ## Goes to a node: its kind decides the phase (a fight, a repair bay, a shop).
 func choose_node(id: int) -> bool:
-	if not available_nodes().has(id) or orders_pending():
+	# co-op: everyone has voted, so everyone still with the team is done with their orders
+	if not available_nodes().has(id) or (orders_pending() and not coop()):
 		return false
 	if coop():
 		return _team(func(): return _enter_node(id))
