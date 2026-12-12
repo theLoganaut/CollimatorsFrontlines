@@ -69,6 +69,7 @@ static func mech_to_dict(m: MechData) -> Dictionary:
 		"max_heat": m.max_heat, "vent_at_max": m.vent_at_max, "turn_heat": m.turn_heat, "heat": m.current_heat,
 		"phase2": m.phase2_reached, "statuses": _statuses_to_list(m.mech_statuses), "parts": parts,
 		"threat": m.threat, "threat_openers": m.threat_openers.duplicate(true), "extra_cards": m.extra_cards,
+		"damage_mult": m.damage_mult,
 	}
 
 ## The mech a record names, as it stood: its file's AI, lines and rules,
@@ -97,6 +98,7 @@ static func mech_from_dict(d: Dictionary) -> MechData:
 	m.threat = int(d.get("threat", 0))
 	m.threat_openers = d.get("threat_openers", []).duplicate(true)
 	m.extra_cards = int(d.get("extra_cards", 0))
+	CoopScaling.scale_damage(m, float(d.get("damage_mult", 1.0))) # parts come back at library damage
 	m.mech_statuses = _statuses_from_list(d.get("statuses", []))
 	return m
 

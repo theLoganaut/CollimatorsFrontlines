@@ -41,6 +41,32 @@ static func run_all(t: TestContext) -> void:
 	var solo_roll := solo.rng.randi()
 	t.assert_eq(rolls[0], solo_roll, "pilot 1's stream is the solo run's")
 
+	t.group("Co-op scaling: per tier HP and damage")
+	Balance.set_value("coop", "boss_hp_per_pilot", 0.5)
+	Balance.set_value("coop", "boss_damage_per_pilot", 0.8)
+	var load_m := func(id: String) -> MechData: return DataLoader.load_mech_from_file("res://data/mechs/%s.json" % id)
+	var boss: MechData = load_m.call("anchor")
+	var reg: MechData = load_m.call("scrap_warden")
+	var boss_hp := boss.max_hp()
+	var reg_hp := reg.max_hp()
+	var hit := func(m: MechData) -> int:
+		for c in m.components:
+			for card in c.cards:
+				if card.damage_max > 0:
+					return card.damage_max
+		return 0
+	var boss_dmg: int = hit.call(boss)
+	var reg_dmg: int = hit.call(reg)
+	CoopScaling.apply_to_enemies([boss, reg], 3)
+	t.assert_true(abs(boss.max_hp() - boss_hp * 2.0) <= boss.components.size(), "a boss with 3 pilots: +50% HP per extra pilot (%d -> %d)" % [boss_hp, boss.max_hp()])
+	t.assert_true(abs(reg.max_hp() - reg_hp * 1.3) <= reg.components.size(), "a regular keeps the shared hp_per_pilot")
+	t.assert_eq(hit.call(boss), roundi(boss_dmg * 2.6), "the boss's cards hit x2.6, on the card itself (faces and intents show it)")
+	t.assert_eq(hit.call(reg), reg_dmg, "a regular's damage is untouched (no regular_damage_per_pilot)")
+	var rebuilt := FightRecord.mech_from_dict(FightRecord.mech_to_dict(boss))
+	t.assert_eq(hit.call(rebuilt), hit.call(boss), "a fight record rebuilds the boss with the same damage")
+	Balance.data()["coop"].erase("boss_hp_per_pilot")
+	Balance.data()["coop"].erase("boss_damage_per_pilot")
+
 	t.group("Co-op fights: the last pilot going down mid-turn")
 	var dn := _run(2, 23)
 	dn.choose_node(dn.available_nodes()[0])

@@ -63,7 +63,7 @@ func _run() -> void:
 			for i in range(N):
 				var p := DataLoader.load_mech_from_file("res://data/mechs/%s.json" % pilot)
 				var ws: Array[MechData] = []
-				var enc := CoopScaling.encounter(Array(id.split("+")), _pilots, tier == "boss", regs_of.get(id.split("+")[0], []), i + seed_start)
+				var enc := CoopScaling.encounter(Array(id.split("+")), _pilots, tier == "boss", regs_of.get(id.split("+")[0], []), i + seed_start, tier == "elite")
 				for one in enc["enemies"]:
 					ws.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % one))
 				var reserve: Array[MechData] = []

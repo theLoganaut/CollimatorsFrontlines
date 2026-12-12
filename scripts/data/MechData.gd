@@ -29,6 +29,10 @@ var threat: int = 0
 var threat_openers: Array = []
 ## Co-op: more cards a turn than its tier's cap (a boss facing several pilots; CoopScaling).
 var extra_cards: int = 0
+## Its cards' damage was multiplied by this as the fight was made (co-op:
+## CoopScaling.scale_damage, balance.json coop.<tier>_damage_per_pilot), so
+## card faces and intents show it; kept so a fight record rebuilds it. 1 elsewhere.
+var damage_mult: float = 1.0
 var cells: Array[Vector2i] = []   # chassis cells
 var max_heat: int
 ## Share of heat vented at max heat; < 0 = balance.json heat.vent_at_max
@@ -263,6 +267,8 @@ func clone() -> MechData:
 	m.phase2_reached = phase2_reached
 	m.threat = threat
 	m.threat_openers = threat_openers.duplicate(true)
+	m.extra_cards = extra_cards
+	m.damage_mult = damage_mult
 	m.retreated = retreated
 	m.cells = cells.duplicate()
 	m.max_heat = max_heat

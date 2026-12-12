@@ -329,6 +329,11 @@
     "hp_per_pilot": 0.15,
     "boss_cards_per_pilot": 1,
     "boss_reinforcements_per_pilot": 1,
+    "_why_tiers": "Phase 21.9 (Claude, 2026-12-12; Proposed, waiting on Logan): elites and bosses were trivial in co-op (duels: bosses 13% solo wins vs 100% at 3-4 pilots; damage taken per pilot fell to a quarter) because the enemies' damage was split across the team while the 3 slots cap how many fight at once. <tier>_hp_per_pilot overrides hp_per_pilot for that tier; <tier>_damage_per_pilot multiplies that tier's card damage by 1 + it per extra pilot (on the cards, so faces and intents show it; 0 or missing = off; regulars have none). Duels with these: elites 89/86% (solo 91%), bosses 25/20% (solo 13%) at 2/4 pilots, damage taken per pilot about solo's.",
+    "elite_hp_per_pilot": 0.3,
+    "boss_hp_per_pilot": 0.5,
+    "elite_damage_per_pilot": 0.7,
+    "boss_damage_per_pilot": 0.8,
     "slots": 3
   }
 }

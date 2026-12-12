@@ -669,7 +669,7 @@ func encounter_enemies() -> Array[MechData]:
 	fight_reserve = []
 	if coop(): # more enemies, some waiting to reinforce, and more HP (CoopScaling)
 		var scaled := CoopScaling.encounter(ids, pilots.size(), node["kind"] == RunMap.KIND_BOSS,
-			location.get("regulars", []), hash([seed_value, int(node["id"])]))
+			location.get("regulars", []), hash([seed_value, int(node["id"])]), node["kind"] == RunMap.KIND_ELITE)
 		ids = scaled["enemies"]
 		for id in scaled["reserve"]:
 			fight_reserve.append(DataLoader.load_mech_from_file("res://data/mechs/%s.json" % id))
