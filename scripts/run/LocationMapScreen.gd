@@ -144,6 +144,7 @@ func _ready() -> void:
 			_coop.on_move = _on_team_moved
 			_coop.sync.vote_settled.connect(_on_vote_settled)
 			_coop.sync.applied.connect(_on_coop_applied)
+			_coop.sync.pinged.connect(_on_coop_pinged)
 			_votes = _coop.sync.votes.get("node", {}).duplicate()
 			settings_menu.set_restart_action("Leave the co-op run", "Click again to leave (the host can go on without you)")
 	if run.own_orders_pending() and not peeking:
@@ -430,6 +431,22 @@ static func _enemy_names(ids: Array) -> String:
 	return ", ".join(parts)
 
 ## Peeking: Esc or the map key closes it (before anything under it sees the key).
+func _unhandled_input(event: InputEvent) -> void:
+	if _coop == null or _hover_id < 0:
+		return
+	var key_ping: bool = event is InputEventKey and event.pressed and not event.echo and GameSettings.is_key(event, "ping")
+	var mid: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_MIDDLE
+	if key_ping or mid: # co-op: point the team at the stop under the cursor
+		get_viewport().set_input_as_handled()
+		_coop.sync.ping({"kind": "stop", "node": _hover_id})
+
+func _on_coop_pinged(seat: int, what: Dictionary) -> void:
+	var id := int(what.get("node", -1))
+	if str(what.get("kind", "")) != "stop" or not _nodes.has(id):
+		return
+	var who := "You" if seat == _coop.sync.my_seat else _coop.sync.pilot_name(seat)
+	PingMarker.show_on(self, seat, who, func(): return get_global_transform() * (_nodes[id] as MapNodeUI).center() if is_instance_valid(_nodes[id]) else Vector2.INF)
+
 func _input(event: InputEvent) -> void:
 	if not peeking or not (event is InputEventKey) or not event.pressed or event.echo:
 		return

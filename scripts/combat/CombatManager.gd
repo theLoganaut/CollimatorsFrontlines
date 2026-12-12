@@ -490,7 +490,20 @@ func apply(cmd: Dictionary) -> Dictionary:
 	_use(seat)
 	var res := _apply(cmd)
 	_use(was)
+	_enemies_if_all_done()
 	return res
+
+## Co-op: every pilot is done (the last to end their turn, or one downed
+## mid-turn after the rest had ended: their own backlash) -> the enemies go.
+## Without this a pilot going down last left everyone waiting on nobody.
+func _enemies_if_all_done() -> void:
+	if not coop() or phase != Phase.PLAYER_TURN or result != Result.NONE or not _attack.is_empty() or not _all_pilots_done():
+		return
+	var was := _active
+	phase = Phase.ENEMY_TURN
+	turn_changed.emit(phase, turn_number)
+	_begin_enemy_turn()
+	_use(was)
 
 func _apply(cmd: Dictionary) -> Dictionary:
 	var paced: bool = cmd.get("paced", false)
@@ -864,6 +877,7 @@ func finish_attack() -> Dictionary:
 	_use(_attack_seat())
 	var out := _finish_attack()
 	_use(was)
+	_enemies_if_all_done()
 	return out
 
 func _finish_attack() -> Dictionary:

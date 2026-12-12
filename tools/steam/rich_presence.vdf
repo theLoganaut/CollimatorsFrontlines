@@ -7,5 +7,7 @@
 		"#CoopLobby"	"In a co-op lobby (%pilots%)"
 		"#Mission"	"%mission% at %location%"
 		"#Fight"	"%fight% · %mission% at %location%"
+		"#CoopMission"	"Co-op (%pilots%): %mission% at %location%"
+		"#CoopFight"	"Co-op (%pilots%): %fight% · %mission% at %location%"
 	}
 }

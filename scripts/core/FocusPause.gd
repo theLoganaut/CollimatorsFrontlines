@@ -103,7 +103,8 @@ func _update() -> void:
 		if tree.paused:
 			return # already paused (a menu): leave it to that menu
 		_paused_by_us = true
-		tree.paused = true
+		# co-op: the team doesn't stop for one pilot's alt-tab (the session keeps running; quiet and slow only)
+		tree.paused = not CoopSession.active()
 		_was_muted = AudioServer.is_bus_mute(0)
 		AudioServer.set_bus_mute(0, true)
 		_fps = Engine.max_fps

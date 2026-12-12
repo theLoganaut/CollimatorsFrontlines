@@ -37,6 +37,12 @@ signal resumed()
 signal resynced(n: int)
 ## The session is over ("saved": the host saved and quit; "closed": the host left).
 signal ended(why: String)
+## The host let a dropped pilot go (they sit the rest of the run out).
+signal released(seat: int)
+## A pilot pointed at something for the team (`what`: {"kind": "part",
+## "enemy", "part"} in a fight, {"kind": "stop", "node"} on the map). Not
+## part of the run's state: it's never numbered or hashed.
+signal pinged(seat: int, what: Dictionary)
 
 const VOTE_KINDS := ["node", "event"]
 ## Hashes the host keeps to compare against.
@@ -141,6 +147,37 @@ func ready_up() -> void:
 func send_state() -> void:
 	submit({"type": "state", "state": RunSave.pilot_to_dict(run, my_seat, true)})
 
+## Points at something for the team (see `pinged`).
+func ping(what: Dictionary) -> void:
+	if run == null:
+		return
+	if is_host():
+		_ping_out(my_seat, what)
+	else:
+		transport.send(transport.host_id, {"t": "ping", "p": what})
+
+func _ping_out(seat: int, what: Dictionary) -> void:
+	transport.broadcast({"t": "pinged", "seat": seat, "p": what})
+	pinged.emit(seat, what)
+
+## The run is over: back to the lobby (the connection stays; the next
+## run starts from scratch).
+func reset() -> void:
+	run = null
+	fight = null
+	n = 0
+	paused = false
+	missing = []
+	gone = []
+	votes = {}
+	_queue = []
+	_unsettled = false
+	_base = {}
+	_since = []
+	_hashes = {}
+	apply_fight = Callable()
+	busy = Callable()
+
 func vote(kind: String, pick) -> void:
 	submit({"type": "vote", "kind": kind, "pick": pick})
 
@@ -204,7 +241,7 @@ func _settled(seat: int) -> bool:
 # ---------- the host ----------
 
 func _sequence(seat: int, cmd: Dictionary) -> void:
-	if paused or gone.has(seat) or not _valid(seat, cmd):
+	if run == null or paused or gone.has(seat) or not _valid(seat, cmd):
 		return
 	var e := {"n": _last_n() + 1, "seat": seat, "cmd": cmd}
 	transport.broadcast({"t": "do", "e": e})
@@ -319,6 +356,12 @@ func _on_msg(from: int, m: Dictionary) -> void:
 		"cmd":
 			if is_host() and seat_ids.has(from):
 				_sequence(seat_ids.find(from), m.get("cmd", {}))
+		"ping":
+			if is_host() and seat_ids.has(from) and run != null:
+				_ping_out(seat_ids.find(from), m.get("p", {}))
+		"pinged":
+			if not is_host() and run != null:
+				pinged.emit(int(m.get("seat", -1)), m.get("p", {}))
 		"hash":
 			if is_host():
 				_on_hash(from, int(m.get("n", -1)), str(m.get("h", "")))
@@ -327,6 +370,8 @@ func _on_msg(from: int, m: Dictionary) -> void:
 			CrashLog.crumb("Co-op: joined, seat %d of %d" % [my_seat, seat_keys.size()])
 			started.emit()
 		"do":
+			if run == null:
+				return # the run's over here (back in the lobby)
 			_queue.append(m["e"])
 			pump()
 		"sync":
@@ -378,6 +423,9 @@ func _apply(e: Dictionary) -> void:
 	match str(cmd.get("type", "")):
 		"vote":
 			var kind: String = cmd["kind"]
+			if not _vote_open(kind) or votes.get(kind, {}).has(seat):
+				applied.emit(n, seat, {"type": "late_vote"}) # a vote after its vote settled (a double click, a slow line): nothing
+				return
 			var box: Dictionary = votes.get(kind, {})
 			box[seat] = cmd["pick"]
 			votes[kind] = box
@@ -402,12 +450,25 @@ func _apply(e: Dictionary) -> void:
 				gone.append(k)
 			missing.erase(k)
 			paused = not missing.is_empty()
+			released.emit(k)
 		_:
 			if fight != null:
 				var c := cmd.duplicate()
 				c["pilot"] = seat
 				_fight_apply(c)
 	applied.emit(n, seat, cmd)
+
+## Whether a vote of `kind` can be cast now (the same on every machine:
+## it's checked as the vote is run, in order).
+func _vote_open(kind: String) -> bool:
+	if fight != null or run.is_over():
+		return false
+	match kind:
+		"node":
+			return run.phase == RunData.PHASE_MAP and not run.available_nodes().is_empty()
+		"event":
+			return run.phase == RunData.PHASE_EVENT and not run.event.get("resolved", false)
+	return false
 
 ## A fight command: through the screen when there is one, else at once (an
 ## enemy turn it starts resolving at once too).

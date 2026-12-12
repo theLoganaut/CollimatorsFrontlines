@@ -36,6 +36,7 @@ var my_key: String = ""
 var my_name: String = ""
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # the connection keeps going under a menu or in the background
 	var local := OS.get_environment("FRONTLINES_COOP_LOCAL")
 	if local == "host":
 		host_local.call_deferred()
@@ -125,6 +126,15 @@ func _open(t: CoopTransport, key: String, name: String) -> void:
 	sync.save_run = func(r): SaveGame.save(r)
 	sync.ended.connect(_on_ended)
 	sync.started.connect(_on_started)
+	sync.paused_for.connect(func(seat):
+		_dropped = sync.pilot_name(seat)
+		toast("%s lost connection" % _dropped, Palette.WARNING))
+	sync.resumed.connect(func():
+		if _dropped != "":
+			toast("%s is back" % _dropped, Palette.OK)
+		_dropped = "")
+	sync.released.connect(func(seat): toast("%s left the run; the team goes on" % sync.pilot_name(seat), Palette.WARNING))
+	lobby_changed.connect(_toast_lobby)
 	t.received.connect(_on_lobby_msg)
 	t.failed.connect(func(why): failed.emit(why); CrashLog.crumb("Co-op: %s" % why))
 	t.hosted.connect(func():
@@ -143,6 +153,9 @@ func _seat(key: String, id: int, name: String) -> Dictionary:
 
 func _reset(why: String) -> void:
 	var had := transport != null
+	_lobby_names = []
+	if had and why == "closed":
+		toast("The host closed the session", Palette.WARNING)
 	transport = null
 	sync = null
 	lobby = []
@@ -255,6 +268,7 @@ func _on_lobby_msg(from: int, m: Dictionary) -> void:
 				SteamService.update_presence()
 		"kick":
 			if from == transport.host_id:
+				toast("The host removed you from the lobby", Palette.WARNING)
 				leave()
 				failed.emit("kicked")
 
@@ -277,13 +291,77 @@ func _on_ended(why: String) -> void:
 	_reset(why)
 
 ## The run is over here (RunState.end_run, on the way to the debrief): this
-## pilot's mech is free again and they leave the session. Whoever gets there
-## first doesn't stop the others (a finished run doesn't wait for anyone).
+## pilot's mech is free again and the group is back in its lobby (the
+## connection stays, nobody ready), to go again or leave. Whoever gets there
+## first doesn't stop the others: a finished run doesn't wait for anyone.
 func finish_run(run: RunData) -> void:
 	Profile.release(run.player_mech.id)
 	if in_run() and sync.run == run:
-		CrashLog.crumb("Co-op run over: leaving the session")
-		leave()
+		CrashLog.crumb("Co-op run over: back to the lobby")
+		sync.reset()
+		continuing = []
+		plan = {}
+		for s in lobby:
+			s["ready"] = false
+		if is_host():
+			_send_lobby()
+		else:
+			lobby_changed.emit()
+		SteamService.update_presence()
+
+# ---------- toasts ----------
+
+## A short line over any screen (who joined, dropped, came back, left).
+func toast(text: String, color: Color = Palette.TEXT) -> void:
+	if _toasts == null:
+		_toasts = VBoxContainer.new()
+		_toasts.add_theme_constant_override("separation", 4)
+		_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var layer := CanvasLayer.new()
+		layer.layer = 90
+		add_child(layer)
+		layer.add_child(_toasts)
+	var chip := PanelContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st := GlassPanel.panel_style(color, 8.0)
+	st.bg_color = Color(0.02, 0.05, 0.07, 0.85)
+	st.content_margin_left = 14
+	st.content_margin_right = 14
+	st.content_margin_top = 5
+	st.content_margin_bottom = 5
+	chip.add_theme_stylebox_override("panel", st)
+	var l := UIKit.label(text, 14, color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(l)
+	_toasts.add_child(chip)
+	_place_toasts.call_deferred()
+	var tw := chip.create_tween()
+	tw.tween_interval(3.5)
+	tw.tween_property(chip, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(chip.queue_free)
+	tw.tween_callback(_place_toasts)
+
+var _toasts: VBoxContainer
+var _lobby_names: Array = []
+var _dropped: String = ""
+
+func _place_toasts() -> void:
+	if _toasts == null:
+		return
+	_toasts.reset_size()
+	var screen := get_viewport().get_visible_rect().size
+	_toasts.position = Vector2(round((screen.x - _toasts.size.x) / 2.0), TopBar.HEIGHT + 8.0)
+
+## Lobby comings and goings, as toasts (not your own).
+func _toast_lobby() -> void:
+	var names := lobby.map(func(s): return str(s.get("name", "")))
+	for nm in names:
+		if not _lobby_names.has(nm) and nm != my_name and not _lobby_names.is_empty():
+			toast("%s joined the lobby" % nm, Palette.OK)
+	for nm in _lobby_names:
+		if not names.has(nm) and nm != my_name:
+			toast("%s left the lobby" % nm, Palette.WARNING)
+	_lobby_names = names
 
 ## For crash reports and feedback: who's in the session and where it is.
 func describe() -> String:

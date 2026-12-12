@@ -84,13 +84,16 @@ func update_presence() -> void:
 		return
 	steam.setRichPresence("location", str(run.location.get("name", "")))
 	steam.setRichPresence("mission", run.mission_name())
+	var coop := run.coop()
+	if coop: # "Co-op (2 pilots): Assault at Shipyard"
+		steam.setRichPresence("pilots", "%d pilots" % run.pilot_count())
 	var scene := get_tree().current_scene
 	if scene != null and scene.scene_file_path == RunState.PHASE_SCENES[RunData.PHASE_FIGHT]:
 		var kind: String = run.current_node().get("kind", RunMap.KIND_FIGHT)
 		steam.setRichPresence("fight", {RunMap.KIND_ELITE: "Elite fight", RunMap.KIND_BOSS: "Boss fight"}.get(kind, "Fight"))
-		steam.setRichPresence("steam_display", "#Fight")
+		steam.setRichPresence("steam_display", "#CoopFight" if coop else "#Fight")
 	else:
-		steam.setRichPresence("steam_display", "#Mission")
+		steam.setRichPresence("steam_display", "#CoopMission" if coop else "#Mission")
 
 ## Marks achievements earned on Steam (ids = data/achievements.json ids,
 ## the API names in Steamworks). Already-earned ones are a no-op; nothing

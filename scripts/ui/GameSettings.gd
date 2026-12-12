@@ -28,6 +28,7 @@ const KEY_ACTIONS := [
 	["fire", "Fire at the target", KEY_ENTER],
 	["rotate", "Rotate a held part", KEY_R],
 	["undo", "Undo a move (with Ctrl / Cmd)", KEY_Z],
+	["ping", "Co-op: ping the enemy part or map stop under the cursor", KEY_Q],
 	["view_left", "War Room: look at the left wall", KEY_A],
 	["view_right", "War Room: look at the right wall", KEY_D],
 	["feedback", "Send feedback", KEY_F8],

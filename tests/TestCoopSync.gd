@@ -143,6 +143,15 @@ static func _bot(m: Dictionary) -> bool:
 					return true
 	if cmd.is_empty():
 		return false
+	# a command the rules turn down still takes a number and changes nothing: don't send it forever
+	if s.fight != null and cmd == m.get("last", {}):
+		m["repeats"] = int(m.get("repeats", 0)) + 1
+		if int(m["repeats"]) >= 3:
+			cmd = {"type": "end_turn"}
+			m["repeats"] = 0
+	else:
+		m["repeats"] = 0
+	m["last"] = cmd
 	m["sent"] = s.n # noted first: the host's own command runs at once
 	s.submit(cmd)
 	return true

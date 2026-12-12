@@ -201,6 +201,8 @@ func _button(b: JoyButton, pressed: bool) -> void:
 			_tap(GameSettings.key("rotate"), pressed)
 		JOY_BUTTON_LEFT_SHOULDER:
 			_tap(GameSettings.key("undo"), pressed, true)
+		JOY_BUTTON_LEFT_STICK: # co-op: ping what the cursor is on
+			_tap(GameSettings.key("ping"), pressed)
 
 func _process(delta: float) -> void:
 	for e in steam_pad.poll(delta):

@@ -439,6 +439,15 @@ func _ready() -> void:
 	if what == "combat":
 		_play_one_card()
 		await get_tree().create_timer(2.5).timeout
+	if what == "combat_coop" and "--ping" in OS.get_cmdline_user_args(): # Vex pings an enemy part; you play a card (log colors)
+		var cs = get_tree().current_scene
+		if not GameSettings.log_open:
+			cs._toggle_log()
+		cs._on_coop_pinged(1, {"kind": "part", "enemy": 0, "part": 1})
+		cs.combat_log.log_line("Vex played Spike Setup.", CombatLog.CAT_YOU, Palette.pilot_color(1))
+		cs.combat_log.log_line("Bastion played Maul (2 left).", CombatLog.CAT_YOU, Palette.pilot_color(0))
+		cs.combat_log.log_line("Vex is done for the turn.", CombatLog.CAT_TURN, Palette.pilot_color(1))
+		await get_tree().create_timer(0.8).timeout
 	if what == "combat_coop": # --view=<seat>: a partner's mech; --support: the partner list and part picker; --paused: a pilot dropped
 		var cs = get_tree().current_scene
 		for ua in OS.get_cmdline_user_args():

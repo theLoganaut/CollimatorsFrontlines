@@ -780,6 +780,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		LocationMapScreen.peek(self)
 		return
+	if _coop != null and GameSettings.is_key(event, "ping"):
+		get_viewport().set_input_as_handled()
+		_ping_hovered()
+		return
 	if _replaying or UIState.input_locked or UIState.dragging_card != null or not combat.is_player_turn():
 		return
 	var k: int = event.keycode
@@ -804,6 +808,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## the reveal. Esc while aiming cancels the aim (before the settings menu
 ## sees it).
 func _input(event: InputEvent) -> void:
+	if _coop != null and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_MIDDLE:
+		_ping_hovered() # co-op: middle-click pings, like the ping key
 	if _coop != null and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT \
 			and not _reveal_running and _support == null and UIState.dragging_card == null and _open_support(UIState.hovered_card):
 		get_viewport().set_input_as_handled()
@@ -1962,13 +1968,14 @@ func _refresh_all_panels() -> void:
 func _on_card_played(mech: MechData, card: CardData) -> void:
 	if _coop != null and combat.is_pilot(mech) and mech != combat.players()[_coop.my_seat]:
 		var k := combat.seat_of(mech)
-		combat_log.log_line("%s played %s." % [_coop.pilot_name(k), card.name], CombatLog.CAT_YOU)
+		combat_log.log_line("%s played %s." % [_coop.pilot_name(k), card.name], CombatLog.CAT_YOU, Palette.pilot_color(k))
 		_refresh_all_panels()
 		return
 	if mech == player_mech:
 		Tutorial.event("card_played")
 		Audio.play("prime" if card.protocol() != "" else "card")
-	combat_log.log_line("%s played %s%s." % [_label_for(mech), card.name, (" (%d left)" % combat.cards_left(mech)) if mech == player_mech else ""], CombatLog.CAT_YOU if mech == player_mech else CombatLog.CAT_ENEMY)
+	combat_log.log_line("%s played %s%s." % [_label_for(mech), card.name, (" (%d left)" % combat.cards_left(mech)) if mech == player_mech else ""], CombatLog.CAT_YOU if mech == player_mech else CombatLog.CAT_ENEMY,
+		Palette.pilot_color(_coop.my_seat) if _coop != null and mech == player_mech else Color(0, 0, 0, 0))
 	_refresh_all_panels()
 
 func _on_component_damaged(mech: MechData, component: ComponentData, amount: int) -> void:
@@ -2367,6 +2374,8 @@ func _coop_fight() -> CombatManager:
 func _coop_opened() -> void:
 	_coop.apply_fight = _coop_apply
 	_coop.busy = _coop_busy
+	if not _coop.pinged.is_connected(_on_coop_pinged):
+		_coop.pinged.connect(_on_coop_pinged)
 	if not _coop.applied.is_connected(_on_coop_applied):
 		_coop.applied.connect(_on_coop_applied)
 		_coop.paused_for.connect(_on_coop_paused)
@@ -2429,7 +2438,7 @@ func _on_coop_applied(_n: int, seat: int, cmd: Dictionary) -> void:
 	if seat == _coop.my_seat and not _coop_busy():
 		UIState.input_locked = false
 	elif seat != _coop.my_seat and str(cmd.get("type", "")) == "end_turn":
-		combat_log.log_line("%s is done for the turn." % _coop.pilot_name(seat), CombatLog.CAT_TURN)
+		combat_log.log_line("%s is done for the turn." % _coop.pilot_name(seat), CombatLog.CAT_TURN, Palette.pilot_color(seat))
 	_refresh_turn_button()
 	_refresh_all_panels()
 
@@ -2524,7 +2533,7 @@ func _open_support(card: CardData) -> bool:
 	_support = SupportPicker.new()
 	add_child(_support)
 	_support.chosen.connect(func(seat: int, part: ComponentData):
-		combat_log.log_line("%s on %s's %s." % [card.name, _coop.pilot_name(seat), part.name], CombatLog.CAT_YOU)
+		combat_log.log_line("%s on %s's %s." % [card.name, _coop.pilot_name(seat), part.name], CombatLog.CAT_YOU, Palette.pilot_color(_coop.my_seat))
 		_send(combat.support_command(card, seat, part)))
 	_support.closed.connect(func(): _support = null)
 	_support.open_list(card, pilots, ui.get_global_rect() if ui != null else Rect2(get_viewport_rect().size / 2.0, Vector2.ZERO))
@@ -2585,6 +2594,31 @@ func _on_coop_paused(seat: int) -> void:
 	await get_tree().process_frame
 	if _wait_box != null and is_instance_valid(_wait_box):
 		_wait_box.position = Vector2((get_viewport_rect().size.x - _wait_box.size.x) / 2.0, get_viewport_rect().size.y * 0.28)
+
+## Co-op ping (Q, or the left stick on a pad): the enemy part under the cursor, for the team.
+func _ping_hovered() -> void:
+	var comp := UIState.hovered_component
+	var mech := UIState.hovered_mech
+	if comp == null or mech == null or not combat.enemies.has(mech):
+		return
+	_coop.ping({"kind": "part", "enemy": combat.enemies.find(mech), "part": mech.components.find(comp)})
+
+func _on_coop_pinged(seat: int, what: Dictionary) -> void:
+	if str(what.get("kind", "")) != "part" or combat == null:
+		return
+	var ei := int(what.get("enemy", -1))
+	if ei < 0 or ei >= combat.enemies.size():
+		return
+	var mech: MechData = combat.enemies[ei]
+	var pi := int(what.get("part", -1))
+	if pi < 0 or pi >= mech.components.size():
+		return
+	var comp: ComponentData = mech.components[pi]
+	var who := "You" if seat == _coop.my_seat else _coop.pilot_name(seat)
+	PingMarker.show_on(self, seat, who, func():
+		var g := _grid_for(mech)
+		return g.component_center_global(comp) if g != null and is_instance_valid(g) and not mech.is_defeated() else Vector2.INF)
+	combat_log.log_line("%s pinged %s's %s." % [who, _label_for(mech), comp.name], CombatLog.CAT_TURN, Palette.pilot_color(seat))
 
 func _on_coop_resumed() -> void:
 	if _wait_box != null:

@@ -37,7 +37,8 @@ func _ready() -> void:
 		_content.add_child(UIKit.label("No mission to debrief.", 18))
 	else:
 		_build(run)
-	var back := GlassPanel.button("Return to the War Room", 15, true, Palette.HARDPOINT)
+	# co-op: the group's lobby stays open in the War Room (CoopSession.finish_run), to go again
+	var back := GlassPanel.button("Back to the co-op lobby" if CoopSession.active() else "Return to the War Room", 15, true, Palette.HARDPOINT)
 	back.custom_minimum_size = Vector2(240, 44)
 	back.pressed.connect(func(): SceneRouter.go(SceneRouter.WAR_ROOM))
 	var row := HBoxContainer.new()

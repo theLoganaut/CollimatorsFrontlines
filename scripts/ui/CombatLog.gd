@@ -23,7 +23,7 @@ const CAT_DAMAGE := "damage"
 const CAT_TURN := "turn"
 const FILTERS := [["", "All"], [CAT_YOU, "You"], [CAT_ENEMY, "Enemy"], [CAT_DAMAGE, "Damage"]]
 
-var _label: Label
+var _label: RichTextLabel
 var _entries: Array = [] # {"text", "cat"}
 var _filter: String = ""
 var _scroll: int = 0 # lines scrolled back from the newest
@@ -57,14 +57,16 @@ func _ready() -> void:
 		row.add_child(b)
 		_chips.append(b)
 
-	_label = Label.new()
+	_label = RichTextLabel.new()
+	_label.bbcode_enabled = true
+	_label.scroll_active = false
 	_label.position = Vector2(10, 8 + CHIPS_H)
 	_label.size = LOG_SIZE - Vector2(20, 16 + CHIPS_H)
-	_label.add_theme_font_size_override("font_size", 11)
-	_label.add_theme_color_override("font_color", Color("9fb9b6"))
+	_label.add_theme_font_size_override("normal_font_size", 11)
+	_label.add_theme_color_override("default_color", Color("9fb9b6"))
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_label.clip_text = true
+	_label.clip_contents = true
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
 	_refresh()
@@ -75,8 +77,9 @@ func _draw() -> void: # holo glass, like the description box
 	GlassPanel.draw_glass(self, r, 1.0, GlassPanel.HOLO, 8.0, 0.7)
 
 ## Adds a line. `category`: CAT_YOU, CAT_ENEMY, CAT_DAMAGE or CAT_TURN.
-func log_line(text: String, category: String = CAT_TURN) -> void:
-	_entries.append({"text": text, "cat": category})
+## `color`: the line's own (co-op: the pilot's), or none for the log's.
+func log_line(text: String, category: String = CAT_TURN, color: Color = Color(0, 0, 0, 0)) -> void:
+	_entries.append({"text": text, "cat": category, "color": color})
 	if _entries.size() > HISTORY:
 		_entries = _entries.slice(_entries.size() - HISTORY)
 	_scroll = 0 # a new line jumps back to the newest
@@ -104,7 +107,9 @@ func _refresh() -> void:
 	var end := shown.size() - _scroll
 	var lines: Array[String] = []
 	for e in shown.slice(maxi(0, end - MAX_LINES), end):
-		lines.append(e["text"])
+		var t: String = str(e["text"]).replace("[", "[lb]")
+		var c: Color = e.get("color", Color(0, 0, 0, 0))
+		lines.append(t if c.a == 0.0 else "[color=#%s]%s[/color]" % [c.to_html(false), t])
 	if _scroll > 0:
 		lines.append("↓ %d newer (scroll down)" % _scroll)
 	_label.text = "\n".join(lines)

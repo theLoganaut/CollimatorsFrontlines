@@ -41,6 +41,20 @@ static func run_all(t: TestContext) -> void:
 	var solo_roll := solo.rng.randi()
 	t.assert_eq(rolls[0], solo_roll, "pilot 1's stream is the solo run's")
 
+	t.group("Co-op fights: the last pilot going down mid-turn")
+	var dn := _run(2, 23)
+	dn.choose_node(dn.available_nodes()[0])
+	dn.phase = RunData.PHASE_FIGHT
+	var cm := CoopFight.build(dn, 0, true, [])
+	cm.apply({"type": "end_turn", "pilot": 1})
+	t.assert_eq(cm.phase, CombatManager.Phase.PLAYER_TURN, "one pilot done: the others still to move")
+	for c in cm.players()[0].components: # the other one goes down before ending their turn (their own backlash, say)
+		c.current_hp = 0
+		c.destroyed = true
+	var turn := cm.turn_number
+	cm.apply({"type": "vent", "pilot": 0})
+	t.assert_true(cm.turn_number > turn or cm.is_game_over(), "the enemies go: nobody is left to end the turn")
+
 	t.group("Co-op runs: fights")
 	var f := _run(2, 21)
 	var node: int = f.available_nodes()[0]
