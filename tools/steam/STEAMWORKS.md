@@ -35,22 +35,22 @@ launch, so testers who earned some before this get them too. Each needs a
 
 | API name | Name | Description |
 |---|---|---|
-| first_win | First Blood | Win a fight |
-| elite | Elite Hunter | Beat an elite |
-| boss | Kingslayer | Defeat a boss |
-| clear | Sector Secured | Clear a location |
-| daily | Daily Operator | Finish a Daily Operation |
-| untouched | Untouched | Win a fight without taking damage |
-| close_call | Close Call | Win a fight with a tenth of your HP or less left |
-| blitz | Blitz | Win a fight in 3 turns or fewer |
-| big_hit | Heavy Hitter | Land a single hit of 30 or more |
-| big_turn | Alpha Strike | Deal 100 damage in one turn |
-| cool_head | Cool Head | Clear a location without overheating |
+| first_win | First Win | Win your first fight |
+| elite | Elite Hunter | Beat your first elite |
+| boss | Kingslayer | Defeat your first boss |
+| clear | Mission Complete | Clear a location. |
+| daily | Daily Operator | Complete a daily operation |
+| untouched | Can't Scratch This | Win a fight without taking damage |
+| close_call | Just A Scratch | Win a fight with a tenth or less of your HP remaining |
+| blitz | Got Places to Be | Win a fight in 3 rounds or less |
+| big_hit | Heavy Hitter | Land a single hit of 30 or more damage |
+| big_turn | One Mech Army | Deal 100 damage in one turn |
+| cool_head | Cool Headed | Clear a location without overheating |
 | parts_100 | Scrapper | Destroy 100 enemy parts |
-| damage_10k | Ten Thousand | Deal 10,000 damage |
-| runs_10 | Veteran | Finish 10 missions |
-| all_mechs | Full Hangar | Clear a location with every mech |
-| streak_3 | Routine | Clear 3 missions in a row |
+| damage_10k | Top Performer | Deal 10,000 total damage |
+| runs_10 | Just Getting Started | Finish 10 missions |
+| all_mechs | Jack of all Mechs | Clear a location with each starter mech |
+| streak_3 | Just That Easy | Complete 3 missions in a row. |
 | all_bosses | Hit List | Defeat every boss |
 
 ## Stats (App Admin → Stats & Achievements → Stats)

@@ -3,8 +3,8 @@
  "achievements": [
   {
    "id": "first_win",
-   "name": "First Blood",
-   "text": "Win a fight",
+   "name": "First Win",
+   "text": "Win your first fight",
    "check": "run",
    "stat": "fights_won",
    "n": 1,
@@ -13,7 +13,7 @@
   {
    "id": "elite",
    "name": "Elite Hunter",
-   "text": "Beat an elite",
+   "text": "Beat your first elite",
    "check": "run",
    "stat": "elites_beaten",
    "n": 1,
@@ -22,7 +22,7 @@
   {
    "id": "boss",
    "name": "Kingslayer",
-   "text": "Defeat a boss",
+   "text": "Defeat your first boss",
    "check": "run",
    "stat": "bosses_beaten",
    "n": 1,
@@ -30,8 +30,8 @@
   },
   {
    "id": "clear",
-   "name": "Sector Secured",
-   "text": "Clear a location",
+   "name": "Mission Complete",
+   "text": "Clear a location.",
    "check": "run",
    "stat": "clears",
    "n": 1,
@@ -40,14 +40,14 @@
   {
    "id": "daily",
    "name": "Daily Operator",
-   "text": "Finish a Daily Operation",
+   "text": "Complete a daily operation",
    "check": "special",
    "special": "daily",
    "chips": 25
   },
   {
    "id": "untouched",
-   "name": "Untouched",
+   "name": "Can't Scratch This",
    "text": "Win a fight without taking damage",
    "check": "fight",
    "stat": "damage_taken",
@@ -56,8 +56,8 @@
   },
   {
    "id": "close_call",
-   "name": "Close Call",
-   "text": "Win a fight with a tenth of your HP or less left",
+   "name": "Just A Scratch",
+   "text": "Win a fight with a tenth or less of your HP remaining",
    "check": "fight",
    "stat": "hp_share",
    "n": 0.1,
@@ -65,8 +65,8 @@
   },
   {
    "id": "blitz",
-   "name": "Blitz",
-   "text": "Win a fight in 3 turns or fewer",
+   "name": "Got Places to Be",
+   "text": "Win a fight in 3 rounds or less",
    "check": "fight",
    "stat": "turns",
    "n": 3,
@@ -75,7 +75,7 @@
   {
    "id": "big_hit",
    "name": "Heavy Hitter",
-   "text": "Land a single hit of 30 or more",
+   "text": "Land a single hit of 30 or more damage",
    "check": "run",
    "stat": "biggest_hit",
    "n": 30,
@@ -83,7 +83,7 @@
   },
   {
    "id": "big_turn",
-   "name": "Alpha Strike",
+   "name": "One Mech Army",
    "text": "Deal 100 damage in one turn",
    "check": "run",
    "stat": "best_turn_damage",
@@ -92,7 +92,7 @@
   },
   {
    "id": "cool_head",
-   "name": "Cool Head",
+   "name": "Cool Headed",
    "text": "Clear a location without overheating",
    "check": "special",
    "special": "clear_no_overheat",
@@ -110,8 +110,8 @@
   },
   {
    "id": "damage_10k",
-   "name": "Ten Thousand",
-   "text": "Deal 10,000 damage",
+   "name": "Top Performer",
+   "text": "Deal 10,000 total damage",
    "check": "career",
    "stat": "damage_dealt",
    "steam_stat": "damage_dealt",
@@ -120,7 +120,7 @@
   },
   {
    "id": "runs_10",
-   "name": "Veteran",
+   "name": "Just Getting Started",
    "text": "Finish 10 missions",
    "check": "career",
    "stat": "runs",
@@ -130,16 +130,16 @@
   },
   {
    "id": "all_mechs",
-   "name": "Full Hangar",
-   "text": "Clear a location with every mech",
+   "name": "Jack of all Mechs",
+   "text": "Clear a location with each starter mech",
    "check": "special",
    "special": "all_mechs",
    "chips": 80
   },
   {
    "id": "streak_3",
-   "name": "Routine",
-   "text": "Clear 3 missions in a row",
+   "name": "Just That Easy",
+   "text": "Complete 3 missions in a row.",
    "check": "special",
    "special": "clear_streak",
    "n": 3,

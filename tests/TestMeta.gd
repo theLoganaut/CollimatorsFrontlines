@@ -61,24 +61,24 @@ static func _achievements(t: TestContext) -> void:
 	run.stats.add("fights_won")
 	run.fight_log.append({"won": true, "turns": 5, "damage_taken": 0, "hp_left": 50, "hp_max": 100})
 	var got := Achievements.newly_earned(run, career, []).map(func(d): return d["id"])
-	t.assert_true(got.has("first_win") and got.has("untouched"), "a fight won with no damage taken: First Blood and Untouched")
-	t.assert_true(not got.has("blitz") and not got.has("close_call"), "…but not Blitz (5 turns) or Close Call (half HP left)")
+	t.assert_true(got.has("first_win") and got.has("untouched"), "a fight won with no damage taken: First Win and Can't Scratch This")
+	t.assert_true(not got.has("blitz") and not got.has("close_call"), "…but not Got Places to Be (5 turns) or Just A Scratch (half HP left)")
 	t.assert_true(not Achievements.newly_earned(run, career, ["first_win"]).any(func(d): return d["id"] == "first_win"), "an achievement already held isn't earned again")
 	run.fight_log.append({"won": false, "turns": 2, "damage_taken": 90, "hp_left": 5, "hp_max": 100})
 	t.assert_true(not Achievements.newly_earned(run, career, []).any(func(d): return d["id"] == "blitz"), "a lost fight never counts")
 	run.result = RunData.Result.CLEARED
 	got = Achievements.newly_earned(run, career, []).map(func(d): return d["id"])
-	t.assert_true(got.has("clear") and got.has("cool_head"), "a clear with no overheats: Sector Secured and Cool Head")
+	t.assert_true(got.has("clear") and got.has("cool_head"), "a clear with no overheats: Mission Complete and Cool Headed")
 	run.stats.add("overheats")
-	t.assert_true(not Achievements.newly_earned(run, career, []).any(func(d): return d["id"] == "cool_head"), "an overheat loses Cool Head")
+	t.assert_true(not Achievements.newly_earned(run, career, []).any(func(d): return d["id"] == "cool_head"), "an overheat loses Cool Headed")
 	career["mech_clears"] = {"bastion": 2}
-	t.assert_true(not Achievements.earned(Achievements.def("all_mechs"), run, career), "Full Hangar needs a clear with every mech")
+	t.assert_true(not Achievements.earned(Achievements.def("all_mechs"), run, career), "Jack of all Mechs needs a clear with every mech")
 	career["mech_clears"]["redline"] = 1
 	t.assert_true(Achievements.earned(Achievements.def("all_mechs"), run, career), "…and has one")
 	career["bosses_beaten"] = ["a", "b"]
 	t.assert_true(Achievements.earned(Achievements.def("all_bosses"), run, career), "Hit List: every boss beaten")
 	career["clear_streak"] = 1
-	t.assert_true(not Achievements.earned(Achievements.def("streak_3"), run, career), "Routine: 2 clears in a row isn't enough")
+	t.assert_true(not Achievements.earned(Achievements.def("streak_3"), run, career), "Just That Easy: 2 clears in a row isn't enough")
 	career["clear_streak"] = 2
 	t.assert_true(Achievements.earned(Achievements.def("streak_3"), run, career), "…a 3rd clear in a row earns it")
 	run.result = RunData.Result.EJECTED
