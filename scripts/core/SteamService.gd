@@ -57,8 +57,8 @@ func _ready() -> void:
 			_steam.isCloudEnabledForAccount(), _steam.isCloudEnabledForApp()])
 	if GameSettings.reset_achievements and available: # debug: earn them again
 		reset_achievements()
-	# achievements earned before Steam knew about them (or offline) catch up
-	unlock_achievements(Profile.achievements.keys())
+	# achievements and stats from before Steam knew about them (or offline) catch up
+	unlock_achievements(Profile.achievements.keys(), Achievements.steam_stats(Profile.career()))
 	if available:
 		get_tree().scene_changed.connect(update_presence)
 		update_presence()
@@ -97,9 +97,6 @@ func update_presence() -> void:
 	else:
 		steam.setRichPresence("steam_display", "#CoopMission" if coop else "#Mission")
 
-## Marks achievements earned on Steam (ids = data/achievements.json ids,
-## the API names in Steamworks). Already-earned ones are a no-op; nothing
-## happens without Steam.
 ## Debug (GameSettings.reset_achievements): clears this account's achievements
 ## on Steam (and its stats) and the game's own list, which would otherwise set
 ## them on Steam again at the next launch. Chips they paid are kept.
@@ -114,13 +111,20 @@ func reset_achievements() -> void:
 	Profile.save()
 	GameSettings.reset_achievements_done()
 
-func unlock_achievements(ids: Array) -> void:
+## Marks achievements earned on Steam (ids = data/achievements.json ids,
+## the API names in Steamworks) and sets the stats that show progress toward
+## the career ones (Achievements.steam_stats: {api name: total}). Already-earned
+## achievements are a no-op; nothing happens without Steam.
+func unlock_achievements(ids: Array, stats: Dictionary = {}) -> void:
 	var steam := api()
-	if steam == null or ids.is_empty():
+	if steam == null or (ids.is_empty() and stats.is_empty()):
 		return
 	for id in ids:
 		if not steam.setAchievement(str(id)):
 			push_warning("Steam: no achievement '%s' in Steamworks" % id)
+	for stat in stats:
+		if not steam.setStatInt(str(stat), int(stats[stat])):
+			push_warning("Steam: can't set stat '%s' (not in Steamworks, or below its last value)" % stat)
 	steam.storeStats()
 
 ## Steam's on-screen keyboard over `field` (a LineEdit or TextEdit that has

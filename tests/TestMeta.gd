@@ -79,4 +79,10 @@ static func _achievements(t: TestContext) -> void:
 	t.assert_true(Achievements.earned(Achievements.def("all_bosses"), run, career), "Hit List: every boss beaten")
 	career["stats"] = {"damage_dealt": 10000}
 	t.assert_true(Achievements.earned(Achievements.def("damage_10k"), run, career), "career totals count across runs")
+	career["runs"] = 4
+	career["stats"]["enemy_parts_destroyed"] = 37
+	t.assert_eq(Achievements.steam_stats(career), {"parts_destroyed": 37, "damage_dealt": 10000, "missions_finished": 4}, "Steam stats: one per career achievement, its running total")
+	for d in Achievements.defs():
+		if d.has("steam_stat"):
+			t.assert_eq(str(d.get("check", "")), "career", "achievement %s: a Steam stat only on a career achievement" % d["id"])
 

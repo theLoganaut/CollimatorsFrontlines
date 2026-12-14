@@ -53,6 +53,23 @@ launch, so testers who earned some before this get them too. Each needs a
 | streak_3 | Routine | Finish every daily directive 3 days running |
 | all_bosses | Hit List | Defeat every boss |
 
+## Stats (App Admin → Stats & Achievements → Stats)
+
+Three INT stats show progress toward the career achievements. The game sets
+each one to the pilot's running total (`steam_stat` in `data/achievements.json`,
+`Achievements.steam_stats`) after every run and again on launch, so totals from
+before the stats existed fill in too. Then, on each achievement, set
+**Progress Stat** to its stat with the range 0 to the unlock value.
+
+| API name | Type | Set by | Default | Min | Max | Increment only | Progress for |
+|---|---|---|---|---|---|---|---|
+| parts_destroyed | INT | Client | 0 | 0 | (blank) | yes | parts_100 (0–100) |
+| damage_dealt | INT | Client | 0 | 0 | (blank) | yes | damage_10k (0–10000) |
+| missions_finished | INT | Client | 0 | 0 | (blank) | yes | runs_10 (0–10) |
+
+Leave Max blank: a total past it would make `setStatInt` fail. Publish after
+adding them, together with the achievements.
+
 ## Rich Presence (Community → Rich Presence Localization)
 
 Upload `tools/steam/rich_presence.vdf`. The game sets `steam_display` to

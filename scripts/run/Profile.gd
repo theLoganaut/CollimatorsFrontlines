@@ -343,22 +343,26 @@ func record_run(run: RunData) -> void:
 ## Achievements this run earns: each is marked with today's date and pays
 ## its Chips. Returns [{id, name, text, chips}].
 func _earn_achievements(run: RunData) -> Array:
-	var bosses_beaten: Array = boss_record.keys().filter(func(id): return int(boss_record[id].get("beaten", 0)) > 0)
-	var clears := {}
-	for id in mech_record:
-		clears[id] = int(mech_record[id].get("clears", 0))
-	var career := {"runs": runs, "stats": lifetime, "mech_clears": clears, "mechs": GameData.PLAYER_MECHS,
-		"streak": streak_days(), "bosses_beaten": bosses_beaten, "bosses": GameData.boss_ids()}
+	var so_far := career()
 	var out := []
-	for d in Achievements.newly_earned(run, career, achievements.keys()):
+	for d in Achievements.newly_earned(run, so_far, achievements.keys()):
 		achievements[d["id"]] = Meta.today()
 		add_chips(int(d.get("chips", 0)))
 		out.append({"id": d["id"], "name": d["name"], "text": d["text"], "chips": int(d.get("chips", 0))})
 	# by path, not name: tests load this script without the autoloads
 	var steam := get_node_or_null("/root/SteamService") if is_inside_tree() else null
 	if steam != null:
-		steam.unlock_achievements(out.map(func(a): return a["id"]))
+		steam.unlock_achievements(out.map(func(a): return a["id"]), Achievements.steam_stats(so_far))
 	return out
+
+## What Achievements checks across runs (see its header).
+func career() -> Dictionary:
+	var bosses_beaten: Array = boss_record.keys().filter(func(id): return int(boss_record[id].get("beaten", 0)) > 0)
+	var clears := {}
+	for id in mech_record:
+		clears[id] = int(mech_record[id].get("clears", 0))
+	return {"runs": runs, "stats": lifetime, "mech_clears": clears, "mechs": GameData.PLAYER_MECHS,
+		"streak": streak_days(), "bosses_beaten": bosses_beaten, "bosses": GameData.boss_ids()}
 
 # ---------- threat levels ----------
 

@@ -45,8 +45,7 @@ static func earned(d: Dictionary, run: RunData, career: Dictionary) -> bool:
 					return true
 			return false
 		"career":
-			var v := int(career.get("runs", 0)) if d["stat"] == "runs" else int(career.get("stats", {}).get(d["stat"], 0))
-			return v >= n
+			return career_value(d, career) >= n
 		"special":
 			match str(d.get("special", "")):
 				"daily":
@@ -64,6 +63,20 @@ static func earned(d: Dictionary, run: RunData, career: Dictionary) -> bool:
 					var all: Array = career.get("bosses", [])
 					return not all.is_empty() and all.all(func(id): return beaten.has(id))
 	return false
+
+## A "career" achievement's running total (runs, or a lifetime stat).
+static func career_value(d: Dictionary, career: Dictionary) -> int:
+	return int(career.get("runs", 0)) if d["stat"] == "runs" else int(career.get("stats", {}).get(d["stat"], 0))
+
+## The Steam stats (Stats & Achievements → Stats) and their values: one per
+## "career" achievement with a `steam_stat`, so Steam shows progress toward it
+## (the achievement's progress stat in Steamworks). {stat api name: int}
+static func steam_stats(career: Dictionary) -> Dictionary:
+	var out := {}
+	for d in defs():
+		if d.has("steam_stat") and str(d.get("check", "")) == "career":
+			out[str(d["steam_stat"])] = career_value(d, career)
+	return out
 
 ## A won fight's number for a "fight" check (hp_share: HP left / max).
 static func fight_value(f: Dictionary, stat: String) -> float:

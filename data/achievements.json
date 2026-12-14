@@ -104,6 +104,7 @@
    "text": "Destroy 100 enemy parts",
    "check": "career",
    "stat": "enemy_parts_destroyed",
+   "steam_stat": "parts_destroyed",
    "n": 100,
    "chips": 40
   },
@@ -113,6 +114,7 @@
    "text": "Deal 10,000 damage",
    "check": "career",
    "stat": "damage_dealt",
+   "steam_stat": "damage_dealt",
    "n": 10000,
    "chips": 50
   },
@@ -122,6 +124,7 @@
    "text": "Finish 10 missions",
    "check": "career",
    "stat": "runs",
+   "steam_stat": "missions_finished",
    "n": 10,
    "chips": 40
   },
