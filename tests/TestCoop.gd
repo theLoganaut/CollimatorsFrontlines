@@ -9,6 +9,7 @@ extends RefCounted
 
 static func run_all(t: TestContext) -> void:
 	_turns_together(t)
+	_aim_while_partner_attacks(t)
 	_own_hands(t)
 	_support(t)
 	_analysis_per_pilot(t)
@@ -68,6 +69,31 @@ static func _snapshot(cm: CombatManager) -> String:
 		for c in m.components:
 			out.append("%s:%d%s%s" % [c.id, c.current_hp, "D" if c.destroyed else "", ",".join(c.statuses.map(func(s): return "%s%d" % [s.status, s.stacks]))])
 	return " ".join(out)
+
+## A partner's attack playing out (paced, on screen) doesn't take the turn
+## from the others: they can aim and send a card (turn_open, can_play while
+## busy); it's played once the attack is done (is_player_turn stays strict).
+static func _aim_while_partner_attacks(t: TestContext) -> void:
+	t.group("co-op: aiming while a partner's attack plays out")
+	var cm := _fight(["bastion", "redline"], ["scrap_warden", "needle_drone"], 5)
+	var atk: CardData = cm.as_pilot(1, func(): return cm.hand_cards().filter(func(c): return c.is_attack() and cm.can_play(c))[0])
+	var foe: MechData = cm.living_enemies()[0]
+	var cmd: Dictionary = cm.as_pilot(1, func(): return cm.play_command(atk, foe, foe.non_destroyed_components()[0]))
+	cmd["pilot"] = 1
+	cmd["paced"] = true
+	t.assert_true(cm.apply(cmd).get("ok", false), "pilot 1's attack starts, paced")
+	t.assert_true(cm.has_pending_attack() and cm.attack_seat() == 1, "the pending attack is pilot 1's")
+	var mine: CardData = cm.as_pilot(0, func(): return cm.hand_cards().filter(func(c): return c.is_attack())[0])
+	t.assert_true(cm.as_pilot(0, func(): return not cm.is_player_turn() and cm.turn_open()), "pilot 0: not their move yet, but their turn is open")
+	t.assert_true(cm.as_pilot(0, func(): return not cm.can_play(mine) and cm.can_play(mine, true)), "pilot 0 can aim a card while it plays out")
+	cm.finish_attack()
+	t.assert_true(cm.as_pilot(0, func(): return cm.is_player_turn() and cm.can_play(mine)), "once it's done, pilot 0 plays")
+	var solo := CombatManager.new(_mech("bastion"), [_mech("scrap_warden")] as Array[MechData], 1)
+	solo.start_combat()
+	var s_atk: CardData = solo.hand_cards().filter(func(c): return c.is_attack() and solo.can_play(c))[0]
+	var s_foe: MechData = solo.living_enemies()[0]
+	solo.apply(solo.play_command(s_atk, s_foe, s_foe.non_destroyed_components()[0]).merged({"paced": true}))
+	t.assert_true(solo.has_pending_attack() and not solo.turn_open(), "solo: an attack playing out still holds the turn")
 
 static func _turns_together(t: TestContext) -> void:
 	t.group("co-op: turns taken together")

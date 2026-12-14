@@ -85,6 +85,11 @@ var _view: int = 0
 var _pilot_tabs: PilotTabs = null
 var _support: SupportPicker = null
 var _wait_box: PanelContainer = null
+## This pilot's commands sent and not yet back from the host (input waits on them).
+var _mine_in_flight := 0
+var _send_token := 0
+## A partner's attack plays out on its own reticle, so yours stays free to aim.
+var _partner_reticle: TargetingReticle
 var _reserve_label: Label = null
 var _background: Dictionary = {}
 var player_mech: MechData
@@ -371,6 +376,8 @@ func _build_ui_and_start() -> void:
 	add_child(enemy_reticle)
 	player_reticle = TargetingReticle.new()
 	add_child(player_reticle)
+	_partner_reticle = TargetingReticle.new()
+	add_child(_partner_reticle)
 
 	hit_fx = HitFx.new()
 	add_child(hit_fx)
@@ -784,7 +791,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_ping_hovered()
 		return
-	if _replaying or UIState.input_locked or UIState.dragging_card != null or not combat.is_player_turn():
+	if _replaying or UIState.input_locked or UIState.dragging_card != null or not _can_aim():
 		return
 	var k: int = event.keycode
 	if (k >= KEY_1 and k <= KEY_9) or (k >= KEY_KP_1 and k <= KEY_KP_9):
@@ -930,7 +937,7 @@ func _cancel_aim(hide_reticle: bool = true) -> void:
 		_set_targeting({})
 		if UIState.hovered_component != null and UIState.hovered_mech != player_mech:
 			UIState.clear_hovered(UIState.hovered_component)
-		if hide_reticle and player_reticle != null and not combat.has_pending_attack():
+		if hide_reticle and player_reticle != null and not _mine_attacking():
 			player_reticle.hide_now()
 
 # ---------- gamepad ----------
@@ -941,7 +948,7 @@ func pad_button(b: JoyButton) -> bool:
 		return false
 	match b:
 		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
-			if combat.is_player_turn() and not UIState.input_locked and UIState.dragging_card == null:
+			if _can_aim() and not UIState.input_locked and UIState.dragging_card == null:
 				_pad_pick(-1 if b == JOY_BUTTON_LEFT_SHOULDER else 1)
 			return true
 		JOY_BUTTON_A:
@@ -1062,7 +1069,7 @@ func _process(_delta: float) -> void:
 	_update_overheat_glow(_delta)
 	if _replaying and not UIState.input_locked:
 		UIState.input_locked = true # watching: no dragging cards
-	if UIState.is_dragging_attack_card() and combat.is_player_turn():
+	if UIState.is_dragging_attack_card() and _can_aim():
 		var mouse := get_global_mouse_position()
 		var hit := _target_at(mouse)
 		_set_targeting(hit)
@@ -1072,11 +1079,11 @@ func _process(_delta: float) -> void:
 		elif UIState.hovered_component != null and not UIState.hovered_passive and UIState.hovered_mech != player_mech:
 			UIState.clear_hovered(UIState.hovered_component) # dragged off the enemy part
 	elif _aim_card != null:
-		if not combat.is_player_turn() or UIState.input_locked or UIState.dragging_card != null:
+		if not _can_aim() or UIState.input_locked or UIState.dragging_card != null:
 			_cancel_aim()
 	elif _targeted_grid != null:
 		_set_targeting({})
-	if _pad_card != null and (not combat.is_player_turn() or UIState.input_locked):
+	if _pad_card != null and (not _can_aim() or UIState.input_locked):
 		_pad_clear()
 	# fast-forward the enemy turn (Shift or Space held, or F toggled on)
 	var ff := combat.phase == CombatManager.Phase.ENEMY_TURN \
@@ -1161,11 +1168,11 @@ func _handle_card_drop(card: CardData, global_point: Vector2, drag_distance: flo
 		return false
 	if _coop != null and (_view != _coop.my_seat or _coop.paused): # a partner's cards are only to look at
 		return false
-	if combat != null and combat.is_player_turn() and (not UIState.input_locked or _replay_driving):
-		var lethal := combat.can_play(card) and combat.would_overheat(card) and combat.overheat_could_kill()
+	if combat != null and _can_aim() and (not UIState.input_locked or _replay_driving):
+		var lethal := combat.can_play(card, _coop != null) and combat.would_overheat(card) and combat.overheat_could_kill()
 		if lethal and (drag_distance >= CardUI.FADE_END or card.is_attack()) and (not card.is_attack() or not _target_at(global_point).is_empty()) \
 				and not _confirm_lethal(CombatManager.card_key(card)):
-			if player_reticle != null and not combat.has_pending_attack():
+			if player_reticle != null and not _mine_attacking():
 				player_reticle.hide_now()
 			_set_targeting({})
 			return false
@@ -1177,7 +1184,7 @@ func _handle_card_drop(card: CardData, global_point: Vector2, drag_distance: flo
 				played = r["ok"]
 				if played and not dragged and ui != null:
 					_fly_card(ui, fly_from, fly_rot, fly_scale, hit["panel"].grid.component_center_global(target))
-				if played and combat.has_pending_attack():
+				if played and not r.get("sent", false) and combat.has_pending_attack():
 					_run_player_attack(_generation, hit["mech"], target)
 				elif played and not r.get("sent", false):
 					_refresh_all_panels()
@@ -1198,7 +1205,7 @@ func _handle_card_drop(card: CardData, global_point: Vector2, drag_distance: flo
 					_run_player_attack(_generation, pt["mech"], pt["comp"])
 				elif not played and r.get("reason", "") == "nothing_to_replay" and hit_fx != null:
 					hit_fx.float_text(player_panel.image_global_rect().get_center(), "Nothing to replay yet", Palette.TEXT_MUTED, 16)
-	if not played and player_reticle != null and not combat.has_pending_attack():
+	if not played and player_reticle != null and not _mine_attacking():
 		player_reticle.hide_now()
 	_set_targeting({})
 	return played
@@ -1315,16 +1322,22 @@ func _fly_card(ui: CardUI, from: Vector2, rot: float, from_scale: float, to: Vec
 
 ## Plays out a begun attack (_play_hits: the crosshair locked onto the part,
 ## each hit's number, flash and shake from _on_hit_landed), then finishes it.
+## Co-op: a partner's attack plays on its own reticle and leaves your input
+## alone (you can aim and send a card meanwhile).
 func _run_player_attack(gen: int, mech: MechData, target: ComponentData) -> void:
-	UIState.input_locked = true
-	turn_panel.set_enabled(false)
+	var mine := _mine_attacking()
+	var reticle := player_reticle if mine else _partner_reticle
+	if mine:
+		UIState.input_locked = true
+		turn_panel.set_enabled(false)
 	var grid := _grid_for(mech)
 	if grid != null:
-		player_reticle.follow(grid.component_center_global(target), 1.0, true)
-	if not await _play_hits(gen, player_reticle):
+		reticle.follow(grid.component_center_global(target), 1.0, true)
+	if not await _play_hits(gen, reticle):
 		return
-	player_reticle.fade_out()
-	UIState.input_locked = false
+	reticle.fade_out()
+	if mine:
+		UIState.input_locked = _mine_in_flight > 0
 	combat.finish_attack() # may overheat (-> enemy turn) or end the fight
 	if _coop != null:
 		_refresh_turn_button()
@@ -1430,6 +1443,8 @@ func _on_reroute_picked(card: CardData, status: String) -> void:
 	_send(combat.play_command(card, null, null, {"status": status}))
 
 func _on_hand_changed() -> void:
+	if _coop != null and combat.player_mech != player_mech:
+		return # a partner's hand (their seat is active as it changes): yours and your aim stay
 	_cancel_aim()
 	_pad_clear()
 	if hand_tray != null:
@@ -2409,11 +2424,36 @@ func _send(cmd: Dictionary) -> Dictionary:
 		return {"ok": false}
 	var c := cmd.duplicate()
 	c.erase("pilot") # the host knows who sent it
+	# Locked before submitting: the host runs its own command at once (and
+	# _on_coop_applied unlocks), a guest's comes back later.
+	_mine_in_flight += 1
+	_send_token += 1
+	var token := _send_token
+	UIState.input_locked = true
 	_coop.submit(c)
-	UIState.input_locked = true # until it comes back
-	var at := _coop.n
-	get_tree().create_timer(3.0).timeout.connect(func(): if _coop != null and _coop.n == at and not _coop_busy(): UIState.input_locked = false)
+	# The host can refuse a command (paused, out of turn) and send nothing back.
+	get_tree().create_timer(3.0).timeout.connect(func():
+		if _coop != null and _send_token == token and _mine_in_flight > 0:
+			_mine_in_flight = 0
+			_coop_unlock())
 	return {"ok": true, "sent": true}
+
+## Whether input can go to aiming and playing a card: solo, the player's
+## turn; co-op, this pilot's own (another's attack may still be playing out).
+func _can_aim() -> bool:
+	if _coop == null:
+		return combat.is_player_turn()
+	return _view == _coop.my_seat and not _coop.paused and combat.turn_open()
+
+## The pending attack is this screen's pilot's own (solo: any pending attack).
+func _mine_attacking() -> bool:
+	return combat != null and combat.has_pending_attack() and (_coop == null or combat.attack_seat() == _coop.my_seat)
+
+## Co-op: input back, unless this pilot still waits on a command, their own
+## attack, or the enemy turn.
+func _coop_unlock() -> void:
+	if _mine_in_flight == 0 and not _mine_attacking() and combat.phase != CombatManager.Phase.ENEMY_TURN:
+		UIState.input_locked = false
 
 ## CoopSync.apply_fight: a command (this pilot's or a partner's) plays out
 ## here as in solo, paced.
@@ -2435,8 +2475,9 @@ func _coop_idle() -> void:
 		_coop.settled()
 
 func _on_coop_applied(_n: int, seat: int, cmd: Dictionary) -> void:
-	if seat == _coop.my_seat and not _coop_busy():
-		UIState.input_locked = false
+	if seat == _coop.my_seat:
+		_mine_in_flight = maxi(0, _mine_in_flight - 1)
+		_coop_unlock()
 	elif seat != _coop.my_seat and str(cmd.get("type", "")) == "end_turn":
 		combat_log.log_line("%s is done for the turn." % _coop.pilot_name(seat), CombatLog.CAT_TURN, Palette.pilot_color(seat))
 	_refresh_turn_button()
@@ -2444,7 +2485,7 @@ func _on_coop_applied(_n: int, seat: int, cmd: Dictionary) -> void:
 
 func _coop_end_turn() -> void:
 	var me := _coop.my_seat
-	if _coop.paused or UIState.input_locked or not combat.as_pilot(me, func(): return combat.is_player_turn()):
+	if _coop.paused or UIState.input_locked or not combat.as_pilot(me, combat.turn_open):
 		return
 	if combat.as_pilot(me, func(): return combat.end_turn_overheats() and combat.overheat_could_kill()) and not _confirm_lethal("end_turn"):
 		return

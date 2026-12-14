@@ -342,6 +342,9 @@ func _mark_analyzed() -> void:
 		(c as ComponentData).analyzed = true
 
 ## The seat the pending attack belongs to: its pilot, or the pilot it's aimed at.
+func attack_seat() -> int:
+	return _attack_seat()
+
 func _attack_seat() -> int:
 	if _attack.has("attacker_mech"):
 		var s := seat_of(_attack["attacker_mech"])
@@ -422,8 +425,15 @@ func start_combat() -> void:
 
 ## Whether the active pilot can act now (in co-op: not ended, not downed).
 func is_player_turn() -> bool:
-	return phase == Phase.PLAYER_TURN and result == Result.NONE and _attack.is_empty() \
-		and not (coop() and pilot_done(_active))
+	return turn_open() and _attack.is_empty()
+
+## Co-op: the active pilot's turn is still theirs, though another pilot's
+## attack may be playing out (they can aim and send a card meanwhile; the
+## host runs it once that attack is done). Solo: is_player_turn().
+func turn_open() -> bool:
+	if not coop():
+		return phase == Phase.PLAYER_TURN and result == Result.NONE and _attack.is_empty()
+	return phase == Phase.PLAYER_TURN and result == Result.NONE and not pilot_done(_active)
 
 func has_pending_attack() -> bool:
 	return not _attack.is_empty()
@@ -764,8 +774,9 @@ func overheat_could_kill() -> bool:
 	return HeatRules.backlash_for(player_mech) >= left
 
 ## Whether the player can play `card` now (its part standing and usable).
-func can_play(card: CardData) -> bool:
-	if not is_player_turn():
+## `while_busy` (co-op): another pilot's attack still playing out doesn't count.
+func can_play(card: CardData, while_busy: bool = false) -> bool:
+	if not (turn_open() if while_busy else is_player_turn()):
 		return false
 	var comp := player_mech.get_component(card.owner_component_id)
 	return comp != null and comp.is_usable() and not is_spent(card) and not _last_card
