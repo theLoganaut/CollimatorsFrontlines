@@ -240,9 +240,10 @@ func _confirm_name() -> void:
 	if not Profile.tutorial_done and not active:
 		offer()
 
-## The War Room asks a pilot who hasn't trained yet.
+## The War Room asks a pilot who hasn't trained yet (not in a co-op lobby:
+## a friend who joined from an invite trains another time).
 func offer() -> void:
-	if active or Profile.tutorial_done:
+	if active or Profile.tutorial_done or CoopSession.active():
 		return
 	_offer = true
 	_targets = {}

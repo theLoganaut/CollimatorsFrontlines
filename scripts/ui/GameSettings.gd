@@ -60,6 +60,11 @@ var reduce_motion: bool = false
 ## mounted, seen or not (Profile.part_unlocked). settings.cfg [debug]
 ## unlock_all_parts=true, or FRONTLINES_UNLOCK_PARTS=1 for one session.
 var unlock_all_parts: bool = false
+## Debug (no menu option): settings.cfg [debug] reset_achievements=true, or
+## FRONTLINES_RESET_ACHIEVEMENTS=1, clears this pilot's achievements on Steam
+## and in the game at launch, so they can be earned again while testing.
+## SteamService does it and takes the setting back out (once per asking).
+var reset_achievements: bool = false
 ## Gamepad cursor speed (Gamepad): one of PAD_SPEEDS.
 var pad_cursor_speed: float = 1.0
 const PAD_SPEEDS := [0.6, 1.0, 1.5]
@@ -265,10 +270,19 @@ func _load() -> void:
 	if not PAD_SPEEDS.has(pad_cursor_speed):
 		pad_cursor_speed = 1.0
 	unlock_all_parts = bool(cfg.get_value("debug", "unlock_all_parts", false))
+	reset_achievements = bool(cfg.get_value("debug", "reset_achievements", false)) or OS.get_environment("FRONTLINES_RESET_ACHIEVEMENTS") == "1"
 	keys = {}
 	for a in KEY_ACTIONS:
 		if cfg.has_section_key("keys", a[0]):
 			keys[a[0]] = int(cfg.get_value("keys", a[0]))
+
+## The achievements reset is done: off again, in the file too.
+func reset_achievements_done() -> void:
+	reset_achievements = false
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) == OK and cfg.has_section_key("debug", "reset_achievements"):
+		cfg.erase_section_key("debug", "reset_achievements")
+		cfg.save(PATH)
 
 func _save() -> void:
 	var cfg := ConfigFile.new()

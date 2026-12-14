@@ -67,6 +67,14 @@ func close() -> void:
 func name_of(id: int) -> String:
 	return "Pilot %d" % id
 
+## The lobby in Steam's launch arguments ("+connect_lobby <id>", what Steam
+## passes when a friend accepts an invite or joins while the game is closed), or 0.
+static func launch_lobby(args: PackedStringArray) -> int:
+	var i := args.find("+connect_lobby")
+	if i >= 0 and i + 1 < args.size() and args[i + 1].is_valid_int():
+		return int(args[i + 1])
+	return 0
+
 static func encode(envelope: Dictionary) -> PackedByteArray:
 	return var_to_bytes(envelope)
 

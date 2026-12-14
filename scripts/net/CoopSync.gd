@@ -35,6 +35,9 @@ signal paused_for(seat: int)
 signal resumed()
 ## This machine was out of step at command `n` and has been brought back.
 signal resynced(n: int)
+## A desync report was written (`side` "host" or "guest", `text` the report);
+## CoopSession sends it to the feedback webhook.
+signal desync_written(side: String, file_name: String, text: String)
 ## The session is over ("saved": the host saved and quit; "closed": the host left).
 signal ended(why: String)
 ## The host let a dropped pilot go (they sit the rest of the run out).
@@ -529,8 +532,10 @@ func _write_report(side: String, at: int, what: String) -> void:
 	var f := FileAccess.open(report_dir.path_join("%s_desync_%s.txt" % [stamp, side]), FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string("Co-op desync (%s, build %s)\n%s\nseat %d of %d, command %d\n\n%s\n" % [side, BuildInfo.version(), what, my_seat, seat_keys.size(), at, state_text()])
+	var text := "Co-op desync (%s, build %s)\n%s\nseat %d of %d, command %d\n\n%s\n" % [side, BuildInfo.version(), what, my_seat, seat_keys.size(), at, state_text()]
+	f.store_string(text)
 	f.close()
+	desync_written.emit(side, "%s_desync_%s.txt" % [stamp, side], text)
 
 static func _location(id: String) -> Dictionary:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/sectors.json"))

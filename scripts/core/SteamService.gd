@@ -55,6 +55,8 @@ func _ready() -> void:
 		cloud_on = _steam.isCloudEnabledForAccount() and _steam.isCloudEnabledForApp()
 		CrashLog.crumb("Steam Cloud: %s (account %s, app %s)" % ["on" if cloud_on else "off",
 			_steam.isCloudEnabledForAccount(), _steam.isCloudEnabledForApp()])
+	if GameSettings.reset_achievements and available: # debug: earn them again
+		reset_achievements()
 	# achievements earned before Steam knew about them (or offline) catch up
 	unlock_achievements(Profile.achievements.keys())
 	if available:
@@ -98,6 +100,20 @@ func update_presence() -> void:
 ## Marks achievements earned on Steam (ids = data/achievements.json ids,
 ## the API names in Steamworks). Already-earned ones are a no-op; nothing
 ## happens without Steam.
+## Debug (GameSettings.reset_achievements): clears this account's achievements
+## on Steam (and its stats) and the game's own list, which would otherwise set
+## them on Steam again at the next launch. Chips they paid are kept.
+func reset_achievements() -> void:
+	var steam := api()
+	if steam == null:
+		return
+	steam.resetAllStats(true)
+	steam.storeStats()
+	CrashLog.crumb("Debug: reset %d achievements" % Profile.achievements.size())
+	Profile.achievements.clear()
+	Profile.save()
+	GameSettings.reset_achievements_done()
+
 func unlock_achievements(ids: Array) -> void:
 	var steam := api()
 	if steam == null or ids.is_empty():

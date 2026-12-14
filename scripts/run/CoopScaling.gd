@@ -11,6 +11,8 @@ static func num(key: String, fallback: float) -> float:
 
 ## A per-tier value: "<tier>_<key>" if balance.json has one (elite_hp_per_pilot,
 ## boss_hp_per_pilot, elite_extra_enemies_per_pilot), else "<key>".
+## The per-tier keys in balance.json today, named here so validate_data sees them read.
+const TIER_KEYS := ["elite_hp_per_pilot", "boss_hp_per_pilot", "elite_damage_per_pilot", "boss_damage_per_pilot"]
 static func tier_num(tier: String, key: String, fallback: float) -> float:
 	return num("%s_%s" % [tier, key], num(key, fallback))
 

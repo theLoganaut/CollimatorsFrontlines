@@ -232,6 +232,10 @@ func _ready() -> void:
 		_zoom_in())
 	add_child(_coop_panel)
 	CoopSession.lobby_changed.connect(_on_coop_lobby)
+	CoopSession.joined_lobby.connect(func(): # joined from Steam while here: show the lobby
+		_coop_panel.visible = true
+		_coop_panel._rebuild()
+		_place_coop_panel.call_deferred())
 	CoopSession.session_ended.connect(func(_why): _on_coop_lobby())
 
 	for dir in [-1, 1]:

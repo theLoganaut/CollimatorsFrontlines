@@ -24,6 +24,10 @@ static func _run(n: int, seed_value: int = 11) -> RunData:
 	return run
 
 static func run_all(t: TestContext) -> void:
+	t.group("Co-op: joining from Steam's launch arguments")
+	t.assert_eq(CoopTransport.launch_lobby(PackedStringArray(["--path", ".", "+connect_lobby", "109775241021394611"])), 109775241021394611, "an invite accepted with the game closed names its lobby")
+	t.assert_eq(CoopTransport.launch_lobby(PackedStringArray(["+connect_lobby"])), 0, "no id: no lobby")
+	t.assert_eq(CoopTransport.launch_lobby(PackedStringArray(["--headless"])), 0, "a normal launch: no lobby")
 	t.group("Co-op runs: pilots and their own state")
 	var solo := RunData.new(_location(), _mech(), 11, _mission())
 	t.assert_true(not solo.coop() and solo.pilot_count() == 1, "a solo run has one pilot")
@@ -58,7 +62,7 @@ static func run_all(t: TestContext) -> void:
 	var boss_dmg: int = hit.call(boss)
 	var reg_dmg: int = hit.call(reg)
 	CoopScaling.apply_to_enemies([boss, reg], 3)
-	t.assert_true(abs(boss.max_hp() - boss_hp * 2.0) <= boss.components.size(), "a boss with 3 pilots: +50% HP per extra pilot (%d -> %d)" % [boss_hp, boss.max_hp()])
+	t.assert_true(abs(boss.max_hp() - boss_hp * 2.0) <= boss.components.size(), "a boss with 3 pilots: +50%% HP per extra pilot (%d -> %d)" % [boss_hp, boss.max_hp()])
 	t.assert_true(abs(reg.max_hp() - reg_hp * 1.3) <= reg.components.size(), "a regular keeps the shared hp_per_pilot")
 	t.assert_eq(hit.call(boss), roundi(boss_dmg * 2.6), "the boss's cards hit x2.6, on the card itself (faces and intents show it)")
 	t.assert_eq(hit.call(reg), reg_dmg, "a regular's damage is untouched (no regular_damage_per_pilot)")

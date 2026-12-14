@@ -16,8 +16,12 @@ into a dash, so the folder is `Collimators- Frontlines`.
 | WinAppDataRoaming | `Godot/app_userdata/Collimators- Frontlines` | `profile.json*` | Windows |
 | WinAppDataRoaming | `Godot/app_userdata/Collimators- Frontlines` | `run_save.json*` | Windows |
 
-- Root overrides (so a Mac build shares the same saves):
-  WinAppDataRoaming → MacAppSupport (macOS), same subdirectory.
+- Root overrides (so Mac and Linux builds share the same saves):
+  - WinAppDataRoaming → MacAppSupport (macOS), same subdirectory
+    (`~/Library/Application Support/Godot/app_userdata/Collimators- Frontlines`).
+  - WinAppDataRoaming → LinuxXdgDataHome (Linux + SteamOS), with "Replace Path"
+    `godot/app_userdata/Collimators- Frontlines`: Godot's folder is lowercase on Linux
+    (`~/.local/share/godot/app_userdata/...`), and Linux paths are case-sensitive.
 
 The `*` takes each file's `.bak` (SafeFile's backup) too. Left out on purpose:
 `settings.cfg` (per machine), `replays/`, `playtests/`, `session/`, `logs/`.
@@ -27,7 +31,7 @@ The `*` takes each file's `.bak` (SafeFile's backup) too. Left out on purpose:
 API name = the id in `data/achievements.json`. The game sets them when a run
 earns them (`Profile._earn_achievements`) and re-sends every earned one on
 launch, so testers who earned some before this get them too. Each needs a
-256×256 achieved and unachieved icon (JPG).
+256×256 achieved and unachieved icon (JPG): `art_src/achievements/out/achieved/<id>.jpg` and `out/locked/<id>.jpg` (`art_src/achievements/draw.py` makes them).
 
 | API name | Name | Description |
 |---|---|---|

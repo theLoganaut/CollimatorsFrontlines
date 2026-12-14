@@ -16,6 +16,8 @@ extends Node
 ## only by the same pilots (their keys are in the save).
 
 signal lobby_changed()
+## A guest's first word from the host: they're in the lobby (the War Room opens its panel).
+signal joined_lobby()
 signal run_started()
 signal session_ended(why: String)
 ## Couldn't host or join ("version": another build; "full"; "steam"...).
@@ -34,6 +36,8 @@ var continuing: Array = []
 var plan: Dictionary = {}
 var my_key: String = ""
 var my_name: String = ""
+## Joined from Steam and not shown the lobby yet.
+var _to_lobby: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # the connection keeps going under a menu or in the background
@@ -48,7 +52,35 @@ func _ready() -> void:
 		SaveGame.disabled = true
 	var steam := SteamService.api()
 	if steam != null:
-		steam.join_requested.connect(func(lobby_id, _friend): join_steam(lobby_id))
+		steam.join_requested.connect(func(lobby_id, _friend): _join_from_steam(lobby_id))
+		var launched := CoopTransport.launch_lobby(OS.get_cmdline_args())
+		if launched != 0: # the game was closed when the invite was accepted
+			_join_from_steam.call_deferred(launched)
+
+## A join from Steam (an invite, the friends list or the launch arguments):
+## once the host answers, the pilot is taken to the War Room's lobby.
+func _join_from_steam(lobby_id: int) -> void:
+	if in_run():
+		toast("Finish or leave this co-op run to join another", Palette.WARNING)
+		return
+	if active():
+		leave() # one lobby at a time: the one just accepted wins
+	CrashLog.crumb("Co-op: joining lobby %d from Steam" % lobby_id)
+	_to_lobby = true
+	join_steam(lobby_id)
+
+## Brings a pilot who joined from Steam to the War Room, where the lobby is.
+## A solo run in progress is saved at its last stop, so leaving a screen
+## costs at most the fight on it; the toast says so.
+func _show_lobby() -> void:
+	_to_lobby = false
+	var scene := get_tree().current_scene
+	var path := scene.scene_file_path if scene != null else ""
+	if path == SceneRouter.WAR_ROOM or path.get_file().begins_with("TrismegIntro"):
+		return # the War Room shows it, now or once the intro ends
+	if RunState.run != null and not in_run():
+		toast("Joined %s's lobby: your solo run is saved at its last stop" % (str(lobby[0].get("name", "the host")) if not lobby.is_empty() else "the host"), Palette.OK)
+	SceneRouter.go(SceneRouter.WAR_ROOM)
 
 func _process(_delta: float) -> void:
 	if transport != null:
@@ -133,6 +165,7 @@ func _open(t: CoopTransport, key: String, name: String) -> void:
 		if _dropped != "":
 			toast("%s is back" % _dropped, Palette.OK)
 		_dropped = "")
+	sync.desync_written.connect(_send_desync)
 	sync.released.connect(func(seat): toast("%s left the run; the team goes on" % sync.pilot_name(seat), Palette.WARNING))
 	lobby_changed.connect(_toast_lobby)
 	t.received.connect(_on_lobby_msg)
@@ -261,11 +294,16 @@ func _on_lobby_msg(from: int, m: Dictionary) -> void:
 			_send_lobby()
 		"lobby":
 			if not is_host():
+				var first := lobby.is_empty()
 				lobby = m.get("seats", [])
 				continuing = m.get("continuing", [])
 				plan = m.get("plan", {})
 				lobby_changed.emit()
 				SteamService.update_presence()
+				if first:
+					joined_lobby.emit()
+					if _to_lobby:
+						_show_lobby()
 		"kick":
 			if from == transport.host_id:
 				toast("The host removed you from the lobby", Palette.WARNING)
@@ -362,6 +400,31 @@ func _toast_lobby() -> void:
 		if not names.has(nm) and nm != my_name:
 			toast("%s left the lobby" % nm, Palette.WARNING)
 	_lobby_names = names
+
+## Desync reports sent this session (a cap, so a bad session can't flood the channel).
+var _desyncs_sent: int = 0
+const MAX_DESYNC_POSTS := 3
+
+## Sends a desync report to the feedback webhook on its own (Frontlines
+## Co-op → Desync checks): every machine posts its side, so both states arrive.
+func _send_desync(side: String, file_name: String, text: String) -> void:
+	if not Feedback.enabled() or _desyncs_sent >= MAX_DESYNC_POSTS:
+		return
+	_desyncs_sent += 1
+	var files := {file_name: text.to_utf8_buffer()}
+	if FileAccess.file_exists(CrashLog.TRAIL):
+		files[CrashLog.TRAIL.get_file()] = FileAccess.get_file_as_bytes(CrashLog.TRAIL)
+	var zip := Feedback._zip(files)
+	var where := str(Feedback.context("co-op").get("where", describe()))
+	var content := Feedback.message("Automatic co-op desync report (%s side). %s" % [side, describe()], where).replace("**Feedback**", "**Co-op desync**")
+	var mp := Feedback.multipart(content, file_name.get_basename() + ".zip", zip)
+	var http := HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(func(result, code, _h, _b):
+		CrashLog.crumb("Co-op desync report sent: result %d, HTTP %d" % [result, code])
+		http.queue_free())
+	if http.request_raw(Feedback.webhook_url(), ["Content-Type: " + mp["content_type"]], HTTPClient.METHOD_POST, mp["body"]) != OK:
+		http.queue_free()
 
 ## For crash reports and feedback: who's in the session and where it is.
 func describe() -> String:
