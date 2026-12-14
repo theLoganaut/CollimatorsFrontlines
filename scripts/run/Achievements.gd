@@ -6,6 +6,7 @@ extends RefCounted
 ## testable without the autoload:
 ##   {"runs": n, "stats": {lifetime sums}, "mech_clears": {mech id: n},
 ##    "mechs": [every player mech id], "streak": days,
+##    "clear_streak": missions cleared in a row before this one,
 ##    "bosses_beaten": [ids], "bosses": [every boss id]}
 
 const PATH := "res://data/achievements.json"
@@ -58,6 +59,8 @@ static func earned(d: Dictionary, run: RunData, career: Dictionary) -> bool:
 					return not mechs.is_empty() and mechs.all(func(id): return int(clears.get(id, 0)) > 0)
 				"streak":
 					return int(career.get("streak", 0)) >= n
+				"clear_streak": # this run cleared, and the ones before it with no eject between
+					return cleared and int(career.get("clear_streak", 0)) + 1 >= n
 				"all_bosses":
 					var beaten: Array = career.get("bosses_beaten", [])
 					var all: Array = career.get("bosses", [])

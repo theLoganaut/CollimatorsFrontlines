@@ -50,7 +50,7 @@ launch, so testers who earned some before this get them too. Each needs a
 | damage_10k | Ten Thousand | Deal 10,000 damage |
 | runs_10 | Veteran | Finish 10 missions |
 | all_mechs | Full Hangar | Clear a location with every mech |
-| streak_3 | Routine | Finish every daily directive 3 days running |
+| streak_3 | Routine | Clear 3 missions in a row |
 | all_bosses | Hit List | Defeat every boss |
 
 ## Stats (App Admin → Stats & Achievements → Stats)

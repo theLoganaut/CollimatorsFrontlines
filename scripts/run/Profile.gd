@@ -362,7 +362,17 @@ func career() -> Dictionary:
 	for id in mech_record:
 		clears[id] = int(mech_record[id].get("clears", 0))
 	return {"runs": runs, "stats": lifetime, "mech_clears": clears, "mechs": GameData.PLAYER_MECHS,
-		"streak": streak_days(), "bosses_beaten": bosses_beaten, "bosses": GameData.boss_ids()}
+		"streak": streak_days(), "bosses_beaten": bosses_beaten, "bosses": GameData.boss_ids(),
+		"clear_streak": clear_streak()}
+
+## Missions cleared in a row, newest first in the history (before the run being recorded).
+func clear_streak() -> int:
+	var n := 0
+	for h in history:
+		if str(h.get("result", "")) != "cleared":
+			break
+		n += 1
+	return n
 
 # ---------- threat levels ----------
 

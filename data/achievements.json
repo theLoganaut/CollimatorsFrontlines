@@ -139,9 +139,9 @@
   {
    "id": "streak_3",
    "name": "Routine",
-   "text": "Finish every daily directive 3 days running",
+   "text": "Clear 3 missions in a row",
    "check": "special",
-   "special": "streak",
+   "special": "clear_streak",
    "n": 3,
    "chips": 40
   },

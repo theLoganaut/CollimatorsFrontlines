@@ -77,6 +77,13 @@ static func _achievements(t: TestContext) -> void:
 	t.assert_true(Achievements.earned(Achievements.def("all_mechs"), run, career), "…and has one")
 	career["bosses_beaten"] = ["a", "b"]
 	t.assert_true(Achievements.earned(Achievements.def("all_bosses"), run, career), "Hit List: every boss beaten")
+	career["clear_streak"] = 1
+	t.assert_true(not Achievements.earned(Achievements.def("streak_3"), run, career), "Routine: 2 clears in a row isn't enough")
+	career["clear_streak"] = 2
+	t.assert_true(Achievements.earned(Achievements.def("streak_3"), run, career), "…a 3rd clear in a row earns it")
+	run.result = RunData.Result.EJECTED
+	t.assert_true(not Achievements.earned(Achievements.def("streak_3"), run, career), "…but not if this run ejected")
+	run.result = RunData.Result.CLEARED
 	career["stats"] = {"damage_dealt": 10000}
 	t.assert_true(Achievements.earned(Achievements.def("damage_10k"), run, career), "career totals count across runs")
 	career["runs"] = 4
